@@ -1,0 +1,24 @@
+// The plainroot Worker that serves https://plainrootstudio.com. Workers Builds deploys it on every push to main.
+// The repository root is the static site; only /gradino/api/* runs worker/index.js first (the Gradino waitlist).
+// .assetsignore keeps this file and worker/ off the site.
+{
+  "name": "plainroot",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/gradino/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "WAITLIST",
+      "database_name": "gradino-waitlist",
+      // Created on 29 November 2026 in Western Europe (WEUR).
+      "database_id": "975b4b14-3528-40a4-830f-8ff1267b9359"
+    }
+  ],
+  // No Workers Logs or traces, so no request (and no email or IP address) is kept by Cloudflare's logging.
+  "observability": { "enabled": false }
+}

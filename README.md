@@ -5,6 +5,7 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `lexmio/index.html`: the Lexmio page in English and Turkish, at https://plainrootstudio.com/lexmio (the App Store marketing URL)
 - `lexmio/support.html`: Lexmio support, at https://plainrootstudio.com/lexmio/support
 - `lexmio/privacy.html`: Lexmio privacy policy, at https://plainrootstudio.com/lexmio/privacy
+- `gradino/index.html`: the Gradino waitlist page, at https://plainrootstudio.com/gradino (English only until launch)
 - `gradino/support.html`: Gradino support, at https://plainrootstudio.com/gradino/support
 - `gradino/privacy.html`: Gradino privacy policy, at https://plainrootstudio.com/gradino/privacy
 - `paperhop/support.html`: Paperhop support, at https://plainrootstudio.com/paperhop/support
@@ -12,6 +13,22 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 
 The Paperhop pages are written and kept here, not in the Paperhop project. The app links to them, with `#tr` for Turkish. When the app starts to send something new or uses a new AI service, update the privacy page in the same release, so it and the app's consent screen say the same thing.
 
-The Lexmio pages are generated from `Site/` in the Lexmio project, with the support address filled in and links without the `.html` ending. Edit them there and copy them here, so the app and these pages stay in step. The Gradino pages come from `Site/` in the Gradino project (the glp1-tracker repository) the same way. Gradino has no app page here yet.
+The Lexmio pages are generated from `Site/` in the Lexmio project, with the support address filled in and links without the `.html` ending. Edit them there and copy them here, so the app and these pages stay in step. The Gradino pages come from `Site/` in the Gradino project (the glp1-tracker repository) the same way. The Gradino waitlist page is kept here, not in the Gradino project.
 
 The Lexmio page is kept here, not in the Lexmio project, because the app doesn't link to it. Its screenshots in `lexmio/img/` and the press kit in `lexmio/press/` come from the Lexmio project's `Docs/Evidence/Store-1.0/raw/` captures and its app icon. Its headings use Fraunces from the app, subset to Latin and Turkish in `lexmio/fonts/` with its SIL Open Font License beside it. Lexmio was released on 11 November 2026. The page, the studio home page and the press kit link to https://apps.apple.com/app/id6822015059, through Apple's official App Store badge in each language (`lexmio/img/app-store-badge-en.svg` and `-tr.svg`, the black badges from Apple's Marketing Tools, used unmodified); switch the page's link to the web campaign link (`ct=web`) once it exists.
+
+## The Gradino waitlist
+
+`gradino/index.html` collects emails for one launch-day message. The form posts to `/gradino/api/waitlist`, the only path that runs the Worker (`worker/index.js`, set in `wrangler.jsonc` with `run_worker_first`); everything else is served straight from the static files, and `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site. Each sign-up is one row in the D1 database `gradino-waitlist` (`worker/schema.sql`): the email, the time in UTC and the source, from `?h=` on the page's link (`mess`, `private` or `between`; anything else is `none`). No IP address, user agent or cookie is kept, Workers Logs are off, and `_headers` lets the Gradino pages load only this site's own files. The privacy page's "Gradino waitlist" section promises one email and then deletion.
+
+The screenshots go in `gradino/today.png`, `gradino/lock.png` and `gradino/week.png` (1179 × 2556, or any iPhone screenshot at that ratio).
+
+Sign-ups by source:
+
+    npx wrangler d1 execute gradino-waitlist --remote --command "SELECT source, COUNT(*) AS signups, GROUP_CONCAT(email, ', ') AS emails FROM signups GROUP BY source ORDER BY signups DESC"
+
+After the launch email is sent, delete them all, as the privacy page says:
+
+    npx wrangler d1 execute gradino-waitlist --remote --command "DELETE FROM signups"
+
+To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev` and open http://localhost:8787/gradino/?h=mess.

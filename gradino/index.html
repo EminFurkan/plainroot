@@ -65,6 +65,8 @@
   button[disabled] { opacity:.6; cursor:default; }
   @media (max-width: 479px) { button { flex-basis:100%; } }
   .note { color:var(--secondary); font-size:.92rem; margin:12px 0 0; }
+  /* The lines Meta's review looks for, kept on the first screen of a phone and after a sign-up */
+  .fine { max-width:30rem; color:var(--secondary); font-size:.92rem; margin:18px 0 0; padding-top:14px; border-top:1px solid var(--divider); }
   /* Spam bots fill every field; people never see this one */
   .hp { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
 
@@ -81,7 +83,7 @@
   .shots li { scroll-snap-align:start; min-width:0; }
   @media (min-width: 640px) { .shots { grid-auto-flow:row; grid-template-columns:repeat(3, 1fr); overflow:visible; margin-inline:0; padding-inline:0; } }
   .phone { margin:0; background:var(--bezel); border-radius:30px; padding:7px; box-shadow:0 22px 40px -26px var(--shadow); }
-  .phone img { display:block; width:100%; aspect-ratio:1179 / 2556; object-fit:cover; border-radius:24px; background:var(--surface); }
+  .phone img { display:block; width:100%; aspect-ratio:201 / 437; object-fit:cover; border-radius:24px; background:var(--surface); }
 
   footer { border-top:1px solid var(--divider); padding-block:24px max(40px, env(safe-area-inset-bottom)); color:var(--secondary); font-size:.9rem; }
   footer p { margin:0 0 8px; }
@@ -110,17 +112,17 @@
         <p class="msg ok" id="joined" role="status" tabindex="-1">You’re on the list. One email, on launch day.</p>
         <p class="note" id="form-note">One email when Gradino is on the App Store. Nothing else.</p>
       </form>
+      <p class="fine">For tracking only. Not medical advice. For adults 18 and over.</p>
     </div>
 
     <ul class="shots" aria-label="Screenshots">
-      <li><figure class="phone"><img src="/gradino/today.png" width="1179" height="2556" alt="Gradino’s Today screen."></figure></li>
-      <li><figure class="phone"><img loading="lazy" src="/gradino/lock.png" width="1179" height="2556" alt="A Gradino widget on the iPhone Lock Screen."></figure></li>
-      <li><figure class="phone"><img loading="lazy" src="/gradino/week.png" width="1179" height="2556" alt="Gradino’s week view."></figure></li>
+      <li><figure class="phone"><img src="/gradino/today.png" width="804" height="1748" alt="Gradino’s Today screen: 4 days until the next dose on Monday at 8:00 PM, the next injection site and a Log dose button."></figure></li>
+      <li><figure class="phone"><img loading="lazy" src="/gradino/lock.jpg" width="804" height="1748" alt="An iPhone Lock Screen with Gradino’s widget in discreet mode. It shows only “Monday 20:00”, with no medicine or health words."></figure></li>
+      <li><figure class="phone"><img loading="lazy" src="/gradino/week.png" width="804" height="1748" alt="Further down Gradino’s Today screen: how you feel today, and protein and water toward your own goals."></figure></li>
     </ul>
   </main>
 
   <footer>
-    <p>For tracking only. Not medical advice. For adults 18 and over.</p>
     <p><a href="/gradino/privacy">Privacy</a> · <a href="/">Plainroot Studio</a></p>
   </footer>
 </div>

@@ -21,13 +21,17 @@ The Lexmio page is kept here, not in the Lexmio project, because the app doesn't
 
 ## The Gradino waitlist
 
-`gradino/index.html` collects emails for one launch-day message. The form posts to `/gradino/api/waitlist`, the only path that runs the Worker (`worker/index.js`, set in `wrangler.jsonc` with `run_worker_first`); everything else is served straight from the static files, and `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site. Each sign-up is one row in the D1 database `gradino-waitlist` (`worker/schema.sql`): the email, the time in UTC and the source, from `?h=` on the page's link (`mess`, `private` or `between`; anything else is `none`). No IP address, user agent or cookie is kept, Workers Logs are off, and `_headers` lets the Gradino pages load only this site's own files. The privacy page's "Gradino waitlist" section promises one email and then deletion.
+`gradino/index.html` collects emails for one launch-day message. The form posts to `/gradino/api/waitlist`, the only path that runs the Worker (`worker/index.js`, set in `wrangler.jsonc` with `run_worker_first`); everything else is served straight from the static files, and `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site. Each sign-up is one row in the D1 database `gradino-waitlist` (`worker/schema.sql`): the email, the time in UTC and the source, from `?h=` on the page's link (`mess`, `private` or `between`; anything else is `none`). No IP address, user agent or cookie is kept, Workers Logs are off, and `_headers` lets the Gradino pages load only this site's own files. The privacy page's "Gradino waitlist" section names what is kept (the email, the time and the link it came from) and promises one email and then deletion.
 
-The screenshots go in `gradino/today.png`, `gradino/lock.png` and `gradino/week.png` (1179 × 2556, or any iPhone screenshot at that ratio).
+The screenshots are `gradino/today.png` (Today, top: the ring and the countdown), `gradino/lock.jpg` (the Lock Screen with the Next dose widget in discreet mode) and `gradino/week.png` (Today, lower down: the check-in, protein and water). They are the Gradino project's `build/promo/` captures (1206 × 2622) at two-thirds size, 804 × 1748, sharp at three device pixels per point in the page's frames: the two PNGs in 256 colours, the Lock Screen as a JPEG at quality 80 for its photo wallpaper, about 270 KB for all three. They show no medicine name, no weight or measurement, no body figure, no level chart and no before and after.
 
 Sign-ups by source:
 
     npx wrangler d1 execute gradino-waitlist --remote --command "SELECT source, COUNT(*) AS signups, GROUP_CONCAT(email, ', ') AS emails FROM signups GROUP BY source ORDER BY signups DESC"
+
+Test sign-ups use made-up addresses at `example.com`, which no real person can have. Delete only those:
+
+    npx wrangler d1 execute gradino-waitlist --remote --command "DELETE FROM signups WHERE email LIKE '%@example.com'"
 
 After the launch email is sent, delete them all, as the privacy page says:
 

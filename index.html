@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plainroot Studio — Small apps. Deep roots.</title>
 <meta name="description" content="Plainroot is an independent studio making small, calm iPhone apps that each do one thing beautifully: Lexmio, Paperhop and Gradino.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plainroot Studio">
+<meta property="og:url" content="https://plainrootstudio.com/">
+<meta property="og:title" content="Plainroot Studio — Small apps. Deep roots.">
+<meta property="og:description" content="Plainroot is an independent studio making small, calm iPhone apps that each do one thing beautifully: Lexmio, Paperhop and Gradino.">
+<meta property="og:image" content="https://plainrootstudio.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="“Small apps. Deep roots.” on a dark background, with the Lexmio, Paperhop and Gradino app icons.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Bricolage Grotesque, Inter and JetBrains Mono: the variable files Google Fonts serves, self-hosted in /fonts/ with their SIL Open Font Licenses beside them */
@@ -35,11 +47,11 @@ body{margin:0;background:#0B120E}a{color:inherit;text-decoration:none}a:hover{op
 @keyframes on{0%,38%{opacity:0}46%,96%{opacity:1}100%{opacity:0}}@keyframes off{0%,34%{opacity:1}40%,100%{opacity:0}}@keyframes hp{0%,46%,56%,66%,76%,100%{transform:none}51%,71%{transform:translateY(-16px) rotate(-5deg)}61%{transform:translateY(-16px) rotate(5deg)}}
 @keyframes flake{0%{transform:translateY(-12px);opacity:0}25%{opacity:1}100%{transform:translateY(160px);opacity:0}}@keyframes pop{0%,40%{transform:scale(0)}50%{transform:scale(1.25)}58%,100%{transform:none}}@keyframes wave{50%{transform:translateY(-7%)}}
 @keyframes ring{0%{transform:scale(.1) rotate(0deg);opacity:0}15%{opacity:.38}100%{transform:scale(1.75) rotate(50deg);opacity:0}}@keyframes shine{0%,62%{background-position:130% 0}82%,100%{background-position:-30% 0}}@keyframes drop{from{transform:translateY(160px) scale(.5) rotate(-18deg);opacity:0}}
-@keyframes sx0{to{transform:translateY(140px) scale(.94);opacity:.25}}@keyframes sx1{to{transform:translateY(-200px) rotate(-14deg)}}@keyframes sx2{to{transform:translateY(-320px) rotate(10deg) scale(1.08)}}@keyframes sx3{to{transform:translateY(-140px) rotate(12deg)}}@keyframes lit{from{opacity:.15}}@keyframes upin{from{opacity:.35;transform:translateY(80px) scale(.95)}}
+@keyframes sx0{to{transform:translateY(140px) scale(.94);opacity:.25}}@keyframes sx1{to{transform:translateY(-200px) rotate(-14deg)}}@keyframes sx2{to{transform:translateY(-320px) rotate(10deg) scale(1.08)}}@keyframes sx3{to{transform:translateY(-140px) rotate(12deg)}}@keyframes lit{from{opacity:.15}}@keyframes upin{from{transform:translateY(60px) scale(.96)}}
 @supports (animation-timeline:scroll()){.sx0,.sx1,.sx2,.sx3{animation-timing-function:linear;animation-fill-mode:both;animation-timeline:scroll(root);animation-range:0px 900px}.sx0{animation-name:sx0}.sx1{animation-name:sx1}.sx2{animation-name:sx2}.sx3{animation-name:sx3}}
-@supports (animation-timeline:view()){.w{animation:lit linear both;animation-timeline:view();animation-range:entry 0% cover 42%}.up{animation:upin linear both;animation-timeline:view();animation-range:entry 0% entry 75%}}
-@media (min-width:1000px) and (min-height:820px){.stk{position:sticky!important}.t1{top:96px}.t2{top:112px}.t3{top:128px}}
-@media (max-width:760px){.hs,.ic5{display:none}.stage{transform:scale(.88)}.hi{min-height:0!important}.hicons{position:relative!important;inset:auto!important;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:22px;padding:44px 16px 64px}.ic{position:relative!important;left:auto!important;top:auto!important;transform:none!important}.tile{width:76px!important;height:76px!important}.fsh{top:calc(100% + 14px)}.rings{top:300px}}
+@supports (animation-timeline:view()){.w{animation:lit linear both;animation-timeline:view();animation-range:entry 0% cover 42%}}
+@media (min-width:1000px) and (min-height:820px){.stk{position:sticky!important}.t1{top:96px}.t2{top:112px}.t3{top:128px}@supports (animation-timeline:view()){.up{animation:upin linear both;animation-timeline:view();animation-range:entry 0% entry 75%}}}
+@media (max-width:760px){.hs,.ic5{display:none}.pill{font-size:12px!important;letter-spacing:.04em!important}.stage{transform:scale(.88)}.hi{min-height:0!important}.hicons{position:relative!important;inset:auto!important;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px;padding:44px 16px 64px}.ic{position:relative!important;left:auto!important;top:auto!important;transform:none!important}.tile{width:76px!important;height:76px!important}.fsh{top:calc(100% + 14px)}.rings{top:300px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.mp{transform:none!important;transition:none!important}}
 </style>
 </head>
@@ -89,7 +101,7 @@ body{margin:0;background:#0B120E}a{color:inherit;text-decoration:none}a:hover{op
 
   <div class="sx0" style="position: relative; z-index: 2">
   <div class="mp d0" style="max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 64px); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px">
-    <span class="fu" style="animation-delay: .1s; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid rgba(241,238,228,.24); padding: 9px 16px; border-radius: 999px; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C8F169"></span>Independent app studio · Est. 2026</span>
+    <span class="fu pill" style="animation-delay: .1s; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; border: 1px solid rgba(241,238,228,.24); padding: 9px 16px; border-radius: 999px; display: flex; align-items: center; gap: 10px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C8F169"></span>Independent app studio · Est. 2026</span>
     <h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(60px, 11.6vw, 188px); line-height: .88; letter-spacing: -0.055em">
       <span class="ln"><span class="rv" style="animation-delay: .15s">Small</span> <span class="rv" style="animation-delay: .27s">apps.</span></span>
       <span class="ln"><span class="rv" style="animation-delay: .42s">Deep</span> <span class="rv" style="animation-delay: .54s; color: #C8F169; font-style: italic; font-weight: 600">roots.</span></span>
@@ -367,17 +379,19 @@ body{margin:0;background:#0B120E}a{color:inherit;text-decoration:none}a:hover{op
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: rgba(241,238,228,.62)">APPS</span>
         <a href="https://apps.apple.com/app/id6822015059">Lexmio</a>
         <a href="https://apps.apple.com/app/id6830088746">Paperhop</a>
-        <span style="color: rgba(241,238,228,.7)">Gradino — soon</span>
+        <a href="/gradino/" style="color: rgba(241,238,228,.7)">Gradino — soon</a>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px">
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: rgba(241,238,228,.62)">SUPPORT</span>
         <a href="/lexmio/support">Lexmio</a>
         <a href="/paperhop/support">Paperhop</a>
+        <a href="/gradino/support">Gradino</a>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px">
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: rgba(241,238,228,.62)">PRIVACY</span>
         <a href="/lexmio/privacy">Lexmio</a>
         <a href="/paperhop/privacy">Paperhop</a>
+        <a href="/gradino/privacy">Gradino</a>
       </div>
       <div style="display: flex; flex-direction: column; gap: 12px">
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: .08em; color: rgba(241,238,228,.62)">CONTACT</span>

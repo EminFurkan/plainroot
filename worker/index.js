@@ -1,5 +1,13 @@
 // The site's Worker. Every page and file is served straight from the static assets; wrangler.jsonc sends only
-// /gradino/api/* here first (run_worker_first), so this script sees nothing but the Gradino waitlist.
+// /gradino/api/* and /go/* here first (run_worker_first), so this script sees nothing but the Gradino waitlist and
+// the App Store links below.
+//
+// GET or HEAD /go/lexmio and /go/paperhop answer 302 with the app's App Store link and nothing else: no page, no
+// cookie, no script, and nothing is stored or logged. The link carries Apple's campaign parameters, so App Store
+// Connect's App Analytics counts the store visits and installs under the campaign: pt and mt as on the App Store
+// badge links in lexmio/index.html (pt is the developer account's provider token, the same for both apps, which
+// share that account; mt=8 means an app), and ct from the link's ?ct= when it is 1 to 40 letters, digits or
+// dashes, otherwise ig. Every other query parameter is dropped.
 //
 // POST /gradino/api/waitlist stores one row in the WAITLIST D1 database: the email, the time (UTC, ISO 8601) and
 // the source from the form's h field (mess, private or between; anything else is "none"). It never stores or logs
@@ -9,6 +17,34 @@
 const PATH = "/gradino/api/waitlist";
 const SOURCES = new Set(["mess", "private", "between"]);
 const MAX_BODY = 4096;
+
+const GO = "/go/";
+const APPS = new Map([
+  ["lexmio", "6822015059"],
+  ["paperhop", "6830088746"],
+]);
+const PT = "128753951";
+const MT = "8";
+const CT = /^[A-Za-z0-9-]{1,40}$/;
+const DEFAULT_CT = "ig";
+
+// The App Store link for /go/<app>, or null for an app this site doesn't know. search is the request's query.
+export function storeLink(app, search) {
+  const id = APPS.get(app);
+  if (!id) return null;
+  const ct = new URLSearchParams(search).get("ct");
+  return `https://apps.apple.com/app/id${id}?pt=${PT}&ct=${ct !== null && CT.test(ct) ? ct : DEFAULT_CT}&mt=${MT}`;
+}
+
+function go(request, url, env) {
+  const app = url.pathname.slice(GO.length).replace(/\/$/, "").toLowerCase();
+  const location = storeLink(app, url.search);
+  if (!location) return env.ASSETS.fetch(request);
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" } });
+  }
+  return new Response(null, { status: 302, headers: { Location: location, "Cache-Control": "no-store" } });
+}
 
 // A practical check, not RFC 5322: a local part of up to 64 characters without spaces, @, and a domain of
 // letters, digits and hyphens with a top-level part of at least two characters.
@@ -86,6 +122,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === PATH) return join(request, env);
+    if (url.pathname.startsWith(GO)) return go(request, url, env);
     return env.ASSETS.fetch(request);
   },
 };

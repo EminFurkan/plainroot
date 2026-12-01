@@ -1,5 +1,6 @@
 // The plainroot Worker that serves https://plainrootstudio.com. Workers Builds deploys it on every push to main.
-// The repository root is the static site; only /gradino/api/* runs worker/index.js first (the Gradino waitlist).
+// The repository root is the static site; only /gradino/api/* (the Gradino waitlist) and /go/* (the App Store
+// links for ads) run worker/index.js first.
 // .assetsignore keeps this file and worker/ off the site.
 {
   "name": "plainroot",
@@ -9,7 +10,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/gradino/api/*"]
+    "run_worker_first": ["/gradino/api/*", "/go/*"]
   },
   "d1_databases": [
     {

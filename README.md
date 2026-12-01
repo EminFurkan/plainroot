@@ -12,6 +12,7 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `gradino/privacy.html`: Gradino privacy policy, at https://plainrootstudio.com/gradino/privacy
 - `paperhop/support.html`: Paperhop support, at https://plainrootstudio.com/paperhop/support
 - `paperhop/privacy.html`: Paperhop privacy policy, at https://plainrootstudio.com/paperhop/privacy
+- `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads (below); everything else may be crawled. The site has no `sitemap.xml`.
 
 The Paperhop pages are written and kept here, not in the Paperhop project. The app links to them, with `#tr` for Turkish. When the app starts to send something new or uses a new AI service, update the privacy page in the same release, so it and the app's consent screen say the same thing.
 
@@ -21,7 +22,7 @@ The Lexmio page is kept here, not in the Lexmio project, because the app doesn't
 
 ## The Gradino waitlist
 
-`gradino/index.html` collects emails for one launch-day message. The form posts to `/gradino/api/waitlist`, the only path that runs the Worker (`worker/index.js`, set in `wrangler.jsonc` with `run_worker_first`); everything else is served straight from the static files, and `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site. Each sign-up is one row in the D1 database `gradino-waitlist` (`worker/schema.sql`): the email, the time in UTC and the source, from `?h=` on the page's link (`mess`, `private` or `between`; anything else is `none`). No IP address, user agent or cookie is kept, Workers Logs are off, and `_headers` lets the Gradino pages load only this site's own files. The privacy page's "Gradino waitlist" section names what is kept (the email, the time and the link it came from) and promises one email and then deletion.
+`gradino/index.html` collects emails for one launch-day message. The form posts to `/gradino/api/waitlist`, which runs the Worker (`worker/index.js`, set in `wrangler.jsonc` with `run_worker_first`, as `/go/*` is); everything else is served straight from the static files, and `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site. Each sign-up is one row in the D1 database `gradino-waitlist` (`worker/schema.sql`): the email, the time in UTC and the source, from `?h=` on the page's link (`mess`, `private` or `between`; anything else is `none`). No IP address, user agent or cookie is kept, Workers Logs are off, and `_headers` lets the Gradino pages load only this site's own files. The privacy page's "Gradino waitlist" section names what is kept (the email, the time and the link it came from) and promises one email and then deletion.
 
 The screenshots are `gradino/today.png` (Today, top: the ring and the countdown), `gradino/level.png` (Trends with the estimated level on top) and `gradino/intake.png` (Trends further down: protein by day against the user's goal, then Patterns). They are the Gradino project's `build/promo/` captures `today.png`, `trends-level.png` and `trends-intake.png` (`Scripts/capture_promo.sh stills trends`, 1206 × 2622) at two-thirds size, 804 × 1748, in 256 colours: sharp at three device pixels per point in the page's frames, about 270 KB for all three. The two Trends captures use the demo without its weights and waists, so no frame shows a weight or waist number, a "Down … since …" line or the medicine's name.
 
@@ -38,3 +39,13 @@ After the launch email is sent, delete them all, as the privacy page says:
     npx wrangler d1 execute gradino-waitlist --remote --command "DELETE FROM signups"
 
 To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev` and open http://localhost:8787/gradino/?h=mess.
+
+## App Store links for ads
+
+`/go/lexmio` and `/go/paperhop` answer `302` straight to the app's App Store page: no page in between, no cookie, no script, and nothing is stored or logged (`worker/index.js`; `/go/*` runs the Worker first). The link carries Apple's campaign parameters, so App Store Connect's App Analytics counts the store visits and installs from each ad: `pt=128753951` and `mt=8` as on the Lexmio page's App Store badges (the Paperhop page's badges link without them; `pt` is the developer account's provider token, which both apps share, and `mt=8` means an app), and `ct` from the link's own `?ct=` when it is 1 to 40 letters, digits or dashes, otherwise `ig`. Every other query parameter is dropped. Any other `/go/` path gets the site's normal 404, and methods other than GET and HEAD get 405.
+
+    /go/lexmio                  -> https://apps.apple.com/app/id6822015059?pt=128753951&ct=ig&mt=8
+    /go/lexmio?ct=ig-reel1      -> https://apps.apple.com/app/id6822015059?pt=128753951&ct=ig-reel1&mt=8
+    /go/paperhop?ct=x&foo=bar   -> https://apps.apple.com/app/id6830088746?pt=128753951&ct=x&mt=8
+
+`robots.txt` keeps crawlers off `/go/`. To try them locally: `npx wrangler dev`, then `curl -I "http://localhost:8787/go/lexmio?ct=ig-reel1"`.

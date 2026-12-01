@@ -1,6 +1,6 @@
 // The plainroot Worker that serves https://plainrootstudio.com. Workers Builds deploys it on every push to main.
-// The repository root is the static site; only /gradino/api/* (the Gradino waitlist) and /go/* (the App Store
-// links for ads) run worker/index.js first.
+// The repository root is the static site; only /gradino/api/* (the Gradino waitlist), /go/* (the App Store links
+// for ads) and the Lexmio page with its App Store link (its daily totals) run worker/index.js first.
 // .assetsignore keeps this file and worker/ off the site.
 {
   "name": "plainroot",
@@ -10,13 +10,14 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/gradino/api/*", "/go/*"]
+    "run_worker_first": ["/gradino/api/*", "/go/*", "/lexmio/", "/lexmio/index.html", "/lexmio/app"]
   },
   "d1_databases": [
     {
       "binding": "WAITLIST",
       "database_name": "gradino-waitlist",
-      // Created on 29 November 2026 in Western Europe (WEUR).
+      // Created on 29 November 2026 in Western Europe (WEUR). Since 1 December 2026 it also holds the table
+      // lexmio_page_days, the Lexmio page's daily totals (worker/schema.sql).
       "database_id": "975b4b14-3528-40a4-830f-8ff1267b9359"
     }
   ],

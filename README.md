@@ -10,6 +10,7 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `gradino/index.html`: the Gradino waitlist page, at https://plainrootstudio.com/gradino (English only until launch)
 - `gradino/support.html`: Gradino support, at https://plainrootstudio.com/gradino/support
 - `gradino/privacy.html`: Gradino privacy policy, at https://plainrootstudio.com/gradino/privacy
+- `gradino/get.html` and `gradino/get.js`: the link on Gradino's share card, https://plainrootstudio.com/gradino/get?c=card. It goes straight on to the App Store with the `c` value as App Analytics' campaign (`ct`), or `web` without one. The redirect is a script file of its own, since `_headers` allows no inline script on the Gradino pages.
 - `paperhop/support.html`: Paperhop support, at https://plainrootstudio.com/paperhop/support
 - `paperhop/privacy.html`: Paperhop privacy policy, at https://plainrootstudio.com/paperhop/privacy
 - `hairhop/support.html`: Hairhop support, in English and Turkish, at https://plainrootstudio.com/hairhop/support

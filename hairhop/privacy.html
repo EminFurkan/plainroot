@@ -33,11 +33,11 @@
 <main>
 <section id="en" lang="en">
   <h1>Hairhop Privacy Policy</h1>
-  <p class="meta">Last updated 9 December 2026</p>
+  <p class="meta">Last updated 16 December 2026</p>
   <nav class="lang"><a href="#en">English</a><a href="#tr">Türkçe</a></nav>
 
   <div class="summary">
-    <p><strong>In short:</strong> Your photo and your looks stay on your iPhone. A photo leaves it only when you try on a look, and only after you agree on the consent screen. Then it goes through our server to fal, which runs an image model made by Google. Our server never stores your photo, and it deletes the finished look once your iPhone has it, within 23 hours at most. The photo check and face analysis run on your iPhone. There are no ads and no tracking. If an Apple Ads ad brought you to Hairhop, we note which campaign it was.</p>
+    <p><strong>In short:</strong> Your photo and your looks stay on your iPhone. A photo leaves it only when you try on a look, and only after you agree on the consent screen. Then it goes through our server to fal, which checks it for nudity and runs an image model made by Google. Our server never stores your photo, and it deletes the finished look once your iPhone has it, within 23 hours at most. If you report a look, we keep it until we’ve reviewed the report, for 30 days at most. The photo check and face analysis run on your iPhone. There are no ads and no tracking. If an Apple Ads ad brought you to Hairhop, we note which campaign it was.</p>
   </div>
 
   <h2>Who we are</h2>
@@ -55,24 +55,30 @@
     <li>the cut and colour you picked.</li>
   </ul>
   <p>It never sends your name, your answers about your hair or your face analysis. Before you agree, the app only fetches the styles, their pictures and the consent screen’s details, and those requests carry nothing about you.</p>
+  <p>The only other time the app sends a picture is when you report a look: then it sends us that look, with the reason you chose and any note you added (see Safety checks and reports below).</p>
 
   <h2>The AI service</h2>
-  <p>Our server runs on Cloudflare. It checks the photo again, removes any hidden details left in it, and passes it with a description of the style to fal (fal.ai), which runs Nano Banana, an image model made by Google. They use your photo only to make your look, and get nothing from our server that names you.</p>
+  <p>Our server runs on Cloudflare. It checks the photo again, removes any hidden details left in it, and passes it with a description of the style to fal (fal.ai), which runs Nano Banana, an image model made by Google. fal also checks each photo and each look with an image classifier for nudity, and a photo or look it flags is blocked. fal and Google use your photo only to check it and make your look, and get nothing from our server that names you.</p>
 
   <h2>How long it’s kept</h2>
   <ul>
     <li><strong>Our server</strong> never stores your photo: it goes from your request straight to fal. The finished look waits only until your iPhone downloads it. The app then asks our server to delete it, and anything left is deleted within 23 hours. A record of each try-on is deleted after 30 days. It holds the style, its status, timings and cost, and a one-way fingerprint of the request, never a picture or a prompt.</li>
+    <li><strong>Reports:</strong> a look you report, with its reason and any note, is deleted once we’ve reviewed the report, at most 30 days after it came in. For a blocked photo, our server keeps only a one-way fingerprint, never the photo itself, for at most 30 days.</li>
     <li><strong>fal</strong> keeps no history of our requests, and the picture it makes expires within an hour.</li>
     <li><strong>Google</strong> may keep a request for a limited time to detect abuse of its service; its <a href="https://ai.google.dev/gemini-api/docs/usage-policies">Gemini API policies</a> set this at up to 55 days. It doesn’t use it to train its models, other than those that enforce its policies.</li>
   </ul>
+
+  <h2>Safety checks and reports</h2>
+  <p>To stop abuse, our server counts the photos blocked for each Apple Account, and pauses try-ons for an Apple Account with too many. For each blocked photo it keeps a one-way fingerprint, never the photo itself, for at most 30 days.</p>
+  <p>You can report a look from the app. A report sends us that look, with the reason you chose and any note you added. We use them only to review the report, and delete them once we have, at most 30 days after the report came in. Settings → Delete my photos deletes them too. The <a href="/hairhop/terms">terms of use</a> say what isn’t allowed.</p>
 
   <h2>What our server keeps for your plan</h2>
   <p>To know which plan you have and how many try-ons are left, our server keeps:</p>
   <ul>
     <li>an ID that Apple gives your Apple Account for Hairhop. It isn’t your name, your email or your Apple Account itself, and the devices on that Apple Account share it;</li>
     <li>for each iPhone, a key from Apple’s App Attest, which proves that requests come from the real Hairhop app, the version of the consent screen it agreed to, and its notification token if you allow notifications;</li>
-    <li>your Hairhop purchases as Apple signs them: the plan, its dates, whether it’s in the free trial, and any refund;</li>
-    <li>a record of the try-ons your plan has given, used and given back;</li>
+    <li>your Hairhop purchases as Apple signs them: the plan or pack, its dates, whether it’s in the free trial, and any refund;</li>
+    <li>a record of the try-ons your plan and packs have given, used and given back;</li>
     <li>if an Apple Ads ad brought you to Hairhop, which campaign it was (see Apple Ads below).</li>
   </ul>
   <p>Each request also carries the app’s version number. We keep these records while they’re needed for your plan.</p>
@@ -81,7 +87,7 @@
   <p>If you allow notifications, our server uses your iPhone’s notification token, through Apple, to tell you when a look is ready or didn’t finish. The messages are generic, such as “Your look is ready”, and never include your photo or the style. The reminder before a free trial ends is set on your iPhone and never involves our server.</p>
 
   <h2>Purchases</h2>
-  <p>Hairhop Plus is bought through Apple, under Apple’s terms and privacy policy. We never receive your payment details. The app sends our server Apple’s signed record of each purchase, so that you get the right number of try-ons.</p>
+  <p>Hairhop Plus and try-on packs are bought through Apple, under Apple’s terms and privacy policy. We never receive your payment details. The app sends our server Apple’s signed record of each purchase, so that you get the right number of try-ons.</p>
 
   <h2>Logs</h2>
   <p>Our server’s database never stores IP addresses, and Cloudflare’s log line for each request is turned off for our server. Our own log lines record only IDs, statuses, timings, models and costs, never a photo, a look or a prompt. Like any network, Cloudflare still handles connection details such as IP addresses to deliver and protect traffic.</p>
@@ -93,8 +99,8 @@
   <p>Nothing is sent until you agree on the consent screen and tap <em>Try it on</em>. Answering the questions about your hair is up to you. You can turn notifications off in your iPhone’s Settings.</p>
 
   <h2>Deleting your data</h2>
-  <p>Delete a look in History and it’s removed from your iPhone. Settings → Delete my photos deletes your photo and every look on your iPhone, and any copies still on our server, at once; a look still being made is stopped. Deleting the app removes what it stored on that iPhone.</p>
-  <p>Our server deletes finished looks within 23 hours on its own. To have the records about your Apple Account deleted, write to us. Hairhop has no account, so we can’t look you up by your name or email; we’ll work out with you how to find them.</p>
+  <p>Delete a look in History and it’s removed from your iPhone. Settings → Delete my photos deletes your photo and every look on your iPhone, and any copies still on our server, looks you reported included, at once; a look still being made is stopped. Deleting the app removes what it stored on that iPhone.</p>
+  <p>Our server deletes finished looks within 23 hours on its own, and reported looks within 30 days. To have the records about your Apple Account deleted, write to us. Hairhop has no account, so we can’t look you up by your name or email; we’ll work out with you how to find them.</p>
 
   <h2>Children and other people</h2>
   <p>Hairhop isn’t made for children, and we don’t knowingly collect personal information from children. Please add only photos of yourself, or of someone who has agreed to it.</p>
@@ -128,11 +134,11 @@
 
 <section id="tr" lang="tr">
   <h1>Hairhop Gizlilik Politikası</h1>
-  <p class="meta">Son güncelleme: 9 Aralık 2026</p>
+  <p class="meta">Son güncelleme: 16 Aralık 2026</p>
   <nav class="lang"><a href="#en">English</a><a href="#tr">Türkçe</a></nav>
 
   <div class="summary">
-    <p><strong>Kısaca:</strong> Fotoğrafın ve görünümlerin iPhone’unda kalır. Bir fotoğraf iPhone’undan yalnızca bir görünüm denediğinde ve onay ekranını kabul ettikten sonra çıkar. Sonra sunucumuz üzerinden, Google’ın yaptığı bir görüntü modelini çalıştıran fal’a gider. Sunucumuz fotoğrafını hiç saklamaz; hazır görünümü de iPhone’un aldıktan sonra, en geç 23 saat içinde siler. Fotoğraf kontrolü ve yüz analizi iPhone’unda çalışır. Reklam ve takip yoktur. Hairhop’u bir Apple Ads reklamıyla bulduysan, hangi kampanya olduğunu not ederiz.</p>
+    <p><strong>Kısaca:</strong> Fotoğrafın ve görünümlerin iPhone’unda kalır. Bir fotoğraf iPhone’undan yalnızca bir görünüm denediğinde ve onay ekranını kabul ettikten sonra çıkar. Sonra sunucumuz üzerinden, onu çıplaklık için kontrol eden ve Google’ın yaptığı bir görüntü modelini çalıştıran fal’a gider. Sunucumuz fotoğrafını hiç saklamaz; hazır görünümü de iPhone’un aldıktan sonra, en geç 23 saat içinde siler. Bir görünümü bildirirsen, onu inceleyene kadar en fazla 30 gün tutarız. Fotoğraf kontrolü ve yüz analizi iPhone’unda çalışır. Reklam ve takip yoktur. Hairhop’u bir Apple Ads reklamıyla bulduysan, hangi kampanya olduğunu not ederiz.</p>
   </div>
 
   <h2>Biz kimiz?</h2>
@@ -150,24 +156,30 @@
     <li>seçtiğin kesim ve renk.</li>
   </ul>
   <p>Adını, saçınla ilgili cevaplarını ya da yüz analizini asla göndermez. Kabul etmeden önce uygulama yalnızca stilleri, resimlerini ve onay ekranının bilgilerini ister; bu istekler seninle ilgili hiçbir şey taşımaz.</p>
+  <p>Uygulama bunun dışında yalnızca bir görünümü bildirdiğinde resim gönderir: o görünümü, seçtiğin nedenle ve eklediysen notunla birlikte bize gönderir (aşağıdaki Güvenlik kontrolleri ve bildirilen görünümler bölümüne bak).</p>
 
   <h2>Yapay zekâ hizmeti</h2>
-  <p>Sunucumuz Cloudflare üzerinde çalışır. Fotoğrafı yeniden kontrol eder, içinde kalan gizli bilgileri siler ve stilin tarifiyle birlikte, Google’ın yaptığı bir görüntü modeli olan Nano Banana’yı çalıştıran fal’a (fal.ai) iletir. Fotoğrafını yalnızca görünümünü yapmak için kullanırlar ve sunucumuzdan seni tanıtan hiçbir şey almazlar.</p>
+  <p>Sunucumuz Cloudflare üzerinde çalışır. Fotoğrafı yeniden kontrol eder, içinde kalan gizli bilgileri siler ve stilin tarifiyle birlikte, Google’ın yaptığı bir görüntü modeli olan Nano Banana’yı çalıştıran fal’a (fal.ai) iletir. fal ayrıca her fotoğrafın ve her görünümün çıplaklık içerip içermediğini bir görüntü sınıflandırıcısıyla kontrol eder; sınıflandırıcının işaretlediği fotoğraf ya da görünüm engellenir. fal ve Google fotoğrafını yalnızca kontrol etmek ve görünümünü yapmak için kullanır ve sunucumuzdan seni tanıtan hiçbir şey almaz.</p>
 
   <h2>Ne kadar süre tutulur?</h2>
   <ul>
     <li><strong>Sunucumuz</strong> fotoğrafını hiç saklamaz: fotoğraf isteğinden doğrudan fal’a gider. Hazır görünüm yalnızca iPhone’un onu indirene kadar bekler. Ardından uygulama sunucumuzdan onu silmesini ister; kalan her şey de 23 saat içinde silinir. Her denemenin kaydı 30 gün sonra silinir. Bu kayıtta stil, durum, süre ve maliyet ile isteğin geri çevrilemeyen bir parmak izi bulunur; resim ya da istem (prompt) asla bulunmaz.</li>
+    <li><strong>Bildirilen görünümler:</strong> bildirdiğin görünüm, nedeni ve varsa notuyla birlikte, onu inceledikten sonra ve en geç bildirdiğin günden 30 gün sonra silinir. Engellenen bir fotoğraf için sunucumuz yalnızca geri çevrilemeyen bir parmak izi tutar, fotoğrafın kendisini asla; bunu da en fazla 30 gün tutar.</li>
     <li><strong>fal</strong> isteklerimizin geçmişini tutmaz ve yaptığı resim bir saat içinde silinir.</li>
     <li><strong>Google</strong>, hizmetinin kötüye kullanımını tespit etmek için bir isteği sınırlı bir süre tutabilir; <a href="https://ai.google.dev/gemini-api/docs/usage-policies">Gemini API politikaları</a> bu süreyi en fazla 55 gün olarak belirler. Google bunu, politikalarını uygulayan modeller dışında, modellerini eğitmek için kullanmaz.</li>
   </ul>
+
+  <h2>Güvenlik kontrolleri ve bildirilen görünümler</h2>
+  <p>Kötüye kullanımı önlemek için sunucumuz her Apple Hesabı için engellenen fotoğrafları sayar ve çok fazlası olan bir Apple Hesabının görünüm denemelerini durdurur. Engellenen her fotoğraf için fotoğrafın kendisini asla değil, yalnızca geri çevrilemeyen bir parmak izini en fazla 30 gün tutar.</p>
+  <p>Bir görünümü uygulamadan bildirebilirsin. Bildirdiğinde o görünüm, seçtiğin nedenle ve eklediysen notunla birlikte bize gönderilir. Bunları yalnızca bu görünümü incelemek için kullanır; inceledikten sonra ve en geç bildirdiğin günden 30 gün sonra sileriz. Ayarlar → Fotoğraflarımı sil de bunları siler. Neye izin verilmediğini <a href="/hairhop/terms#tr">kullanım koşulları</a> anlatır.</p>
 
   <h2>Planın için sunucumuzun tuttukları</h2>
   <p>Hangi plana sahip olduğunu ve kaç deneme hakkın kaldığını bilmek için sunucumuz şunları tutar:</p>
   <ul>
     <li>Apple’ın Hairhop için Apple Hesabına verdiği bir kimlik. Bu senin adın, e-postan ya da Apple Hesabının kendisi değildir; o Apple Hesabındaki cihazlar bu kimliği paylaşır;</li>
     <li>her iPhone için, isteklerin gerçek Hairhop uygulamasından geldiğini kanıtlayan bir Apple App Attest anahtarı, iPhone’un kabul ettiği onay ekranının sürümü ve bildirimlere izin verdiysen bildirim anahtarı;</li>
-    <li>Apple’ın imzaladığı Hairhop satın alımların: plan, tarihleri, ücretsiz deneme süresinde olup olmadığı ve varsa iadesi;</li>
-    <li>planının verdiği, kullandığın ve geri verilen denemelerin kaydı;</li>
+    <li>Apple’ın imzaladığı Hairhop satın alımların: plan ya da paket, tarihleri, ücretsiz deneme süresinde olup olmadığı ve varsa iadesi;</li>
+    <li>planının ve paketlerinin verdiği, kullandığın ve geri verilen denemelerin kaydı;</li>
     <li>bir Apple Ads reklamıyla geldiysen, hangi kampanya olduğu (aşağıdaki Apple Ads bölümüne bak).</li>
   </ul>
   <p>Her istek uygulamanın sürüm numarasını da taşır. Bu kayıtları planın için gerektiği sürece tutarız.</p>
@@ -176,7 +188,7 @@
   <p>Bildirimlere izin verirsen sunucumuz, Apple aracılığıyla, iPhone’unun bildirim anahtarını yalnızca görünümünün hazır olduğunu ya da tamamlanamadığını söylemek için kullanır. Mesajlar geneldir; fotoğrafını ya da stili asla içermez. Ücretsiz deneme bitmeden gelen hatırlatma iPhone’unda kurulur ve sunucumuzla ilgisi yoktur.</p>
 
   <h2>Satın alımlar</h2>
-  <p>Hairhop Plus, Apple’ın şartları ve gizlilik politikası altında Apple üzerinden satın alınır. Ödeme bilgilerini asla almayız. Doğru sayıda deneme hakkı alman için uygulama, her satın alımın Apple tarafından imzalanmış kaydını sunucumuza gönderir.</p>
+  <p>Hairhop Plus ve deneme paketleri, Apple’ın şartları ve gizlilik politikası altında Apple üzerinden satın alınır. Ödeme bilgilerini asla almayız. Doğru sayıda deneme hakkı alman için uygulama, her satın alımın Apple tarafından imzalanmış kaydını sunucumuza gönderir.</p>
 
   <h2>Günlük kayıtları</h2>
   <p>Sunucumuzun veritabanı IP adreslerini asla saklamaz ve Cloudflare’in her istek için yazdığı günlük satırı sunucumuzda kapalıdır. Kendi günlük satırlarımız yalnızca kimlikleri, durumları, süreleri, modelleri ve maliyetleri kaydeder; fotoğrafı, görünümü ya da istemi asla. Her ağ gibi Cloudflare de trafiği iletmek ve korumak için IP adresi gibi bağlantı bilgilerini işler.</p>
@@ -188,8 +200,8 @@
   <p>Onay ekranını kabul edip <em>Dene</em>’ye dokunana kadar hiçbir şey gönderilmez. Saçınla ilgili soruları cevaplamak sana kalmış. Bildirimleri iPhone’unun Ayarlar’ından kapatabilirsin.</p>
 
   <h2>Verilerini silmek</h2>
-  <p>Geçmiş’te bir görünümü silersen iPhone’undan kaldırılır. Ayarlar → Fotoğraflarımı sil; fotoğrafını ve iPhone’undaki tüm görünümleri, sunucumuzda kalan kopyalarla birlikte bir kerede siler. Hâlâ hazırlanan bir görünüm durdurulur. Uygulamayı silmek, o iPhone’da sakladığı her şeyi kaldırır.</p>
-  <p>Sunucumuz hazır görünümleri 23 saat içinde kendiliğinden siler. Apple Hesabınla ilgili kayıtların silinmesini istersen bize yaz. Hairhop’ta hesap olmadığı için seni adınla ya da e-postanla bulamayız; kayıtları nasıl bulacağımızı seninle birlikte belirleriz.</p>
+  <p>Geçmiş’te bir görünümü silersen iPhone’undan kaldırılır. Ayarlar → Fotoğraflarımı sil; fotoğrafını ve iPhone’undaki tüm görünümleri, sunucumuzda kalan kopyalarla (bildirdiğin görünümler dahil) birlikte bir kerede siler. Hâlâ hazırlanan bir görünüm durdurulur. Uygulamayı silmek, o iPhone’da sakladığı her şeyi kaldırır.</p>
+  <p>Sunucumuz hazır görünümleri 23 saat içinde, bildirilen görünümleri de en geç 30 gün içinde kendiliğinden siler. Apple Hesabınla ilgili kayıtların silinmesini istersen bize yaz. Hairhop’ta hesap olmadığı için seni adınla ya da e-postanla bulamayız; kayıtları nasıl bulacağımızı seninle birlikte belirleriz.</p>
 
   <h2>Çocuklar ve başkaları</h2>
   <p>Hairhop çocuklar için yapılmadı ve çocuklardan bilerek kişisel bilgi toplamayız. Lütfen yalnızca kendi fotoğraflarını ya da buna izin veren birinin fotoğraflarını ekle.</p>
@@ -219,7 +231,7 @@
   <p>Gizlilikle ilgili sorular: <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p>
 </section>
 
-<footer>Hairhop by Plainroot Studio · <a href="/hairhop/support">Hairhop support</a> · <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Terms of use</a></footer>
+<footer>Hairhop by Plainroot Studio · <a href="/hairhop/support">Hairhop support</a> · <a href="/hairhop/terms">Terms of use</a></footer>
 </main>
 </body>
 </html>

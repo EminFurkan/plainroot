@@ -3,7 +3,7 @@
 The public pages for Plainroot Studio's apps, served by Cloudflare at https://plainrootstudio.com. Every push to `main` deploys.
 
 - `index.html`: the studio home page, at https://plainrootstudio.com. Its CSS and its one script (the hero's mouse parallax) are inline, and it loads nothing from other sites: its fonts, Bricolage Grotesque, Inter and JetBrains Mono, are the Latin and Latin Extended files Google Fonts serves, in `fonts/` with their SIL Open Font Licenses beside them. Its app icons in `img/` are each app's 1024 × 1024 App Store icon from its project's `AppIcon.appiconset` (Lexmio from lexmio-1.0, Paperhop from kids-drawings, Gradino from glp1-tracker), resized to 512 × 512 JPEG at quality 90 so they stay sharp at the hero's size; the app pages keep their own `img/icon.png`. Its Gradino button links to the waitlist page, so those sign-ups have the source `none`. Its link preview, `img/og.jpg` (1200 × 630), is an HTML composition of the hero (the rings, the headline and the three app icons, in the page's own font) rendered in headless Chrome, not drawn by hand.
-- `favicon.svg` and `apple-touch-icon.png` (180 × 180): the plainroot mark from the home page's nav, lime on #0B120E. The home page and the eight support and privacy pages link both; the three app pages have their own icons.
+- `favicon.svg` and `apple-touch-icon.png` (180 × 180): the plainroot mark from the home page's nav, lime on #0B120E. The home page, the eight support and privacy pages and Hairhop's terms link both; the three app pages have their own icons.
 - `lexmio/index.html`: the Lexmio page in English and Turkish, at https://plainrootstudio.com/lexmio (the App Store marketing URL)
 - `lexmio/support.html`: Lexmio support, at https://plainrootstudio.com/lexmio/support
 - `lexmio/privacy.html`: Lexmio privacy policy, at https://plainrootstudio.com/lexmio/privacy
@@ -15,6 +15,7 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `paperhop/privacy.html`: Paperhop privacy policy, at https://plainrootstudio.com/paperhop/privacy
 - `hairhop/support.html`: Hairhop support, in English and Turkish, at https://plainrootstudio.com/hairhop/support
 - `hairhop/privacy.html`: Hairhop privacy policy, in English and Turkish, at https://plainrootstudio.com/hairhop/privacy
+- `hairhop/terms.html`: Hairhop terms of use, in English and Turkish, at https://plainrootstudio.com/hairhop/terms: Apple's standard licence agreement plus Hairhop's rules for photos and looks, how they're checked and how to report a look (the Hairhop project's D110). It is Hairhop's terms link, and the support and privacy pages link to it instead of Apple's licence alone.
 - `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads (below); everything else may be crawled. The site has no `sitemap.xml`.
 
 The Hairhop pages are written and kept here too, not in the Hairhop project (`hairhop`). The app links to them, with `#tr` for Turkish. The privacy page follows the project's `Docs/API.md` (what the Worker keeps and for how long) and the consent screen's words: when the app starts to send something new or uses a new AI service, update it in the same release.

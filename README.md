@@ -2,12 +2,12 @@
 
 The public pages for Plainroot Studio's apps, served by Cloudflare at https://plainrootstudio.com. Every push to `main` deploys.
 
-- `index.html`: the studio home page, at https://plainrootstudio.com. Its CSS and its one script (the hero's mouse parallax) are inline, and it loads nothing from other sites: its fonts, Bricolage Grotesque, Inter and JetBrains Mono, are the Latin and Latin Extended files Google Fonts serves, in `fonts/` with their SIL Open Font Licenses beside them. Its app icons in `img/` are each app's 1024 × 1024 App Store icon from its project's `AppIcon.appiconset` (Lexmio from lexmio-1.0, Paperhop from kids-drawings, Gradino from glp1-tracker), resized to 512 × 512 JPEG at quality 90 so they stay sharp at the hero's size; the app pages keep their own `img/icon.png`. Its Gradino button links to the waitlist page, so those sign-ups have the source `none`. Its link preview, `img/og.jpg` (1200 × 630), is an HTML composition of the hero (the rings, the headline and the three app icons, in the page's own font) rendered in headless Chrome, not drawn by hand.
+- `index.html`: the studio home page, at https://plainrootstudio.com. Its CSS and its one script (the hero's mouse parallax) are inline, and it loads nothing from other sites: its fonts, Bricolage Grotesque, Inter and JetBrains Mono, are the Latin and Latin Extended files Google Fonts serves, in `fonts/` with their SIL Open Font Licenses beside them. Its app icons in `img/` are each app's 1024 × 1024 App Store icon from its project's `AppIcon.appiconset` (Lexmio from lexmio-1.0, Paperhop from kids-drawings, Gradino from glp1-tracker), resized to 512 × 512 JPEG at quality 90 so they stay sharp at the hero's size; the app pages keep their own `img/icon.png`. Its Lexmio, Paperhop and Gradino buttons link straight to the App Store. Its link preview, `img/og.jpg` (1200 × 630), is an HTML composition of the hero (the rings, the headline and the three app icons, in the page's own font) rendered in headless Chrome, not drawn by hand.
 - `favicon.svg` and `apple-touch-icon.png` (180 × 180): the plainroot mark from the home page's nav, lime on #0B120E. The home page, the ten support and privacy pages and Hairhop's terms link both; the three app pages have their own icons.
 - `lexmio/index.html`: the Lexmio page in English and Turkish, at https://plainrootstudio.com/lexmio (the App Store marketing URL)
 - `lexmio/support.html`: Lexmio support, at https://plainrootstudio.com/lexmio/support
 - `lexmio/privacy.html`: Lexmio privacy policy, at https://plainrootstudio.com/lexmio/privacy
-- `gradino/index.html`: the Gradino waitlist page, at https://plainrootstudio.com/gradino (English only until launch)
+- `gradino/index.html`: the Gradino page, at https://plainrootstudio.com/gradino, in English: its one button is the App Store badge
 - `gradino/support.html`: Gradino support, at https://plainrootstudio.com/gradino/support
 - `gradino/privacy.html`: Gradino privacy policy, at https://plainrootstudio.com/gradino/privacy
 - `gradino/get.html` and `gradino/get.js`: the link on Gradino's share card, https://plainrootstudio.com/gradino/get?c=card. It goes straight on to the App Store with the `c` value as App Analytics' campaign (`ct`), or `web` without one. The redirect is a script file of its own, since `_headers` allows no inline script on the Gradino pages.
@@ -26,7 +26,7 @@ The Dashhop pages are written and kept here too, not in the Dashhop project (`da
 
 The Paperhop pages are written and kept here, not in the Paperhop project. The app links to them, with `#tr` for Turkish. When the app starts to send something new or uses a new AI service, update the privacy page in the same release, so it and the app's consent screen say the same thing.
 
-The Lexmio pages are generated from `Site/` in the Lexmio project, with the support address filled in and links without the `.html` ending. Edit them there and copy them here, so the app and these pages stay in step. The Gradino pages come from `Site/` in the Gradino project (the glp1-tracker repository) the same way. The Gradino waitlist page is kept here, not in the Gradino project. The Lexmio and Gradino support and privacy pages here carry two lines their `Site/` sources don't yet: the links to `/favicon.svg` and `/apple-touch-icon.png` after the description. Keep them when you copy a page over, or add them to `Site/`.
+The Lexmio pages are generated from `Site/` in the Lexmio project, with the support address filled in and links without the `.html` ending. Edit them there and copy them here, so the app and these pages stay in step. The Gradino pages come from `Site/` in the Gradino project (the glp1-tracker repository) the same way. The Gradino page itself is kept here, not in the Gradino project. The Lexmio and Gradino support and privacy pages here carry two lines their `Site/` sources don't yet: the links to `/favicon.svg` and `/apple-touch-icon.png` after the description. Keep them when you copy a page over, or add them to `Site/`.
 
 The Lexmio page is kept here, not in the Lexmio project, because the app doesn't link to it. Its screenshots in `lexmio/img/` and the press kit in `lexmio/press/` come from the Lexmio project's `Docs/Evidence/Store-1.0/raw/` captures and its app icon. Its headings use Fraunces from the app, subset to Latin and Turkish in `lexmio/fonts/` with its SIL Open Font License beside it. Lexmio was released on 11 November 2026. The page links to the App Store through Apple's official App Store badge in each language (`lexmio/img/app-store-badge-en.svg` and `-tr.svg`, the black badges from Apple's Marketing Tools, used unmodified). Every App Store link on the page goes to `/lexmio/app`, which answers 302 with the web campaign link, https://apps.apple.com/app/id6822015059?pt=128753951&ct=web&mt=8, so App Store Connect's App Analytics counts the store visits and installs that come from the page under the campaign `web`. The visible address in its press facts stays the plain one.
 
@@ -34,25 +34,22 @@ Since 1 December 2026 the page keeps two totals a day, as its privacy page says:
 
     npx wrangler d1 execute gradino-waitlist --remote --command "SELECT day, opens, taps FROM lexmio_page_days ORDER BY day DESC" The studio home page and the press kit keep the plain link, https://apps.apple.com/app/id6822015059, the home page through its own "Download on the App Store" button.
 
-## The Gradino waitlist
+## The Gradino page
 
-`gradino/index.html` collects emails for one launch-day message. The form posts to `/gradino/api/waitlist`, which runs the Worker (`worker/index.js`, set in `wrangler.jsonc` with `run_worker_first`, as `/go/*` is); everything else is served straight from the static files, and `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site. Each sign-up is one row in the D1 database `gradino-waitlist` (`worker/schema.sql`): the email, the time in UTC and the source, from `?h=` on the page's link (`mess`, `private` or `between`; anything else is `none`). No IP address, user agent or cookie is kept, Workers Logs are off, and `_headers` lets the Gradino pages load only this site's own files. The privacy page's "Gradino waitlist" section names what is kept (the email, the time and the link it came from) and promises one email and then deletion.
+`gradino/index.html` has one button, Apple's official App Store badge (`gradino/img/app-store-badge-en.svg`, the same unmodified file as Lexmio's). It links to https://apps.apple.com/app/apple-store/id6825029511?pt=128753951&ct=site&mt=8, so App Store Connect's App Analytics counts the visits and downloads from the page under the campaign `site`; the share card's `gradino/get` link counts under `card`. Safari on iPhone also shows Apple's own banner for the app (`apple-itunes-app`). `_headers` lets the Gradino pages load only this site's own files.
 
 The screenshots are `gradino/today.png` (Today, top: the ring and the countdown), `gradino/level.png` (Trends with the estimated level on top) and `gradino/intake.png` (Trends further down: protein by day against the user's goal, then Patterns). They are the Gradino project's `build/promo/` captures `today.png`, `trends-level.png` and `trends-intake.png` (`Scripts/capture_promo.sh stills trends`, 1206 × 2622) at two-thirds size, 804 × 1748, in 256 colours: sharp at three device pixels per point in the page's frames, about 270 KB for all three. The two Trends captures use the demo without its weights and waists, so no frame shows a weight or waist number, a "Down … since …" line or the medicine's name.
 
-Sign-ups by source:
+Until 24 December 2026 the page was a waitlist: a form that kept an email, the time and the link it came from, in the table `signups` of the D1 database `gradino-waitlist`. The form, its address (`/gradino/api/waitlist`) and the privacy page's section about it are gone, and nothing reads or writes `signups` any more. Nobody real had signed up, so it holds at most test addresses at `example.com`. To check, and then to remove the table:
 
-    npx wrangler d1 execute gradino-waitlist --remote --command "SELECT source, COUNT(*) AS signups, GROUP_CONCAT(email, ', ') AS emails FROM signups GROUP BY source ORDER BY signups DESC"
+    npx wrangler d1 execute gradino-waitlist --remote --command "SELECT email, source, created_at FROM signups"
+    npx wrangler d1 execute gradino-waitlist --remote --command "DROP TABLE signups"
 
-Test sign-ups use made-up addresses at `example.com`, which no real person can have. Delete only those:
+The database stays: the Lexmio page's daily totals are in it.
 
-    npx wrangler d1 execute gradino-waitlist --remote --command "DELETE FROM signups WHERE email LIKE '%@example.com'"
+## The Worker
 
-After the launch email is sent, delete them all, as the privacy page says:
-
-    npx wrangler d1 execute gradino-waitlist --remote --command "DELETE FROM signups"
-
-To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev` and open http://localhost:8787/gradino/?h=mess.
+`worker/index.js` runs only for `/go/*` and the Lexmio page with its App Store link (`run_worker_first` in `wrangler.jsonc`); everything else is served straight from the static files. `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site, and Workers Logs are off. To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev`.
 
 ## App Store links for ads
 

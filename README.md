@@ -20,6 +20,8 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `dashhop/privacy.html`: Dashhop privacy policy, in English only for now, at https://plainrootstudio.com/dashhop/privacy
 - `lexmio/vocabulary-test.html`, `quiz/general-knowledge.html` and `dashhop/carplay-widgets.html`: the search pages (below), at https://plainrootstudio.com/lexmio/vocabulary-test, /quiz/general-knowledge and /dashhop/carplay-widgets
 - `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads, and `/count/`, the search pages' daily totals (both below); everything else may be crawled.
+- `google92a707d33b051d30.html`, and the `google-site-verification` line in the home page: they prove to Google Search Console that the site is ours. Keep both.
+- `15dc982e446a9d0c1f868304f2bef9a3.txt`: the key that lets us tell Bing about a new page (IndexNow): open `https://api.indexnow.org/indexnow?url=<page>&key=15dc982e446a9d0c1f868304f2bef9a3`.
 - `sitemap.xml`: the pages Google should know. Add each new search page to it, and to "Play and read" in the home page's footer.
 
 The Hairhop pages are written and kept here too, not in the Hairhop project (`hairhop`). The app links to them, with `#tr` for Turkish. The privacy page follows the project's `Docs/API.md` (what the Worker keeps and for how long) and the consent screen's words: when the app starts to send something new or uses a new AI service, update it in the same release.

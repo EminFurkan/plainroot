@@ -1,0 +1,56 @@
+[
+ {
+  "id": "dog",
+  "name": "Golden retriever",
+  "alt": [
+   "A golden retriever puppy leaning out of a car window",
+   "A clock at 9:41 on a cream background",
+   "The words Best co-pilot"
+  ]
+ },
+ {
+  "id": "western",
+  "name": "Western",
+  "alt": [
+   "Cowboy boots and a hat on a porch",
+   "A leather flip clock at 9:41",
+   "The word Howdy on tooled leather"
+  ]
+ },
+ {
+  "id": "winter",
+  "name": "Winter",
+  "alt": [
+   "A cabin in the snow at night",
+   "A clock at 9:41 in a frame of snowflakes",
+   "The date, Thursday, January 14, in a frame of snowflakes"
+  ]
+ },
+ {
+  "id": "cherry",
+  "name": "Cherry",
+  "alt": [
+   "Two cherries on pink",
+   "A tall red clock at 9:41 with cherries",
+   "The words Let’s go in red script"
+  ]
+ },
+ {
+  "id": "truck",
+  "name": "Truck",
+  "alt": [
+   "A white pickup truck named Ghost on camouflage",
+   "A clock at 9:41 on camouflage",
+   "The date, Thursday, January 14, on orange"
+  ]
+ },
+ {
+  "id": "night-sky",
+  "name": "Night sky",
+  "alt": [
+   "A full moon between clouds",
+   "A clock at 9:41 on a purple night sky",
+   "A calendar for January"
+  ]
+ }
+]

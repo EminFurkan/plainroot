@@ -1,11 +1,16 @@
 // The site's Worker. Every page and file is served straight from the static assets; wrangler.jsonc sends only
-// /go/* and the Lexmio page with its App Store link here first (run_worker_first), so this script sees nothing else.
+// /go/*, /count/* and the Lexmio page with its App Store link here first (run_worker_first), so this script sees
+// nothing else.
 //
 // The Lexmio page counts, for each day in Turkey's time (UTC+3), how many times it was opened and how many times
 // its App Store links were tapped, as two totals in the D1 table lexmio_page_days (the WAITLIST database, a table of
 // its own). Nothing about a visitor is kept: no IP address, user agent, cookie or row per visit. A GET of the page
 // that a person makes adds one open; HEAD requests, prefetches, link previews and crawlers add nothing. The page's
 // App Store links go to /lexmio/app, which adds one tap and answers 302 with the App Store link for campaign web.
+//
+// The search pages (the two quizzes and the CarPlay page) send POST /count/<page>/<event> when they are opened, when a
+// quiz is finished and when someone taps on to an app. Each adds one to that page's total for the day in the D1 table
+// page_days. As above, nothing about a visitor is kept, and the answer is always an empty 204.
 //
 // GET or HEAD /go/lexmio and /go/paperhop answer 302 with the app's App Store link and nothing else: no page, no
 // cookie, no script, and nothing is stored or logged. The link carries Apple's campaign parameters, so App Store
@@ -36,6 +41,9 @@ const LEXMIO_PAGE = new Set(["/lexmio/", "/lexmio/index.html"]);
 const LEXMIO_APP = "/lexmio/app";
 const NOT_A_PERSON =
   /bot|crawl|spider|slurp|preview|externalhit|externalagent|externalfetcher|whatsapp|telegram|discord|skype|embedly|curl|wget|python|go-http|java\/|okhttp|headless|lighthouse|pingdom|uptime/i;
+
+const COUNT = /^\/count\/([a-z-]{1,40})\/(open|finish|tap)$/;
+const COUNTED = new Set(["vocabulary-test", "general-knowledge", "carplay-widgets"]);
 
 // A request a person made: a GET that is not a prefetch, from a browser that is not a crawler or a link preview.
 export function byAPerson(request) {
@@ -71,6 +79,35 @@ async function count(env, column) {
   }
 }
 
+let pagesReady = null;
+
+// Adds one to today's total for a page's event.
+async function countPage(env, page, event) {
+  try {
+    pagesReady ??= env.WAITLIST.prepare(
+      "CREATE TABLE IF NOT EXISTS page_days (day TEXT NOT NULL, page TEXT NOT NULL, event TEXT NOT NULL, total INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, page, event))",
+    ).run();
+    await pagesReady;
+    await env.WAITLIST.prepare(
+      "INSERT INTO page_days (day, page, event, total) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, page, event) DO UPDATE SET total = total + 1",
+    )
+      .bind(turkeyDay(), page, event)
+      .run();
+  } catch {
+    pagesReady = null;
+  }
+}
+
+function countRequest(request, url, env, ctx) {
+  const [, page, event] = url.pathname.match(COUNT) ?? [];
+  if (!COUNTED.has(page)) return env.ASSETS.fetch(request);
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });
+  const agent = request.headers.get("User-Agent") || "";
+  const ours = request.headers.get("Origin") === url.origin || request.headers.get("Sec-Fetch-Site") === "same-origin";
+  if (ours && agent !== "" && !NOT_A_PERSON.test(agent)) ctx.waitUntil(countPage(env, page, event));
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
 async function lexmioPage(request, env, ctx) {
   const response = await env.ASSETS.fetch(request);
   if (response.status === 200 && byAPerson(request)) ctx.waitUntil(count(env, "opens"));
@@ -99,6 +136,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith(GO)) return go(request, url, env);
+    if (url.pathname.startsWith("/count/")) return countRequest(request, url, env, ctx);
     if (url.pathname === LEXMIO_APP) return lexmioApp(request, env, ctx);
     if (LEXMIO_PAGE.has(url.pathname)) return lexmioPage(request, env, ctx);
     return env.ASSETS.fetch(request);

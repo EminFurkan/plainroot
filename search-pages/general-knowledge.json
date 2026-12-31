@@ -1,0 +1,299 @@
+[
+ {
+  "ask": "How many hearts does an octopus have?",
+  "options": [
+   "Three",
+   "One",
+   "Two",
+   "Eight"
+  ],
+  "why": "Two of them push blood through the gills. The third sends it around the body.",
+  "fact": "An octopus has three hearts.",
+  "art": "octopus",
+  "subject": "Animals",
+  "alt": "An orange octopus",
+  "source": "https://en.wikipedia.org/wiki/Octopus"
+ },
+ {
+  "ask": "About how long does sunlight take to reach Earth?",
+  "options": [
+   "8 minutes",
+   "8 seconds",
+   "8 hours",
+   "No time at all"
+  ],
+  "why": "The Sun is about 93 million miles (150 million km) away, so you always see it as it was eight minutes ago.",
+  "fact": "Sunlight takes about 8 minutes to reach Earth.",
+  "art": "sunlight",
+  "subject": "Space",
+  "alt": "The Sun on the left and Earth far away on the right",
+  "source": "https://en.wikipedia.org/wiki/Sunlight"
+ },
+ {
+  "ask": "To a botanist, which of these is a berry?",
+  "options": [
+   "Banana",
+   "Strawberry",
+   "Raspberry",
+   "Blackberry"
+  ],
+  "why": "A true berry grows from a single flower and keeps its seeds inside. The three with “berry” in their names don’t qualify.",
+  "fact": "A banana is a berry. A strawberry isn’t.",
+  "art": "berry",
+  "subject": "Food",
+  "alt": "A banana, a strawberry and a raspberry",
+  "source": "https://en.wikipedia.org/wiki/Berry_(botany)"
+ },
+ {
+  "ask": "What is Scotland’s national animal?",
+  "options": [
+   "The unicorn",
+   "The red deer",
+   "The golden eagle",
+   "The Highland cow"
+  ],
+  "why": "Two unicorns held up the royal arms of the kings of Scots, hundreds of years ago.",
+  "fact": "Scotland’s national animal is the unicorn.",
+  "art": "unicorn",
+  "subject": "Places",
+  "alt": "The flag of Scotland behind a shield with a question mark",
+  "source": "https://en.wikipedia.org/wiki/National_symbols_of_Scotland"
+ },
+ {
+  "ask": "Which letter is in no US state’s name?",
+  "options": [
+   "Q",
+   "J",
+   "X",
+   "Z"
+  ],
+  "why": "J is in New Jersey, X is in Texas and New Mexico, and Z is in Arizona.",
+  "fact": "Q is the only letter that is in no US state’s name.",
+  "art": "letters",
+  "subject": "Words",
+  "alt": "Four letter tiles: J, Q, X and Z"
+ },
+ {
+  "ask": "How long did the Hundred Years’ War last?",
+  "options": [
+   "116 years",
+   "Exactly 100 years",
+   "99 years",
+   "84 years"
+  ],
+  "why": "England and France fought it on and off from 1337 to 1453.",
+  "fact": "The Hundred Years’ War lasted 116 years.",
+  "art": "war",
+  "subject": "History",
+  "alt": "Two crossed swords",
+  "source": "https://en.wikipedia.org/wiki/Hundred_Years%27_War"
+ },
+ {
+  "ask": "What color is a polar bear’s skin?",
+  "options": [
+   "Black",
+   "White",
+   "Pink",
+   "Gray"
+  ],
+  "why": "The long outer hairs are see-through and hollow. Together they only look white.",
+  "fact": "Under its fur, a polar bear’s skin is black.",
+  "art": "bear",
+  "subject": "Animals",
+  "alt": "A polar bear’s face",
+  "source": "https://en.wikipedia.org/wiki/Polar_bear"
+ },
+ {
+  "ask": "Which company started in 1889 by making playing cards?",
+  "options": [
+   "Nintendo",
+   "Sony",
+   "LEGO",
+   "Hasbro"
+  ],
+  "why": "It made hanafuda, Japanese flower cards, by hand in Kyoto. Its first game console came in 1977.",
+  "fact": "Nintendo started in 1889 as a maker of playing cards.",
+  "art": "cards",
+  "subject": "Brands",
+  "alt": "Three Japanese flower cards",
+  "source": "https://en.wikipedia.org/wiki/Nintendo"
+ },
+ {
+  "ask": "Which US state is closest to Africa?",
+  "options": [
+   "Maine",
+   "Florida",
+   "North Carolina",
+   "Massachusetts"
+  ],
+  "why": "The coast bends far to the east up there. From Maine’s eastern tip, it’s about 3,150 miles (5,080 km) to Morocco.",
+  "fact": "Maine is the US state closest to Africa.",
+  "art": "maine",
+  "subject": "Places",
+  "alt": "A map with the east coast of the United States and the coast of Africa"
+ },
+ {
+  "ask": "What is a group of flamingos called?",
+  "options": [
+   "A flamboyance",
+   "A chorus",
+   "A blush",
+   "A ballet"
+  ],
+  "why": "“A stand” is right too, but nobody tells their friends about that one.",
+  "fact": "A group of flamingos is called a flamboyance.",
+  "art": "flamingos",
+  "subject": "Words",
+  "alt": "Three flamingos",
+  "source": "https://en.wikipedia.org/wiki/Flamingo"
+ },
+ {
+  "ask": "Which planet takes longer to spin once than to go around the Sun?",
+  "options": [
+   "Venus",
+   "Mercury",
+   "Mars",
+   "Neptune"
+  ],
+  "why": "One full spin takes 243 Earth days. One trip around the Sun takes only 225.",
+  "fact": "Venus takes longer to spin once than to go around the Sun.",
+  "art": "venus",
+  "subject": "Space",
+  "alt": "A golden planet turning slowly near the Sun",
+  "source": "https://en.wikipedia.org/wiki/Venus"
+ },
+ {
+  "ask": "Which country has more pyramids than Egypt?",
+  "options": [
+   "Sudan",
+   "Libya",
+   "Iraq",
+   "Greece"
+  ],
+  "why": "The ancient city of Meroë alone has more than two hundred. In Egypt, about 118 to 138 have been found.",
+  "fact": "Sudan has more pyramids than Egypt.",
+  "art": "pyramids",
+  "subject": "Places",
+  "alt": "A row of steep pyramids in the desert",
+  "source": "https://en.wikipedia.org/wiki/Nubian_pyramids"
+ },
+ {
+  "ask": "Which of these animals has fingerprints that look almost like ours?",
+  "options": [
+   "The koala",
+   "The raccoon",
+   "The sloth",
+   "The kangaroo"
+  ],
+  "why": "One study found they are hard to tell from a human’s even under an electron microscope.",
+  "fact": "A koala’s fingerprints look almost like ours.",
+  "art": "koala",
+  "subject": "Animals",
+  "alt": "A fingerprint",
+  "source": "https://en.wikipedia.org/wiki/Koala"
+ },
+ {
+  "ask": "Why was the Eiffel Tower built?",
+  "options": [
+   "As the centerpiece of a world’s fair",
+   "As a mast for the first radio station",
+   "As a monument to Napoleon",
+   "As a watchtower for the French army"
+  ],
+  "why": "It went up for the World’s Fair in Paris in 1889, a hundred years after the French Revolution.",
+  "fact": "The Eiffel Tower was built as the centerpiece of the 1889 World’s Fair.",
+  "art": "eiffel",
+  "subject": "History",
+  "alt": "The Eiffel Tower",
+  "source": "https://en.wikipedia.org/wiki/Eiffel_Tower"
+ },
+ {
+  "ask": "Which of these is closest in time to Cleopatra?",
+  "options": [
+   "The first Moon landing",
+   "The building of the Great Pyramid",
+   "The first pharaoh of Egypt",
+   "The invention of writing"
+  ],
+  "why": "The Great Pyramid was already about 2,500 years old when she was born. The Moon landing came about 2,000 years after her.",
+  "fact": "Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.",
+  "art": "cleopatra",
+  "subject": "History",
+  "alt": "A pyramid, Cleopatra and the Moon",
+  "source": "https://en.wikipedia.org/wiki/Cleopatra"
+ },
+ {
+  "ask": "Which planet would float, if you could find a big enough bathtub?",
+  "options": [
+   "Saturn",
+   "Jupiter",
+   "Uranus",
+   "Neptune"
+  ],
+  "why": "It’s the only planet in our solar system that is less dense than water, by about 30 percent.",
+  "fact": "Saturn is less dense than water.",
+  "art": "saturn",
+  "subject": "Space",
+  "alt": "Saturn and its rings",
+  "source": "https://en.wikipedia.org/wiki/Saturn"
+ },
+ {
+  "ask": "What does the Q in Q-tips stand for?",
+  "options": [
+   "Quality",
+   "Quick",
+   "Quilted",
+   "Quiet"
+  ],
+  "why": "The tips are the cotton at the ends of the stick.",
+  "fact": "The Q in Q-tips stands for quality.",
+  "art": "swabs",
+  "subject": "Brands",
+  "alt": "Three cotton swabs",
+  "source": "https://en.wikipedia.org/wiki/Cotton_swab"
+ },
+ {
+  "ask": "Which of these is the oldest?",
+  "options": [
+   "Oxford University",
+   "The Aztec Empire",
+   "Machu Picchu",
+   "The Ottoman Empire"
+  ],
+  "why": "People were teaching at Oxford as early as 1096. The Aztec capital was founded in 1325.",
+  "fact": "Oxford University is older than the Aztec Empire.",
+  "art": "oldest",
+  "subject": "History",
+  "alt": "A graduation cap on a pile of old books",
+  "source": "https://en.wikipedia.org/wiki/University_of_Oxford"
+ },
+ {
+  "ask": "Which mountain is the tallest, measured from its base to its top?",
+  "options": [
+   "Mauna Kea",
+   "Mount Everest",
+   "K2",
+   "Kilimanjaro"
+  ],
+  "why": "Most of this volcano in Hawaii is under the sea. From the ocean floor to the top, it beats Everest.",
+  "fact": "From base to top, Hawaii’s Mauna Kea is taller than Mount Everest.",
+  "art": "mauna",
+  "subject": "Places",
+  "alt": "Mount Everest beside a much smaller peak at sea level",
+  "source": "https://en.wikipedia.org/wiki/Mauna_Kea"
+ },
+ {
+  "ask": "Which US state can you type using only one row of the keyboard?",
+  "options": [
+   "Alaska",
+   "Ohio",
+   "Utah",
+   "Iowa"
+  ],
+  "why": "All of its letters are in the middle row. It’s the only state where that works.",
+  "fact": "Alaska is the only US state you can type using one row of the keyboard.",
+  "art": "keyboard",
+  "subject": "Words",
+  "alt": "A computer keyboard"
+ }
+]

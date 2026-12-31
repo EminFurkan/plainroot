@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>General Knowledge Quiz: 20 Trivia Questions With Answers</title>
+<meta name="description" content="A free general knowledge quiz you can play right here. 20 trivia questions in two rounds, each with a picture that explains the answer. No sign-up.">
+{{SEARCH}}
+<link rel="canonical" href="https://plainrootstudio.com/quiz/general-knowledge">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plainroot Studio">
+<meta property="og:url" content="https://plainrootstudio.com/quiz/general-knowledge">
+<meta property="og:title" content="General knowledge quiz. Can you get 8 of 10?">
+<meta property="og:description" content="Two rounds of 10, with a picture that explains every answer.">
+<meta property="og:image" content="https://plainrootstudio.com/quiz/og-general-knowledge.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="{{/favicon.svg}}">
+<link rel="apple-touch-icon" href="{{/apple-touch-icon.png}}">
+{{SCHEMA}}
+<style>
+  /* The studio's fonts and lime. One bright look in both themes. */
+  @font-face { font-family:"Bricolage Grotesque"; src:url("{{/fonts/bricolage-grotesque-latin.woff2}}") format("woff2"); font-weight:400 800; font-display:swap; }
+  @font-face { font-family:"Inter"; src:url("{{/fonts/inter-latin.woff2}}") format("woff2"); font-weight:400 600; font-display:swap; }
+  :root { color-scheme:light; --lime:#C8F169; --ink:#0B120E; --night:#10231A; --cream:#F1EEE4; --card:#FFFDF6; --soft:#4C564F; --edge:#D9D5C6; --coral:#FF7A59; --grape:#7C5CFF; --wrong:#B23A1E; --wrong-soft:#FBDDD2; --right:#24642A; --right-soft:#DDF6A4; --big:"Bricolage Grotesque",system-ui,sans-serif; }
+  * { box-sizing:border-box; min-width:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--cream); color:var(--ink); font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+  img,svg { max-width:100%; display:block; }
+  a { color:inherit; text-underline-offset:3px; }
+  p { margin:0 0 12px; }
+  h1,h2,h3 { text-wrap:balance; }
+  h1,.ask,.score,.title { font-family:var(--big); font-weight:800; letter-spacing:-.035em; }
+  .title { font-size:clamp(1.9rem,4.8vw,3.1rem); line-height:1; margin:0 0 14px; }
+  .small { font-size:.92rem; color:var(--soft); }
+  .wrap { max-width:1160px; margin:0 auto; padding-inline:20px; }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+  .hero { background:var(--lime); overflow:clip; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:12px; }
+  .brand { display:flex; align-items:center; gap:9px; min-height:44px; font-family:var(--big); font-weight:800; font-size:1.2rem; letter-spacing:-.03em; text-decoration:none; }
+  .pill { background:var(--ink); color:var(--lime); text-decoration:none; font-weight:600; font-size:.92rem; border-radius:999px; padding:10px 16px; min-height:42px; display:inline-flex; align-items:center; white-space:nowrap; }
+  h1 { font-size:clamp(2.7rem,12vw,6.4rem); line-height:.88; margin:6px 0 12px; }
+  .lede { font-size:1.06rem; line-height:1.45; max-width:27em; margin:0 0 4px; }
+  .date { font-size:.88rem; margin:0; }
+  .play { padding-block:4px 56px; }
+  .deck { position:relative; isolation:isolate; margin-top:26px; }
+  .deck::before,.deck::after { content:""; position:absolute; inset:0; border-radius:28px; z-index:-1; }
+  .deck::before { background:var(--coral); transform:rotate(-2.6deg) translateY(-2px); } .deck::after { background:var(--grape); transform:rotate(2deg) translateY(4px); }
+  @media (min-width:960px) {
+    .top { padding-block:20px; }
+    .play { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); gap:72px; align-items:start; padding-block:34px 96px; }
+    .words { position:sticky; top:40px; padding-top:22px; } .lede { font-size:1.28rem; margin-block:26px 14px; } .date { font-size:.95rem; } .deck { margin-top:0; }
+  }
+  .quiz { background:var(--card); border-radius:28px; padding:14px 16px 18px; scroll-margin-top:12px; box-shadow:0 2px 0 rgba(11,18,14,.08); }
+  @media (min-width:960px) { .quiz { padding:20px 24px 26px; min-height:620px; } }
+  .scene svg { width:100%; height:auto; border-radius:18px; font-family:Inter,system-ui,sans-serif; }
+  .scene .r { opacity:0; transform:translateY(7px); transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.3,1.2); } .scene .q,.scene .up { transition:opacity .25s,transform .4s; }
+  .scene.done .r { opacity:1; transform:none; } .scene.done .q { opacity:0; } .scene.done .up { transform:translateY(-9px); }
+  .parts { display:flex; gap:5px; margin:14px 0 12px; } .parts i { flex:1; height:7px; border-radius:7px; background:#E4E0D1; } .parts .now { background:var(--ink); } .parts .yes { background:#74C044; } .parts .no { background:var(--coral); }
+  .step { display:flex; justify-content:space-between; gap:12px; font-size:.92rem; color:var(--soft); margin:0; font-variant-numeric:tabular-nums; } .step b { color:var(--ink); font-weight:600; }
+  .ask { font-size:clamp(1.55rem,6vw,2.1rem); line-height:1.06; margin:8px 0 14px; outline:none; }
+  .options { display:grid; gap:9px; } .options.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .option { display:flex; align-items:center; gap:11px; font:inherit; font-weight:500; line-height:1.25; text-align:left; color:var(--ink); background:#fff; border:2px solid var(--edge); border-radius:16px; padding:10px 12px 10px 10px; min-height:54px; cursor:pointer; transition:border-color .15s,transform .15s; }
+  .option i { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--cream); font-style:normal; font-weight:600; font-size:.92rem; }
+  .option:hover:not(:disabled) { border-color:var(--ink); } .option:active:not(:disabled) { transform:scale(.985); } .option:disabled { cursor:default; }
+  .option.right { background:var(--right-soft); border-color:#74C044; font-weight:600; } .option.right i { background:#74C044; }
+  .option.wrong { background:var(--wrong-soft); border-color:var(--coral); } .option.wrong i { background:var(--coral); }
+  .option.rest { color:#6B736D; }
+  .after p { margin:0 0 6px; } .after .verdict { margin-top:14px; font-weight:600; }
+  .verdict.yes { color:var(--right); } .verdict.no { color:var(--wrong); }
+  .go,.soft { font:inherit; font-weight:600; border:0; border-radius:16px; padding:14px 22px; min-height:54px; cursor:pointer; }
+  .go { background:var(--ink); color:var(--lime); } .soft { background:#E8E4D6; color:var(--ink); } .after .go { width:100%; margin-top:8px; }
+  .score { font-size:clamp(5.4rem,24vw,8rem); line-height:.86; margin:18px 0 16px; outline:none; } .score span { font-size:1.7rem; color:var(--soft); letter-spacing:-.02em; }
+  .marks { display:flex; gap:5px; margin-bottom:16px; } .marks i { flex:1; aspect-ratio:1; max-width:44px; border-radius:9px; background:var(--coral); } .marks .yes { background:#74C044; }
+  .band { font-size:1.12rem; } .total { font-weight:600; }
+  .pair { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; } .pair button { flex:1 1 150px; padding-inline:12px; } #shared:empty { display:none; } #shared { margin:10px 0 0; }
+  .offer { background:var(--night); color:var(--cream); border-radius:20px; padding:18px; margin-top:18px; } .offer p { margin:0 0 12px; } .offer .vote .go { width:100%; background:var(--lime); color:var(--ink); } .offer .thanks { margin:0; color:var(--lime); font-weight:600; }
+  .quiz h3 { font-size:1rem; font-weight:600; margin:22px 0 6px; } .missed { list-style:none; margin:0; padding:0; } .missed li { padding:9px 0; border-top:1px solid var(--edge); }
+  .want { background:var(--night); color:var(--cream); overflow:clip; }
+  .want .wrap { display:grid; gap:36px; padding-block:56px 0; } .want p { font-size:1.1rem; max-width:31em; } .want .go { background:var(--lime); color:var(--ink); font-size:1.05rem; padding:16px 28px; } .want .thanks { color:var(--lime); font-weight:600; } .want :focus-visible { outline-color:var(--lime); }
+  @media (min-width:820px) { .want .wrap { grid-template-columns:minmax(0,1fr) 340px; gap:70px; padding-block:84px 0; align-items:center; } }
+  .lock { width:min(310px,80vw); margin:0 auto; border:10px solid #000; border-bottom:0; border-radius:50px 50px 0 0; background:linear-gradient(170deg,#7C5CFF,#FF7A59 70%,#FFD166); color:#fff; padding:60px 18px 0; text-align:center; height:360px; position:relative; }
+  .lock::before { content:""; position:absolute; left:50%; top:12px; width:88px; height:25px; border-radius:20px; background:#000; transform:translateX(-50%); }
+  .lock .day { font-size:1rem; margin:0; font-weight:600; } .lock .clock { font-size:5rem; line-height:1; margin:0 0 12px; font-weight:600; letter-spacing:-.05em; }
+  .lock .fact { background:rgba(11,18,14,.34); border-radius:20px; padding:13px 15px; font-size:1.02rem; line-height:1.35; text-align:left; margin:0; font-weight:500; }
+  .all { padding-block:64px 20px; }
+  summary { cursor:pointer; font-weight:600; background:var(--ink); color:var(--cream); border-radius:16px; padding:15px 20px; min-height:54px; width:fit-content; } summary::marker { color:var(--lime); }
+  .list { display:grid; gap:30px 26px; margin:26px 0 0; padding:0; list-style:none; grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr)); }
+  .list h3 { font-size:1.06rem; line-height:1.3; font-weight:600; margin:12px 0 4px; } .list p { margin:0; font-size:.97rem; line-height:1.5; color:var(--soft); } .list b { color:var(--ink); font-weight:600; }
+  .tips { padding-block:44px 24px; display:grid; gap:26px 44px; } @media (min-width:820px) { .tips { grid-template-columns:repeat(3,minmax(0,1fr)); } .tips .title { grid-column:1/-1; margin-bottom:-6px; } }
+  .tips h3 { margin:0 0 6px; font-size:1.12rem; font-weight:600; } .tips p { margin:0; color:var(--soft); }
+  .next { display:flex; align-items:center; gap:20px; margin-block:34px 60px; background:#24483A; color:#fff; border-radius:28px; padding:20px 24px; text-decoration:none; } .next img { width:96px; height:auto; flex:none; } .next b { display:block; font-family:var(--big); font-weight:800; letter-spacing:-.03em; font-size:clamp(1.4rem,4vw,2rem); line-height:1.05; margin-bottom:5px; } .next span { color:#D5E3D8; }
+  footer { border-top:1px solid var(--edge); padding-block:22px 44px; } footer p { margin:0 0 8px; max-width:62em; }
+  @media (prefers-reduced-motion:reduce) { * { transition:none!important; } }
+</style>
+</head>
+<body>
+<div class="hero">
+  <header class="wrap top">
+    <a class="brand" href="https://plainrootstudio.com/"><svg width="28" height="28" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17V7"/><path d="M17 11c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M17 13c0-3-2-5-6-5 0 3 2 5 6 5z"/><path d="M5 17h24"/><path d="M17 17v6c0 3-3 4-5 7"/><path d="M17 21c2 1 4 3 5 7"/><path d="M12 24c-2 0-4 1-5 3"/></svg>plainroot</a>
+    <a class="pill" href="#want">Want it as an app?</a>
+  </header>
+  <main class="wrap play">
+    <div class="words">
+      <h1>General knowledge quiz</h1>
+      <p class="lede">Two rounds of 10. Pick an answer, and the picture shows you why.</p>
+      <p class="date">Updated <time datetime="{{UPDATED}}">{{SAID}}</time></p>
+    </div>
+    <div class="deck"><div class="quiz" id="quiz" data-page="general-knowledge">{{FIRST}}</div></div>
+  </main>
+</div>
+
+<section class="want" id="want"><div class="wrap">
+  <div>
+    <h2 class="title">One good fact on your Lock Screen, every day</h2>
+    <p>We’re thinking about a small iPhone app that shows you a fact when you check the time, and asks you about it a few days later. We’ll only make it if enough people want it.</p>
+    <div class="vote"><button type="button" class="go" data-vote>Yes, make it</button></div>
+  </div>
+  <div class="lock" role="img" aria-label="An iPhone Lock Screen with the fact: Venus takes longer to spin once than to go around the Sun."><p class="day">Thursday, January 14</p><p class="clock">9:41</p><p class="fact">Venus takes longer to spin once than to go around the Sun.</p></div>
+</div></section>
+
+<section class="wrap all">
+  <h2 class="title">All 20 questions and answers</h2>
+  <p>Play first, or the pictures will give it away.</p>
+  <details><summary>Show the answers</summary><ol class="list">{{LIST}}</ol></details>
+</section>
+
+<section class="wrap tips">
+  <h2 class="title">How to get better at trivia</h2>
+  <div><h3>Learn the reason, not only the answer</h3><p>“Q is in no state’s name” is easy to lose. “J is in New Jersey, X is in Texas, Z is in Arizona” gives your memory something to hold.</p></div>
+  <div><h3>One a day beats a hundred at once</h3><p>Facts stay longer when you meet them on different days. A few minutes a day does more than one long evening.</p></div>
+  <div><h3>Let someone ask you</h3><p>Trying to remember is what makes a fact stick. Take this quiz again in a week and see which ones stayed.</p></div>
+</section>
+
+<div class="wrap"><a class="next" href="https://plainrootstudio.com/lexmio/vocabulary-test"><img src="{{/lexmio/img/fox-card-2.webp}}" alt="" width="388" height="458" loading="lazy"><span><b>Good with words too?</b>Try 20 of them, from common to very rare.</span></a></div>
+
+<footer class="wrap small">
+  <p>How we checked: the answers link to their sources. The rest we worked out ourselves: the two about letters, and the distance from Maine to Morocco, measured on the globe.</p>
+  <p>Made by <a href="https://plainrootstudio.com/">Plainroot Studio</a>, a small app studio in Ankara, Türkiye. We also make <a href="{{STORE}}">Lexmio</a>, which does this with English words, and a guide to <a href="https://plainrootstudio.com/dashhop/carplay-widgets">CarPlay widgets</a>.</p>
+  <p>This page adds up how many people a day open it, finish a round and ask for the app. It keeps nothing about you.</p>
+</footer>
+
+<script type="application/json" id="quiz-data">{{DATA}}</script>
+<script type="application/json" id="quiz-words">{"round":10,"unit":"Quiz","start":"","next":[""],"right":[""],"wrong":[""],"half":"","end":"","missed":"Worth remembering","again":"Try the ones I missed","thanks":"Counted, thank you. If enough people ask, we’ll make it and say so on this page.","share":"I got {score} of {all} on this general knowledge quiz. Can you beat that?","bands":[[0.3,"These were surprising ones. Now you have some good stories."],[0.6,"A solid score. These aren’t the easy ones."],[0.85,"Very strong. You belong on a quiz team."],[1,"Nearly perfect. You should be writing the questions."]]}</script>
+<script>window.quizPage = { offer: `<div class="offer"><p>Want one fact like these on your Lock Screen every day? We’ll make the app if enough people do.</p><div class="vote"><button type="button" class="go" data-vote>Yes, make it</button></div></div>` };</script>
+<script>{{QUIZ}}</script>
+</body>
+</html>

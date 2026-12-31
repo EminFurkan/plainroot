@@ -1,0 +1,302 @@
+[
+ {
+  "word": "reluctant",
+  "say": "ri-LUHK-tuhnt",
+  "kind": "adjective",
+  "options": [
+   "not wanting to do something",
+   "happy to help anyone",
+   "able to wait calmly",
+   "proud of something small"
+  ],
+  "example": "He was reluctant to sell the car his father gave him.",
+  "from": "From Latin reluctari, “to struggle against”.",
+  "zipf": 3.81,
+  "once": "150,000"
+ },
+ {
+  "word": "plausible",
+  "say": "PLAW-zuh-buhl",
+  "kind": "adjective",
+  "options": [
+   "likely enough to be true",
+   "easy to bend",
+   "worth a lot of money",
+   "pleasant to look at"
+  ],
+  "example": "Traffic is a plausible excuse, but not every day.",
+  "from": "From Latin plaudere, “to clap”. It once meant “deserving applause”.",
+  "zipf": 3.64,
+  "once": "230,000"
+ },
+ {
+  "word": "ambiguous",
+  "say": "am-BIG-yoo-uhs",
+  "kind": "adjective",
+  "options": [
+   "possible to understand in more than one way",
+   "wanting success very much",
+   "friendly to everyone you meet",
+   "impossible to finish in time"
+  ],
+  "example": "The text was ambiguous: did “fine” mean yes or no?",
+  "from": "From Latin ambigere, “to go around, to waver”.",
+  "zipf": 3.57,
+  "once": "270,000"
+ },
+ {
+  "word": "tedious",
+  "say": "TEE-dee-uhs",
+  "kind": "adjective",
+  "options": [
+   "long, slow and boring",
+   "small and delicate",
+   "noisy and crowded",
+   "easy to forget"
+  ],
+  "example": "Filling in the same form six times is tedious.",
+  "from": "From Latin taedium, “weariness”.",
+  "zipf": 3.5,
+  "once": "320,000"
+ },
+ {
+  "word": "resilient",
+  "say": "ri-ZIL-yuhnt",
+  "kind": "adjective",
+  "options": [
+   "able to recover quickly from trouble",
+   "refusing to change your mind",
+   "quiet and hard to read",
+   "living in the same place for years"
+  ],
+  "example": "Small towns can be surprisingly resilient after a storm.",
+  "from": "From Latin resilire, “to jump back”.",
+  "zipf": 3.5,
+  "once": "320,000"
+ },
+ {
+  "word": "candid",
+  "say": "KAN-did",
+  "kind": "adjective",
+  "options": [
+   "honest and direct",
+   "shy around strangers",
+   "quick to get angry",
+   "too good to be true"
+  ],
+  "example": "She was candid about why the project failed.",
+  "from": "From Latin candidus, “white”. People running for office in Rome wore white togas, which also gave us the word candidate.",
+  "zipf": 3.45,
+  "once": "350,000"
+ },
+ {
+  "word": "ubiquitous",
+  "say": "yoo-BIK-wi-tuhs",
+  "kind": "adjective",
+  "options": [
+   "found everywhere",
+   "one of a kind",
+   "strange in an unpleasant way",
+   "impossible to see"
+  ],
+  "example": "Phones are so ubiquitous that we notice when someone isn’t holding one.",
+  "from": "From Latin ubique, “everywhere”.",
+  "zipf": 3.42,
+  "once": "380,000"
+ },
+ {
+  "word": "meticulous",
+  "say": "muh-TIK-yuh-luhs",
+  "kind": "adjective",
+  "options": [
+   "very careful about every detail",
+   "so small you can hardly see it",
+   "hard to believe",
+   "too proud to say sorry"
+  ],
+  "example": "Her notes were meticulous, down to the page numbers.",
+  "from": "From Latin metus, “fear”. It once meant “timid”.",
+  "zipf": 3.24,
+  "once": "580,000"
+ },
+ {
+  "word": "eloquent",
+  "say": "EL-uh-kwuhnt",
+  "kind": "adjective",
+  "options": [
+   "good at putting things into words",
+   "dressed in expensive clothes",
+   "able to do many jobs",
+   "easy to trick"
+  ],
+  "example": "He gave an eloquent speech without a single note.",
+  "from": "From Latin eloqui, “to speak out”.",
+  "zipf": 3.21,
+  "once": "620,000"
+ },
+ {
+  "word": "frugal",
+  "say": "FROO-guhl",
+  "kind": "adjective",
+  "options": [
+   "careful not to waste money",
+   "easy to break",
+   "full of energy",
+   "slow to trust people"
+  ],
+  "example": "They lived a frugal life and paid off the house early.",
+  "from": "From Latin frux, “fruit” or “profit”.",
+  "zipf": 3.11,
+  "once": "780,000"
+ },
+ {
+  "word": "ephemeral",
+  "say": "i-FEM-er-uhl",
+  "kind": "adjective",
+  "options": [
+   "lasting only a short time",
+   "light enough to float",
+   "fit for a king",
+   "hidden from most people"
+  ],
+  "example": "Cherry blossom is loved because it is ephemeral.",
+  "from": "From Greek ephemeros, “lasting a day”.",
+  "zipf": 2.99,
+  "once": "1 million"
+ },
+ {
+  "word": "pernicious",
+  "say": "per-NISH-uhs",
+  "kind": "adjective",
+  "options": [
+   "harmful in a slow, hidden way",
+   "very choosy about food",
+   "refusing to give up",
+   "full of small holes"
+  ],
+  "example": "Small lies can have a pernicious effect on trust.",
+  "from": "From Latin pernicies, “ruin”.",
+  "zipf": 2.87,
+  "once": "1.3 million"
+ },
+ {
+  "word": "capricious",
+  "say": "kuh-PRISH-uhs",
+  "kind": "adjective",
+  "options": [
+   "changing suddenly for no clear reason",
+   "able to hold a lot",
+   "cold and calculating",
+   "brave in a fight"
+  ],
+  "example": "The weather here is capricious, so bring a hat and a coat.",
+  "from": "From Italian capriccio, “whim”.",
+  "zipf": 2.79,
+  "once": "1.6 million"
+ },
+ {
+  "word": "gregarious",
+  "say": "gri-GAIR-ee-uhs",
+  "kind": "adjective",
+  "options": [
+   "enjoying the company of others",
+   "shockingly bad",
+   "eating more than you need",
+   "old but still strong"
+  ],
+  "example": "My uncle is so gregarious that he makes friends in elevators.",
+  "from": "From Latin grex, “flock”.",
+  "zipf": 2.71,
+  "once": "1.9 million"
+ },
+ {
+  "word": "perfunctory",
+  "say": "per-FUHNGK-tuh-ree",
+  "kind": "adjective",
+  "options": [
+   "done quickly, without real care",
+   "done without a single mistake",
+   "arriving exactly on time",
+   "needed for a machine to work"
+  ],
+  "example": "The guard gave our bags a perfunctory glance.",
+  "from": "From Latin perfungi, “to get through something”.",
+  "zipf": 2.45,
+  "once": "3.5 million"
+ },
+ {
+  "word": "laconic",
+  "say": "luh-KON-ik",
+  "kind": "adjective",
+  "options": [
+   "using very few words",
+   "slow and lazy",
+   "missing something important",
+   "laughing at everything"
+  ],
+  "example": "Her laconic reply was just “no”.",
+  "from": "From Laconia, the land around Sparta, whose people were famous for short answers.",
+  "zipf": 2.39,
+  "once": "4.1 million"
+ },
+ {
+  "word": "quixotic",
+  "say": "kwik-SOT-ik",
+  "kind": "adjective",
+  "options": [
+   "full of big ideas that aren’t realistic",
+   "moving very fast",
+   "from a faraway country",
+   "impossible to explain"
+  ],
+  "example": "She had a quixotic plan to end all traffic jams by summer.",
+  "from": "From Don Quixote, the hero who fought windmills.",
+  "zipf": 2.33,
+  "once": "4.7 million"
+ },
+ {
+  "word": "surreptitious",
+  "say": "sur-uhp-TISH-uhs",
+  "kind": "adjective",
+  "options": [
+   "done in secret so nobody notices",
+   "repeated again and again",
+   "believing in bad luck",
+   "far more than you need"
+  ],
+  "example": "He took a surreptitious look at his phone during dinner.",
+  "from": "From Latin surripere, “to seize secretly”.",
+  "zipf": 2.28,
+  "once": "5.2 million"
+ },
+ {
+  "word": "petrichor",
+  "say": "PET-ri-kor",
+  "kind": "noun",
+  "options": [
+   "the smell of rain on dry ground",
+   "the sound of distant thunder",
+   "a stone people used to write on",
+   "the fear of open water"
+  ],
+  "example": "After weeks without rain, the petrichor was wonderful.",
+  "from": "Named by two Australian researchers in 1964, from the Greek words for stone and for the blood of the gods.",
+  "zipf": 1.6,
+  "once": "25 million"
+ },
+ {
+  "word": "defenestrate",
+  "say": "dee-FEN-uh-strayt",
+  "kind": "verb",
+  "options": [
+   "to throw someone or something out of a window",
+   "to cut down a whole forest",
+   "to take away someone’s weapons",
+   "to lower the bridge of a castle"
+  ],
+  "example": "When the printer jammed again, she wanted to defenestrate it.",
+  "from": "From Latin fenestra, “window”. In Prague in 1618, angry nobles threw three officials out of a castle window. All three lived.",
+  "zipf": 1.04,
+  "once": "91 million"
+ }
+]

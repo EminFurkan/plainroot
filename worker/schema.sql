@@ -6,3 +6,13 @@ CREATE TABLE IF NOT EXISTS lexmio_page_days (
   opens INTEGER NOT NULL DEFAULT 0,
   taps  INTEGER NOT NULL DEFAULT 0
 );
+
+-- The search pages' daily totals, in Turkey's time: how many times a page was opened, its quiz finished, and its app
+-- link or button tapped. Nothing about a visitor. The Worker creates this table itself on its first count.
+CREATE TABLE IF NOT EXISTS page_days (
+  day   TEXT NOT NULL,
+  page  TEXT NOT NULL,
+  event TEXT NOT NULL,
+  total INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, page, event)
+);

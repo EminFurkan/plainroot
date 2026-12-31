@@ -18,7 +18,9 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `hairhop/terms.html`: Hairhop terms of use, in English and Turkish, at https://plainrootstudio.com/hairhop/terms: Apple's standard licence agreement plus Hairhop's rules for photos and looks, how they're checked and how to report a look (the Hairhop project's D110). It is Hairhop's terms link, and the support and privacy pages link to it instead of Apple's licence alone.
 - `dashhop/support.html`: Dashhop support, in English only for now, at https://plainrootstudio.com/dashhop/support
 - `dashhop/privacy.html`: Dashhop privacy policy, in English only for now, at https://plainrootstudio.com/dashhop/privacy
-- `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads (below); everything else may be crawled. The site has no `sitemap.xml`.
+- `lexmio/vocabulary-test.html`, `quiz/general-knowledge.html` and `dashhop/carplay-widgets.html`: the search pages (below), at https://plainrootstudio.com/lexmio/vocabulary-test, /quiz/general-knowledge and /dashhop/carplay-widgets
+- `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads, and `/count/`, the search pages' daily totals (both below); everything else may be crawled.
+- `sitemap.xml`: the pages Google should know. Add each new search page to it, and to "Play and read" in the home page's footer.
 
 The Hairhop pages are written and kept here too, not in the Hairhop project (`hairhop`). The app links to them, with `#tr` for Turkish. The privacy page follows the project's `Docs/API.md` (what the Worker keeps and for how long) and the consent screen's words: when the app starts to send something new or uses a new AI service, update it in the same release.
 
@@ -47,9 +49,26 @@ Until 24 December 2026 the page was a waitlist: a form that kept an email, the t
 
 The database stays: the Lexmio page's daily totals are in it.
 
+## The search pages
+
+Pages that answer what people type into Google and ask ChatGPT, and lead on to an app. They are built from `search-pages/`, which `.assetsignore` keeps off the site: a template for each page, the questions, words and apps as JSON, one quiz script for both quizzes (`quiz.js`), the quiz’s 20 drawings (`art.py`), and `build.py`, which writes the page into its folder and a self-contained preview. `og.py` makes the pictures people see when a page is shared.
+
+    python3 search-pages/build.py . /tmp/preview
+    python3 search-pages/og.py .
+
+- **Vocabulary test** leads to Lexmio's App Store page under the campaign `vocabulary-test`. The words are in order of their frequency in the Python package `wordfreq`, and “once in N words” comes from the same number.
+- **General knowledge quiz** tests an app that doesn't exist yet. Its button, "Yes, make it", only adds one to the day's `tap` total.
+- **CarPlay widgets** leads to Dashhop. Dashhop isn't in the App Store yet: put its link in "The one we make" when it is. The ratings and prices of the ten apps in `carplay-apps.json` were read from their US App Store pages on 31 December 2026. Read them again when the page is updated, and change the date in `build.py`.
+
+Each page adds up its opens, finished quizzes and taps by day, with nothing about a visitor (`page_days` in `worker/schema.sql`):
+
+    npx wrangler d1 execute gradino-waitlist --remote --command "SELECT day, page, event, total FROM page_days ORDER BY day DESC, page, event"
+
+`dashhop/fonts/` holds Young Serif from the app, cut down to Latin, with its SIL Open Font License beside it.
+
 ## The Worker
 
-`worker/index.js` runs only for `/go/*` and the Lexmio page with its App Store link (`run_worker_first` in `wrangler.jsonc`); everything else is served straight from the static files. `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site, and Workers Logs are off. To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev`.
+`worker/index.js` runs only for `/go/*`, `/count/*` and the Lexmio page with its App Store link (`run_worker_first` in `wrangler.jsonc`); everything else is served straight from the static files. `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site, and Workers Logs are off. To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev`.
 
 ## App Store links for ads
 

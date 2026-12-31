@@ -5,3 +5,4 @@ worker
 wrangler.jsonc
 .assetsignore
 .gitignore
+search-pages

@@ -1,0 +1,82 @@
+[
+ {
+  "id": 6808460371,
+  "name": "CarScreen",
+  "stars": "4.7",
+  "ratings": 1123,
+  "price": "$9.49 to $9.99 a week, $34.99 a year",
+  "what": "Widgets, startup sounds, and a dashboard for a phone on a mount"
+ },
+ {
+  "id": 6760324557,
+  "name": "Car Widget",
+  "stars": "4.7",
+  "ratings": 279,
+  "price": "$7.99 to $9.99 a week, $69.99 a year, or $59.99 once",
+  "what": "Widgets with your car, music and radio, and a phone dashboard"
+ },
+ {
+  "id": 6753644647,
+  "name": "Style Dashboard",
+  "stars": "4.6",
+  "ratings": 691,
+  "price": "$5.99 to $8.99 a week, $39.99 to $59.99 a year",
+  "what": "Car-style widgets, themes and connection sounds"
+ },
+ {
+  "id": 6754510479,
+  "name": "CarTheme",
+  "stars": "4.6",
+  "ratings": 309,
+  "price": "$6.99 a week, other plans from $4.99 to $49.99",
+  "what": "A widget editor with colors, backgrounds and layouts"
+ },
+ {
+  "id": 6753684289,
+  "name": "AutoDash",
+  "stars": "4.5",
+  "ratings": 165,
+  "price": "$4.99 a week, $29.99 a year, or $39.99 to $59.99 once",
+  "what": "Speedometers, clocks, calendars and battery widgets in 40+ styles"
+ },
+ {
+  "id": 6816907338,
+  "name": "CarMood",
+  "stars": "4.4",
+  "ratings": 172,
+  "price": "$2.99 a week, $19.99 a year, or $39.99 once",
+  "what": "Widgets, sounds and song lyrics, with a trip and fuel log"
+ },
+ {
+  "id": 6764311036,
+  "name": "CarSkin",
+  "stars": "4.3",
+  "ratings": 196,
+  "price": "$7.99 a week, $29.99 a year, or $19.99 to $29.99 once",
+  "what": "Your own car: the model, its color and the license plate"
+ },
+ {
+  "id": 6776157131,
+  "name": "CARFACE",
+  "stars": "4.1",
+  "ratings": 997,
+  "price": "$4.99 to $7.99 a week, $19.99 to $49.99 a year",
+  "what": "Photo widgets, sounds and live song lyrics"
+ },
+ {
+  "id": 6771396826,
+  "name": "Carveno",
+  "stars": "3.3",
+  "ratings": 1718,
+  "price": "$29.99 for Pro, $4.99 for each theme pack",
+  "what": "Styled clock and calendar widgets"
+ },
+ {
+  "id": 6809565991,
+  "name": "Ilvara",
+  "stars": "2.9",
+  "ratings": 615,
+  "price": "$29.99 a month",
+  "what": "Clocks, weather and trip widgets, with a service log for your car"
+ }
+]

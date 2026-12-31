@@ -1,0 +1,92 @@
+[
+ {
+  "id": 1084540807,
+  "name": "Vocabulary",
+  "stars": "4.8",
+  "ratings": 228456,
+  "where": "Home Screen",
+  "price": "$14.99 a month, $59.99 a year or $89.99 once, and other offers",
+  "what": "The one most people use, with word games on the side"
+ },
+ {
+  "id": 987136347,
+  "name": "Word of the Day",
+  "stars": "4.7",
+  "ratings": 39153,
+  "where": "Home Screen and Lock Screen",
+  "price": "$7.99 a week, $9.99 a month, $49.99 to $99.99 a year, or $19.99 once",
+  "what": "One word a day, made with language experts, plus quizzes"
+ },
+ {
+  "id": 1438344260,
+  "name": "Atlas",
+  "stars": "4.8",
+  "ratings": 12911,
+  "where": "Home Screen",
+  "price": "$4.49 to $9.99 a month, $10.99 to $49.99 a year, $74.99 once",
+  "what": "Reviews that bring words back, at your level"
+ },
+ {
+  "id": 1418579583,
+  "name": "WordPal",
+  "stars": "4.7",
+  "ratings": 11093,
+  "where": "Lock Screen",
+  "price": "$2.99 to $7.99 a month, $19.99 to $59.99 a year",
+  "what": "Word practice with reviews. Its Lock Screen widget is new"
+ },
+ {
+  "id": 872564448,
+  "name": "LookUp",
+  "stars": "4.7",
+  "ratings": 3189,
+  "where": "Home Screen and Lock Screen",
+  "price": "$2.99 a month, $29.99 a year, $59.99 once",
+  "what": "A full dictionary with an illustrated word of the day"
+ },
+ {
+  "id": 1536210624,
+  "name": "Word of the Day: Widget",
+  "stars": "4.2",
+  "ratings": 1681,
+  "where": "Home Screen and Lock Screen",
+  "price": "Up to 3 new words a day free. $2.99 a month, $19.99 a year or $49.99 once",
+  "what": "A word at your level, with sound, right in the widget"
+ },
+ {
+  "id": 6738261069,
+  "name": "Vocabulary Builder by Learning",
+  "stars": "4.7",
+  "ratings": 804,
+  "where": "Home Screen and Lock Screen",
+  "price": "$8.99 a month, $34.99 to $39.99 a year, $59.99 to $89.99 once",
+  "what": "Learning plans and a level test"
+ },
+ {
+  "id": 6775767149,
+  "name": "Widget Vocabulary",
+  "stars": "4.7",
+  "ratings": 793,
+  "where": "Home Screen and Lock Screen",
+  "price": "$9.99 a week, $49.99 a year",
+  "what": "Words from A1 to C2, in English and other languages"
+ },
+ {
+  "id": 1614457796,
+  "name": "MyVocab",
+  "stars": "4.7",
+  "ratings": 405,
+  "where": "Home Screen and Lock Screen",
+  "price": "$9.99 a month, $44.99 a year",
+  "what": "Advanced English words for writing and speaking"
+ },
+ {
+  "id": 972446237,
+  "name": "Vocab",
+  "stars": "4.6",
+  "ratings": 382,
+  "where": "Home Screen and Lock Screen",
+  "price": "Daily word free. $34.99 a year or $19.99 once",
+  "what": "One new word a day in plain language, and a short quiz"
+ }
+]

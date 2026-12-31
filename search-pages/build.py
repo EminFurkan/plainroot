@@ -56,7 +56,14 @@ def carplay():
             "SCHEMA": schema("Article", "Best CarPlay widgets: the free ones and 10 apps compared", "The CarPlay widgets you already have for free, how to add them, and ten widget apps compared by rating and price.", "/dashhop/carplay-widgets", headline="Best CarPlay widgets: the free ones and 10 apps compared", image=HOME + "/dashhop/img/og-carplay-widgets.jpg"),
             "SEARCH": "A guide to CarPlay widgets: the free ones already on an iPhone, how to add them to a car’s screen, and ten widget apps compared by rating and price. Black, with a car’s screen you can change between six widget themes."}
 
-PAGES = {"lexmio/vocabulary-test.html": ("vocabulary-test.html", vocabulary), "quiz/general-knowledge.html": ("general-knowledge.html", knowledge), "dashhop/carplay-widgets.html": ("carplay-widgets.html", carplay)}
+def word_widgets():
+    apps = load("word-apps.json")
+    row = lambda a: f'<tr><td><a href="https://apps.apple.com/us/app/id{a["id"]}">{esc(a["name"])}</a></td><td><b>{a["stars"]}</b> <small>({a["ratings"]:,})</small></td><td>{esc(a["where"])}</td><td>{esc(a["price"])}</td><td>{esc(a["what"])}</td></tr>'
+    return {"ROWS": "".join(map(row, apps)), "STORE": "https://apps.apple.com/app/apple-store/id6822015059?pt=128753951&amp;ct=vocabulary-widgets&amp;mt=8",
+            "SCHEMA": schema("Article", "The best vocabulary widgets for iPhone: 10 apps compared", "Ten iPhone apps that put a new word on your Home Screen or Lock Screen, compared by rating and price.", "/lexmio/vocabulary-widgets", headline="The best vocabulary widgets for iPhone: 10 apps compared", image=HOME + "/lexmio/img/og-vocabulary-widgets.jpg"),
+            "SEARCH": "A guide to vocabulary widgets for iPhone: ten word apps compared by rating, price and where the word shows, with steps for adding one to the Home Screen or Lock Screen. Yellow, with a phone whose word widget you can tap."}
+
+PAGES = {"lexmio/vocabulary-widgets.html": ("vocabulary-widgets.html", word_widgets), "lexmio/vocabulary-test.html": ("vocabulary-test.html", vocabulary), "quiz/general-knowledge.html": ("general-knowledge.html", knowledge), "dashhop/carplay-widgets.html": ("carplay-widgets.html", carplay)}
 
 for target, (template, facts) in PAGES.items():
     if not (here / template).exists(): continue

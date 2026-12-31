@@ -8,7 +8,7 @@
 // that a person makes adds one open; HEAD requests, prefetches, link previews and crawlers add nothing. The page's
 // App Store links go to /lexmio/app, which adds one tap and answers 302 with the App Store link for campaign web.
 //
-// The search pages (the two quizzes and the CarPlay page) send POST /count/<page>/<event> when they are opened, when a
+// The search pages (the two quizzes and the two widget guides) send POST /count/<page>/<event> when they are opened, when a
 // quiz is finished and when someone taps on to an app. Each adds one to that page's total for the day in the D1 table
 // page_days. As above, nothing about a visitor is kept, and the answer is always an empty 204.
 //
@@ -43,7 +43,7 @@ const NOT_A_PERSON =
   /bot|crawl|spider|slurp|preview|externalhit|externalagent|externalfetcher|whatsapp|telegram|discord|skype|embedly|curl|wget|python|go-http|java\/|okhttp|headless|lighthouse|pingdom|uptime/i;
 
 const COUNT = /^\/count\/([a-z-]{1,40})\/(open|finish|tap)$/;
-const COUNTED = new Set(["vocabulary-test", "general-knowledge", "carplay-widgets"]);
+const COUNTED = new Set(["vocabulary-test", "vocabulary-widgets", "general-knowledge", "carplay-widgets"]);
 
 // A request a person made: a GET that is not a prefetch, from a browser that is not a crawler or a link preview.
 export function byAPerson(request) {

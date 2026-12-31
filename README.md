@@ -18,7 +18,7 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `hairhop/terms.html`: Hairhop terms of use, in English and Turkish, at https://plainrootstudio.com/hairhop/terms: Apple's standard licence agreement plus Hairhop's rules for photos and looks, how they're checked and how to report a look (the Hairhop project's D110). It is Hairhop's terms link, and the support and privacy pages link to it instead of Apple's licence alone.
 - `dashhop/support.html`: Dashhop support, in English only for now, at https://plainrootstudio.com/dashhop/support
 - `dashhop/privacy.html`: Dashhop privacy policy, in English only for now, at https://plainrootstudio.com/dashhop/privacy
-- `lexmio/vocabulary-test.html`, `quiz/general-knowledge.html` and `dashhop/carplay-widgets.html`: the search pages (below), at https://plainrootstudio.com/lexmio/vocabulary-test, /quiz/general-knowledge and /dashhop/carplay-widgets
+- `lexmio/vocabulary-test.html`, `lexmio/vocabulary-widgets.html`, `quiz/general-knowledge.html` and `dashhop/carplay-widgets.html`: the search pages (below), at https://plainrootstudio.com/lexmio/vocabulary-test, /lexmio/vocabulary-widgets, /quiz/general-knowledge and /dashhop/carplay-widgets
 - `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads, and `/count/`, the search pages' daily totals (both below); everything else may be crawled.
 - `google92a707d33b051d30.html`, and the `google-site-verification` line in the home page: they prove to Google Search Console that the site is ours. Keep both.
 - `15dc982e446a9d0c1f868304f2bef9a3.txt`: the key that lets us tell Bing about a new page (IndexNow): open `https://api.indexnow.org/indexnow?url=<page>&key=15dc982e446a9d0c1f868304f2bef9a3`.
@@ -59,6 +59,7 @@ Pages that answer what people type into Google and ask ChatGPT, and lead on to a
     python3 search-pages/og.py .
 
 - **Vocabulary test** leads to Lexmio's App Store page under the campaign `vocabulary-test`. The words are in order of their frequency in the Python package `wordfreq`, and “once in N words” comes from the same number.
+- **Vocabulary widgets** compares ten word apps and leads to Lexmio under the campaign `vocabulary-widgets`. Their ratings and prices, in `word-apps.json`, were read from their US App Store pages on 31 December 2026.
 - **General knowledge quiz** tests an app that doesn't exist yet. Its button, "Yes, make it", only adds one to the day's `tap` total.
 - **CarPlay widgets** leads to Dashhop. Dashhop isn't in the App Store yet: put its link in "The one we make" when it is. The ratings and prices of the ten apps in `carplay-apps.json` were read from their US App Store pages on 31 December 2026. Read them again when the page is updated, and change the date in `build.py`.
 

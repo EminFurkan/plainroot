@@ -27,6 +27,11 @@ def schema(kind, name, about, path, **more):
     page = {"@context": "https://schema.org", "@type": kind, "name": name, "description": about, "url": HOME + path, "inLanguage": "en", "dateModified": UPDATED, "author": maker, "publisher": maker, **more}
     return '<script type="application/ld+json">' + json.dumps(page, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
+def rows(apps, icon, tail):
+    """Our own app comes first, with its icon and a button. The others get no links."""
+    return "".join(f'<tr class="own"><td><img src="{{{{{icon}}}}}" alt="" width="52" height="52">{esc(a["name"])}<span class="tag">Ours</span></td><td>{esc(a["price"])}</td><td>{esc(a["pick"])}<br>{tail}</td></tr>' if a.get("ours")
+                   else f'<tr><td>{esc(a["name"])}</td><td>{esc(a["price"])}</td><td>{esc(a["pick"])}</td></tr>' for a in apps)
+
 def vocabulary():
     words = load("vocabulary-test.json")
     data = [{"ask": w["word"], "note": f'{w["say"]} · {w["kind"]}', "options": w["options"], "why": [f'“{w["example"]}”', w["from"]], "once": w["once"], "zipf": w["zipf"]} for w in words]
@@ -49,19 +54,19 @@ def knowledge():
 
 def carplay():
     apps, sets = load("carplay-apps.json"), load("carplay-sets.json")
-    row = lambda a: f'<tr><td><a href="https://apps.apple.com/us/app/id{a["id"]}">{esc(a["name"])}</a></td><td><b>{a["stars"]}</b> <small>({a["ratings"]:,})</small></td><td>{esc(a["price"])}</td><td>{esc(a["what"])}</td></tr>'
+    tail = '<span class="soon">Not on the App Store yet</span>'
     picks = "".join(f'<button type="button" class="pick" data-set="{s["id"]}" aria-pressed="{"true" if i == 0 else "false"}"><img src="{{{{/dashhop/img/set-{s["id"]}-1.webp}}}}" alt="" width="56" height="56" loading="lazy"><span>{esc(s["name"])}</span></button>' for i, s in enumerate(sets))
     stage = "".join(f'<div class="trio" data-set="{s["id"]}"{"" if i == 0 else " hidden"}>' + "".join(f'<img src="{{{{/dashhop/img/set-{s["id"]}-{k}.webp}}}}" alt="{esc(s["alt"][k - 1])}" width="360" height="360"{"" if i == 0 else " loading=lazy"}>' for k in (1, 2, 3)) + "</div>" for i, s in enumerate(sets))
-    return {"ROWS": "".join(map(row, apps)), "PICKS": picks, "STAGE": stage,
-            "SCHEMA": schema("Article", "Best CarPlay widgets: the free ones and 10 apps compared", "The CarPlay widgets you already have for free, how to add them, and ten widget apps compared by rating and price.", "/dashhop/carplay-widgets", headline="Best CarPlay widgets: the free ones and 10 apps compared", image=HOME + "/dashhop/img/og-carplay-widgets.jpg"),
-            "SEARCH": "A guide to CarPlay widgets: the free ones already on an iPhone, how to add them to a car’s screen, and ten widget apps compared by rating and price. Black, with a car’s screen you can change between six widget themes."}
+    return {"ROWS": rows(apps, "/dashhop/img/icon.png", tail), "PICKS": picks, "STAGE": stage,
+            "SCHEMA": schema("Article", "Best CarPlay widgets: the free ones, and 6 apps compared", "The CarPlay widgets you already have for free, how to add them, and six widget apps compared.", "/dashhop/carplay-widgets", headline="Best CarPlay widgets: the free ones, and 6 apps compared", image=HOME + "/dashhop/img/og-carplay-widgets.jpg"),
+            "SEARCH": "A guide to CarPlay widgets: the free ones already on an iPhone, how to add them to a car’s screen, and six widget apps compared. Black, with a car’s screen you can change between six widget themes."}
 
 def word_widgets():
     apps = load("word-apps.json")
-    row = lambda a: f'<tr><td><a href="https://apps.apple.com/us/app/id{a["id"]}">{esc(a["name"])}</a></td><td><b>{a["stars"]}</b> <small>({a["ratings"]:,})</small></td><td>{esc(a["where"])}</td><td>{esc(a["price"])}</td><td>{esc(a["what"])}</td></tr>'
-    return {"ROWS": "".join(map(row, apps)), "STORE": "https://apps.apple.com/app/apple-store/id6822015059?pt=128753951&amp;ct=vocabulary-widgets&amp;mt=8",
-            "SCHEMA": schema("Article", "The best vocabulary widgets for iPhone: 10 apps compared", "Ten iPhone apps that put a new word on your Home Screen or Lock Screen, compared by rating and price.", "/lexmio/vocabulary-widgets", headline="The best vocabulary widgets for iPhone: 10 apps compared", image=HOME + "/lexmio/img/og-vocabulary-widgets.jpg"),
-            "SEARCH": "A guide to vocabulary widgets for iPhone: ten word apps compared by rating, price and where the word shows, with steps for adding one to the Home Screen or Lock Screen. Yellow, with a phone whose word widget you can tap."}
+    store = "https://apps.apple.com/app/apple-store/id6822015059?pt=128753951&amp;ct=vocabulary-widgets&amp;mt=8"
+    return {"ROWS": rows(apps, "/lexmio/img/icon.png", f'<a class="mini" data-tap href="{store}">Get Lexmio</a>'), "STORE": store,
+            "SCHEMA": schema("Article", "The best vocabulary widgets for iPhone: 6 apps compared", "Six iPhone apps that put a new word on your Home Screen or Lock Screen, compared.", "/lexmio/vocabulary-widgets", headline="The best vocabulary widgets for iPhone: 6 apps compared", image=HOME + "/lexmio/img/og-vocabulary-widgets.jpg"),
+            "SEARCH": "A guide to vocabulary widgets for iPhone: six word apps compared, with Lexmio first, with steps for adding one to the Home Screen or Lock Screen. Yellow, with a phone whose word widget you can tap."}
 
 PAGES = {"lexmio/vocabulary-widgets.html": ("vocabulary-widgets.html", word_widgets), "lexmio/vocabulary-test.html": ("vocabulary-test.html", vocabulary), "quiz/general-knowledge.html": ("general-knowledge.html", knowledge), "dashhop/carplay-widgets.html": ("carplay-widgets.html", carplay)}
 

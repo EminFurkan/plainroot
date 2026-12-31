@@ -59,9 +59,10 @@ Pages that answer what people type into Google and ask ChatGPT, and lead on to a
     python3 search-pages/og.py .
 
 - **Vocabulary test** leads to Lexmio's App Store page under the campaign `vocabulary-test`. The words are in order of their frequency in the Python package `wordfreq`, and “once in N words” comes from the same number.
-- **Vocabulary widgets** compares ten word apps and leads to Lexmio under the campaign `vocabulary-widgets`. Their ratings and prices, in `word-apps.json`, were read from their US App Store pages on 31 December 2026.
+- **Vocabulary widgets** compares Lexmio with five other word apps and leads to Lexmio under the campaign `vocabulary-widgets`. The prices in `word-apps.json` were read from the US App Store on 31 December 2026.
+- On both widget guides our app comes first and is marked as ours, and the other apps get no links.
 - **General knowledge quiz** tests an app that doesn't exist yet. Its button, "Yes, make it", only adds one to the day's `tap` total.
-- **CarPlay widgets** leads to Dashhop. Dashhop isn't in the App Store yet: put its link in "The one we make" when it is. The ratings and prices of the ten apps in `carplay-apps.json` were read from their US App Store pages on 31 December 2026. Read them again when the page is updated, and change the date in `build.py`.
+- **CarPlay widgets** leads to Dashhop. Dashhop isn't in the App Store yet: put its link in "The one we make" when it is. The prices of the six apps in `carplay-apps.json` were read from their US App Store pages on 31 December 2026. Read them again when the page is updated, and change the date in `build.py`.
 
 Each page adds up its opens, finished quizzes and taps by day, with nothing about a visitor (`page_days` in `worker/schema.sql`):
 

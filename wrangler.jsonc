@@ -12,6 +12,11 @@
     "binding": "ASSETS",
     "run_worker_first": ["/go/*", "/count/*", "/bloomhop/pay", "/bloomhop/pass", "/lexmio/", "/lexmio/index.html", "/lexmio/app"]
   },
+  // Bloomhop's two passes at Polar. Their key, POLAR_TOKEN, is a secret and is set in Cloudflare only.
+  "vars": {
+    "POLAR_WEEK": "11c99238-fb9b-4c57-b181-f7dcc714530a",
+    "POLAR_YEAR": "c4848c1e-ec15-4bc3-8ee7-3c4ca92c800d"
+  },
   "d1_databases": [
     {
       "binding": "WAITLIST",

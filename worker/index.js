@@ -125,11 +125,10 @@ function lexmioApp(request, env, ctx) {
 // ---------- Bloomhop's pass ----------
 // A pass takes our name off the films. People pay on Polar's own page (Polar is the seller on the receipt); this Worker
 // only opens that page for them and, when they come back, asks Polar whether it was paid. It keeps nothing about them.
-// Set in Cloudflare, under the Worker's variables and secrets:
-//   POLAR_TOKEN               secret: an organization access token with checkouts:read and checkouts:write
-//   POLAR_WEEK, POLAR_YEAR    the ids of the two products
-//   POLAR_SANDBOX             "1" while trying it with Polar's test environment
-// As long as one of the first three is missing, the page says that nothing is on sale yet.
+//   POLAR_TOKEN               secret, set in Cloudflare: an organization access token with checkouts:read and checkouts:write
+//   POLAR_WEEK, POLAR_YEAR    the ids of the two products, in wrangler.jsonc
+//   POLAR_SANDBOX             "1" while trying it with Polar's test environment, which has its own token and products
+// As long as the token is missing, the page says that nothing is on sale yet.
 const PASS_DAYS = { week: 7, year: 365 };
 const PASS_PAGE = /^\/bloomhop\/(?:[a-z-]{1,60}\/)?$/;
 const answer = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });

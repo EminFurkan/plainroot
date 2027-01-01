@@ -79,11 +79,7 @@ It adds up its opens, films watched to the end (`finish`) and videos saved (`tap
 
 **Pages for one search each**: `digital-bouquet/`, `free-ecards/`, `picture-made-of-words/`, `photo-mosaic/` and `i-love-you-in-different-languages/` are the same app opened in another style, with their own texts below it. `data-look`, `data-why` and `data-hold` on `<body>` set the style, the occasion and that the sample stays on that style; buttons with `data-make` (and `data-colours`) start one. All of them, and the head of the main page, are written by a script outside this repository, so change the texts there or in every page by hand.
 
-**The pass** ($4.99 for 7 days, $19.99 for 365 days, paid once) takes our name off the films and gives pictures at 2160 x 3840. `pass.js` is the page's side; `/bloomhop/pay` opens a checkout at [Polar](https://polar.sh), the seller on the receipt, and `/bloomhop/pass?id=` asks Polar whether a checkout was paid (`worker/index.js`). Nothing about the buyer is stored here. It is closed, and the page says so, until three values are set for this Worker in Cloudflare (Settings, Variables and Secrets), all as type Secret so that a deployment doesn't remove them:
-
-- `POLAR_TOKEN`: an organization access token from Polar with the scopes `checkouts:read` and `checkouts:write`
-- `POLAR_WEEK` and `POLAR_YEAR`: the ids of the two products
-- `POLAR_SANDBOX` = `1` only while testing with Polar's sandbox
+**The pass** ($4.99 for 7 days, $19.99 for 365 days, paid once) takes our name off the films and gives pictures at 2160 x 3840. `pass.js` is the page's side; `/bloomhop/pay` opens a checkout at [Polar](https://polar.sh), the seller on the receipt, and `/bloomhop/pass?id=` asks Polar whether a checkout was paid (`worker/index.js`). Nothing about the buyer is stored here. It is closed, and the page says so, until the secret `POLAR_TOKEN` is set for this Worker in Cloudflare (Settings, Variables and Secrets, type Secret): an organization access token from Polar with the scopes `checkouts:read` and `checkouts:write`. The ids of the two products are in `wrangler.jsonc`. For a test with Polar's sandbox, set `POLAR_SANDBOX` to `1` and use the sandbox's own token and product ids.
 
 The prices on the page are in `pass.js`, `index.html`, `terms.html` and `app.js`; the price that is charged is the one in Polar.
 

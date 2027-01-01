@@ -1,7 +1,7 @@
 // Turns the film into an MP4 on the phone itself: every frame is drawn once more at 1080 x 1920 and packed together with the music.
 import { Output, Mp4OutputFormat, BufferTarget, CanvasSource, EncodedAudioPacketSource, Input, BufferSource, MP4, EncodedPacketSink, canEncodeVideo } from "./mp4.js";
 
-const WIDE = 1080, TALL = 1920, RATE = 12e6;
+const WIDE = 1080, TALL = 1920, RATE = 9e6;
 
 export async function makeVideo({ view, size, draw, tune, seconds, fps = 30, onProgress = () => {}, signal }) {
   size(WIDE, TALL);

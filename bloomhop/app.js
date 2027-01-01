@@ -66,7 +66,7 @@ const countOf = (scene, plan) => (scene === "words" ? plan.times : scene === "he
 const linesFor = (scene, plan, why, card) => { const [one, two, line2] = LOOKS[scene].lines(countOf(scene, plan), why); return { one, two, line1: card, line2, night: !!LOOKS[scene].night }; };
 
 // ---------- the sample on the first screen ----------
-const sample = { meta: null, loaded: {}, scene: FIRST, shown: "", hold: false };
+const sample = { meta: null, loaded: {}, scene: FIRST, shown: "", hold: !!body.dataset.hold }; // hold: stay with one style
 const PHRASE = "I love you, Maya.";
 const CARD = { words: ["love", "I love you, Maya"], heart: ["love", "I love you, Maya"], butterflies: ["love", "I love you, Maya"], diamonds: ["valentine", "Be my Valentine, Maya"], hearts: ["valentine", "Be my Valentine, Maya"] };
 const picture = async (src) => { const i = new Image(); i.src = here(src); await i.decode(); return i; };
@@ -87,7 +87,7 @@ async function playSample(scene) {
   sample.scene = scene; choose(scene);
   const plan = await loadSample(scene), stale = () => sample.scene !== scene || body.dataset.step !== "start";
   if (stale()) return;
-  if (STYLES[scene]) { await stage.warm(); if (stale()) return; }
+  if (STYLES[scene] || scene === "heart") { await stage.warm(); if (stale()) return; }
   const [why, card] = CARD[scene] || ["birthday", "Happy birthday, Maya"];
   put(scene, plan, plan.photo); stage.captions(paintCaptions(linesFor(scene, plan, why, card), 1));
   sample.shown = scene;
@@ -113,13 +113,14 @@ $("why").innerHTML = Object.entries(WHY).map(([k, v]) => `<button type="button" 
 $("looks").innerHTML = ORDER.map((k) => `<button type="button" data-look="${k}" aria-pressed="${k === FIRST}"><img src="${here(`img/look-${k}.webp`)}" width="96" height="120" alt="" loading="lazy"><span>${LOOKS[k].name}</span></button>`).join("");
 $("colours").innerHTML = Object.entries(BOUQUETS).map(([k, v]) => `<button type="button" data-colours="${k}" aria-pressed="${k === me.colours}" aria-label="${k}"><i style="background:rgb(${v.flowers[0][2][0]})"></i></button>`).join("");
 const hints = () => { const look = LOOKS[me.scene]; $("line1").placeholder = WHY[me.why].card(who()); $("words").placeholder = WHY[me.why].words(who()); $("line2").placeholder = look.lines(me.scene === "heart" ? 60 : me.scene === "photos" ? me.more.length : 12000, me.why)[2]; };
+const TITLE = $("headline").textContent; // a page's own headline belongs to the style it opens with
 // The buttons and fields that belong to the chosen style.
 function choose(scene) {
   me.scene = scene; press($("looks"), "look", scene);
   const look = LOOKS[scene], b = $("looks").querySelector(`[data-look=${scene}]`), list = $("looks");
   if (b) list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
   for (const el of document.querySelectorAll("[data-for]")) show(el, el.dataset.for.split(" ").includes(scene));
-  $("pick-text").textContent = look.go || "Choose a photo"; $("headline").textContent = look.head; show($("from"), !look.bare); $("bloom").textContent = look.verb || "Make the film";
+  $("pick-text").textContent = look.go || "Choose a photo"; $("headline").textContent = scene === FIRST ? TITLE : look.head; show($("from"), !look.bare); $("bloom").textContent = look.verb || "Make the film";
   const bare = look.bare && !me.reading;
   $("other").textContent = bare || !me.photo ? "Add a photo" : "Other photo"; show($("other"), scene !== "heart");
   hints();
@@ -160,6 +161,13 @@ function facePicture(photo, faces, size) {
   g.imageSmoothingQuality = "high"; g.drawImage(photo, x, y, side, side, 0, 0, size, size); return c;
 }
 function askFor() { rest(); $("wait").textContent = ""; $("bloom").disabled = false; step("ask"); choose(me.scene); if (!touch) $("who").focus(); }
+// Pictures further down a page that start one style, and for the bouquet its colours.
+for (const b of document.querySelectorAll("[data-make]")) b.addEventListener("click", () => {
+  music.wake(); sample.hold = true;
+  if (b.dataset.colours) { me.colours = b.dataset.colours; press($("colours"), "colours", me.colours); }
+  scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); choose(b.dataset.make);
+  if (LOOKS[b.dataset.make].bare) askFor(); else playSample(b.dataset.make);
+});
 for (const name of ["dragover", "drop"]) addEventListener(name, (e) => { e.preventDefault(); const f = name === "drop" && e.dataTransfer.files[0]; if (f) takePhoto(f); });
 
 function takePhoto(file) {
@@ -271,7 +279,7 @@ $("picture").addEventListener("click", async () => {
 
 // ---------- the pass: films without our name ----------
 let shop = false; // whether it can be bought right now
-const offered = () => { const have = pass.read(); show($("clean"), !have); if (!have && !offered.told) { offered.told = true; count("open", "bloomhop-clean"); } };
+const offered = () => { const have = pass.read(); show($("clean"), !have); show($("clean-note"), false); if (!have && !offered.told) { offered.told = true; count("open", "bloomhop-clean"); } };
 $("clean").addEventListener("click", () => { count("tap", "bloomhop-clean"); if (shop) { rest(); show($("offer")); $("offer-note").textContent = "You pay once. It doesn’t renew."; $("buy").disabled = false; } else { show($("clean"), false); show($("clean-note")); } });
 const closeOffer = () => { show($("offer"), false); if (body.dataset.step === "done") run(me.scene, { from: 12 }); };
 $("offer-close").addEventListener("click", closeOffer);

@@ -611,17 +611,19 @@ export function letterSheet(text, font = "Figtree") {
 
 export function planWords(p, { text = "I love you.", seed = 4 } = {}) {
   const d = dice(seed), { zone, fade, info } = p, { chars, glyphs, sheet, grid, wide, size, sentence } = letterSheet(text);
-  // Start close on one sentence, on a bright part of the face.
-  const f = p.face ? p.faces[0] : null, xs = f ? f.map((q) => q[0]) : [W * 0.3, W * 0.7], ys = f ? f.map((q) => q[1]) : [300, 560], tall = Math.max(...ys) - Math.min(...ys);
-  const focus = f ? [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys) + tall * 0.17] : [W / 2, 440], near = clamp((W * 0.9) / sentence, 2.6, 11);
+  // Start close on one sentence, on a bright part of the face. A long text runs on from row to row, and the film starts on its first words.
+  const f = p.face ? p.faces[0] : null, xs = f ? f.map((q) => q[0]) : [W * 0.3, W * 0.7], ys = f ? f.map((q) => q[1]) : [300, 560], tall = Math.max(...ys) - Math.min(...ys), long = sentence > W * 0.45;
+  const focus = f ? [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys) + tall * 0.17] : [W / 2, 440], near = long ? 5 : clamp((W * 0.9) / sentence, 2.6, 11);
   const middle = Math.round(focus[1] / ROW - 0.5); focus[1] = (middle + 0.5) * ROW;
+  const shown = long ? (W / near) * 0.92 : sentence - wide.get(" "), x0 = focus[0] - shown / 2, starts = []; chars.reduce((s, c) => (starts.push(s), s + wide.get(c)), 0);
   const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, when = [];
   for (let n = 0; n <= 300; n++) when.push(Math.exp(Math.log(near) * (1 - ease(n / 300))));
   const seenAt = (x, y) => { const dx = x - focus[0], dy = y - focus[1], z = Math.min(dx < 0 ? focus[0] / -dx : dx > 0 ? (W - focus[0]) / dx : 99, dy < 0 ? focus[1] / -dy : dy > 0 ? (H - focus[1]) / dy : 99); if (z >= near) return 0; let a = 0, b = 300; while (b - a > 1) { const m = (a + b) >> 1; if (when[m] > z) a = m; else b = m; } return 2.25 + (b / 300) * 4.6; };
   const out = []; let letters = 0;
   for (let r = 0; r * ROW < H + ROW; r++) {
-    const y = (r + 0.5) * ROW; let x = r === middle ? focus[0] - (sentence - wide.get(" ")) / 2 : -d.next() * sentence, at = 0;
-    if (r === middle) while (x > 0) x -= sentence;
+    const y = (r + 0.5) * ROW; let x = r === middle ? x0 : -d.next() * sentence, at = 0;
+    if (long) { const o = ((((r - middle) * W - x0) % sentence) + sentence) % sentence; at = starts.findIndex((v) => v >= o); x = at < 0 ? sentence - o : starts[at] - o; at = Math.max(0, at); }
+    else if (r === middle) while (x > 0) x -= sentence;
     for (; x < W + 4; at = (at + 1) % chars.length) {
       const c = chars[at], w = wide.get(c), mx = x + w / 2; x += w; letters++;
       if (c === " ") continue;
@@ -629,8 +631,8 @@ export function planWords(p, { text = "I love you.", seed = 4 } = {}) {
       let colour;
       const q = d.between(0.75, 1.15); colour = [0.3 * q, 0.13 * q, 0.25 * q];
       if (z && fade[i] > 0.02) { let lit = colourOf(p, i, d).map((v) => Math.min(1, v * 1.16 + 0.015)); if (z === 2 && !info.light) lit = lit.map((v, n) => v + [0.09, 0.03, 0.1][n]); colour = colour.map((v, n) => v + (lit[n] - v) * fade[i]); }
-      const first = r === middle && Math.abs(mx - focus[0]) <= sentence / 2, t = seenAt(mx, y);
-      const born = first ? 0.3 + ((mx - focus[0]) / sentence + 0.5) * Math.min(1.25, chars.length * 0.07) : t ? t - 0.1 + d.next() * 0.5 : 1.45 + d.next() * 0.7;
+      const first = r === middle && mx >= x0 && mx <= x0 + shown, t = seenAt(mx, y);
+      const born = first ? 0.3 + ((mx - x0) / shown) * Math.min(1.25, chars.length * 0.07) : t ? t - 0.1 + d.next() * 0.5 : 1.45 + d.next() * 0.7;
       out.push(mx, y, size, 0, glyphs.indexOf(c), colour[0], colour[1], colour[2], born, first ? 0.12 : 0.35, 0);
     }
   }

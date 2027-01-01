@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Bloomhop">
 <meta property="og:url" content="https://plainrootstudio.com/bloomhop/">
 <meta property="og:title" content="Turn a photo into 12,000 flowers">
-<meta property="og:description" content="Or butterflies, diamonds, stars, confetti, your own words. Add a name and send the video. Free.">
+<meta property="og:description" content="Pick a photo and watch the face appear in 12,000 flowers, butterflies, diamonds, stars or your own words. Add a name, save the video, send it. Free, nothing uploaded.">
 <meta property="og:image" content="https://plainrootstudio.com/bloomhop/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#0f3029">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="flowers.webp" as="image">
-<link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="find.js"><link rel="modulepreload" href="pack.js">
+<link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="find.js"><link rel="modulepreload" href="pack.js"><link rel="modulepreload" href="looks.js"><link rel="modulepreload" href="pass.js">
 </head>
 <body data-step="start" data-look="flowers">
 
@@ -72,7 +72,7 @@
       <details><summary>Which photos work best?</summary><p>A clear face that fills a good part of the picture, looking more or less at the camera. Hair and clothes are drawn as well. For the style with many photos, ten or more look best.</p></details>
       <details><summary>Does it work with pets?</summary><p>Yes. Choose a photo where the animal stands out from what is behind it. If it doesn’t, you get an oval portrait instead.</p></details>
       <details><summary>How long does it take?</summary><p>A few seconds to prepare, 12 seconds to watch, and usually less than a minute to save the video. Keep the page open while it saves.</p></details>
-      <p class="small fine">The woman in the sample is made with AI. The flowers, the music and the film are our own.</p>
+      <p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p>
     </div>
   </section>
 </main>
@@ -84,13 +84,13 @@
     <button type="button" class="ask-close" id="ask-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 id="ask-title">Who is it for?</h2>
     <label class="field" for="who"><span>Name</span><input id="who" name="who" maxlength="16" placeholder="Maya" autocapitalize="words" enterkeyhint="done"></label>
+    <label class="field" for="words" data-for="words" hidden><span>What should the face be written in?</span><textarea id="words" rows="2" maxlength="400"></textarea></label>
     <div class="why" id="why" role="group" aria-label="What for"></div>
     <div class="extra" data-for="bouquet" hidden><div class="colours" id="colours" role="group" aria-label="Flowers"></div><button type="button" class="soft" id="bouquet-photo">Add a photo</button></div>
     <div class="extra" data-for="photos" hidden><button type="button" class="soft" id="more-photos">Add your other photos</button><span id="more-text" role="status">10 or more look best</span></div>
     <details class="more" id="more"><summary>Change the lines</summary>
       <label class="field" for="line1"><span>Card</span><input id="line1" maxlength="28"></label>
       <label class="field" for="line2"><span>Below it, small</span><input id="line2" maxlength="36"></label>
-      <label class="field" for="words" data-for="words" hidden><span>The sentence the portrait is written in</span><input id="words" maxlength="40"></label>
       <div class="garden" data-for="flowers"><span>Garden</span><div class="swap" id="garden" role="group" aria-label="Garden"><button type="button" data-garden="auto" aria-pressed="true">Best fit</button><button type="button" data-garden="white" aria-pressed="false">White</button><button type="button" data-garden="deep" aria-pressed="false">Dark</button></div></div>
     </details>
     <button class="go" id="bloom" type="submit">Make it bloom</button>
@@ -127,7 +127,7 @@
   </form>
 </div>
 
-<footer><div class="bed" aria-hidden="true"></div><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p><p class="legal"><a href="terms">Terms</a> <a href="privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+<footer><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="digital-bouquet/">Digital bouquet</a> <a href="free-ecards/">Free ecards</a> <a href="picture-made-of-words/">Picture made of words</a> <a href="photo-mosaic/">Photo mosaic</a> <a href="i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p><p class="legal"><a href="terms">Terms</a> <a href="privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
 
 <script type="module" src="app.js"></script>
 </body>

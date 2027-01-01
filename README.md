@@ -77,6 +77,8 @@ Each page adds up its opens, finished quizzes and taps by day, with nothing abou
 
 It adds up its opens, films watched to the end (`finish`) and videos saved (`tap`) by day, in the same table as the search pages. The pass has its own line there, `bloomhop-clean`: its button was seen (`open`), pressed (`tap`), paid (`finish`).
 
+**Pages for one search each**: `digital-bouquet/`, `free-ecards/`, `picture-made-of-words/`, `photo-mosaic/` and `i-love-you-in-different-languages/` are the same app opened in another style, with their own texts below it. `data-look`, `data-why` and `data-hold` on `<body>` set the style, the occasion and that the sample stays on that style; buttons with `data-make` (and `data-colours`) start one. All of them, and the head of the main page, are written by a script outside this repository, so change the texts there or in every page by hand.
+
 **The pass** ($4.99 for 7 days, $19.99 for 365 days, paid once) takes our name off the films and gives pictures at 2160 x 3840. `pass.js` is the page's side; `/bloomhop/pay` opens a checkout at [Polar](https://polar.sh), the seller on the receipt, and `/bloomhop/pass?id=` asks Polar whether a checkout was paid (`worker/index.js`). Nothing about the buyer is stored here. It is closed, and the page says so, until three values are set for this Worker in Cloudflare (Settings, Variables and Secrets), all as type Secret so that a deployment doesn't remove them:
 
 - `POLAR_TOKEN`: an organization access token from Polar with the scopes `checkouts:read` and `checkouts:write`

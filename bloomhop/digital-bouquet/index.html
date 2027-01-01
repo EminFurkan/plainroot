@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Digital Bouquet Maker: Make and Send Flowers Online Free</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Make a digital bouquet in a minute: pick the flowers, add a name, a note and a photo, and send it as a short film with music. Free, with no account.">
+<link rel="canonical" href="https://plainrootstudio.com/bloomhop/digital-bouquet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bloomhop">
+<meta property="og:url" content="https://plainrootstudio.com/bloomhop/digital-bouquet/">
+<meta property="og:title" content="Make a digital bouquet">
+<meta property="og:description" content="Make a digital bouquet in a minute: pick the flowers, add a name, a note and a photo, and send it as a short film with music. Free, with no account.">
+<meta property="og:image" content="https://plainrootstudio.com/bloomhop/og-bouquet.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/webp" href="../img/rose.webp">
+<link rel="apple-touch-icon" href="../touch.png">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bloomhop: Digital bouquet", "url": "https://plainrootstudio.com/bloomhop/digital-bouquet/", "description": "Make a digital bouquet in a minute: pick the flowers, add a name, a note and a photo, and send it as a short film with music. Free, with no account.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "Requires WebGL 2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://plainrootstudio.com/bloomhop/og-bouquet.jpg", "publisher": {"@type": "Organization", "name": "Plainroot Studio", "url": "https://plainrootstudio.com/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Bloomhop", "item": "https://plainrootstudio.com/bloomhop/"}, {"@type": "ListItem", "position": 2, "name": "Digital bouquet", "item": "https://plainrootstudio.com/bloomhop/digital-bouquet/"}]}]</script>
+<meta name="theme-color" content="#0f3029">
+<link rel="stylesheet" href="../style.css">
+<link rel="preload" href="../flowers.webp" as="image">
+<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js">
+</head>
+<body data-step="start" data-look="bouquet" data-why="love" data-hold="1">
+
+<header class="bar">
+  <a class="brand" href="../">bloomhop</a>
+  <nav><a href="#how">How it works</a><a href="#questions">Questions</a></nav>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <div class="say">
+      <h1 id="headline">Make a digital bouquet</h1>
+      <p class="lead">Pick the flowers, add a name and a photo if you like, and send it as a 12-second film with music. It’s free and needs no account.</p>
+    </div>
+    <div class="show" id="show">
+      <div class="stage" id="stage" style="background-image:url(../sample/poster-bouquet.webp)">
+        <canvas id="view" width="720" height="1280" role="img" aria-label="A portrait made of flowers"></canvas>
+        <p class="stage-note" id="note" hidden></p>
+      </div>
+      <button type="button" class="from" id="from" hidden aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+      <button type="button" class="round close" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button type="button" class="round sound" id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path class="wave" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg></button>
+    </div>
+    <div class="act" id="act">
+      <div class="looks" id="looks" role="group" aria-label="Style"></div>
+      <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
+      <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+      <p class="small" id="price-line">Free, with our name at the end. Your photo is never uploaded.</p>
+    </div>
+    <div class="bed" aria-hidden="true"></div>
+  </section>
+
+<section class="band light"><div class="wrap"><h2>Five bouquets, ready to tie</h2><p class="intro">Tap one to start with it.</p><div class="picks five"><button type="button" data-make="bouquet" data-colours="red"><img src="../img/bouquet-red.webp" width="480" height="640" alt="A bouquet of red roses and peonies in brown paper" loading="lazy"><b>Red</b><span>Roses and deep red peonies with little white blossoms. For I love you, and for I’m sorry.</span></button><button type="button" data-make="bouquet" data-colours="pink"><img src="../img/bouquet-pink.webp" width="480" height="640" alt="A bouquet of pink peonies and roses in pink paper" loading="lazy"><b>Pink</b><span>Peonies and roses in soft pinks. For moms, best friends and new babies.</span></button><button type="button" data-make="bouquet" data-colours="white"><img src="../img/bouquet-white.webp" width="480" height="640" alt="A bouquet of white roses, peonies and daisies in cream paper" loading="lazy"><b>White</b><span>Roses, peonies and daisies. For weddings, and for a hard week.</span></button><button type="button" data-make="bouquet" data-colours="sunny"><img src="../img/bouquet-sunny.webp" width="480" height="640" alt="A bouquet of yellow and orange dahlias and daisies in gold paper" loading="lazy"><b>Sunny</b><span>Golden dahlias and daisies. For birthdays and get well soon.</span></button><button type="button" data-make="bouquet" data-colours="violet"><img src="../img/bouquet-violet.webp" width="480" height="640" alt="A bouquet of violet peonies and dahlias in lilac paper" loading="lazy"><b>Violet</b><span>Peonies and dahlias in violet. For someone who is tired of red roses.</span></button></div></div></section><section class="band" id="how"><div class="wrap"><h2>How to send it</h2><ol class="steps"><li><img src="../img/rose.webp" width="110" height="110" alt=""><h3>Pick the flowers</h3><p>Choose one of the five bouquets and type a name. Both lines on the card can be changed.</p></li><li><img src="../img/daisy.webp" width="110" height="110" alt=""><h3>Tuck in a photo</h3><p>Only if you like. It hangs on the bouquet like a small instant photo, and it never leaves your phone.</p></li><li><img src="../img/peony.webp" width="110" height="110" alt=""><h3>Save and send</h3><p>You get a video with music. Send it in iMessage, WhatsApp or Instagram. It opens on any phone, with no link and no app.</p></li></ol></div></section><section class="band light"><div class="wrap"><h2>What to write on the card</h2><p class="intro">A few lines to borrow. The name goes in by itself.</p><div class="scroll"><table class="lines"><thead><tr><th>For</th><th>On the card</th><th>Below it, small</th></tr></thead><tbody><tr><th scope="row">Birthday</th><td>Happy birthday, Mom</td><td>the best one in the whole garden</td></tr><tr><th scope="row">Anniversary</th><td>Ten years, Sam</td><td>and I’d pick you again</td></tr><tr><th scope="row">Valentine’s Day</th><td>Be my Valentine, Ana</td><td>I asked the flowers, they said yes</td></tr><tr><th scope="row">New baby</th><td>Welcome, little Noah</td><td>and well done, you two</td></tr><tr><th scope="row">Thank you</th><td>Thank you, Ms. Lee</td><td>for a whole year of patience</td></tr><tr><th scope="row">Get well</th><td>Get well soon, Dad</td><td>the sofa misses you</td></tr><tr><th scope="row">Sorry</th><td>I’m sorry, Leo</td><td>you were right about the map</td></tr><tr><th scope="row">Far away</th><td>From 4,000 miles away</td><td>I’d rather bring these myself</td></tr><tr><th scope="row">A hard week</th><td>Thinking of you</td><td>today and all week</td></tr></tbody></table></div></div></section><section class="band" id="questions"><div class="wrap narrow"><h2>Questions</h2><details open><summary>Is it free?</summary><p id="free-answer">Yes, in every style, with “made with bloomhop” at the end of the video. A pass that takes our name off is coming in the next days: $4.99 for a week or $19.99 for a year, paid once.</p></details><details><summary>Do I need an account?</summary><p>No. No account, no app and no email address.</p></details><details><summary>How long does the bouquet last?</summary><p>As long as you keep the video. Nothing expires, because nothing sits on a website.</p></details><details><summary>Can I send it at a certain time?</summary><p>Make it the day before and keep the video in your photos. Then send it when the moment comes.</p></details><details><summary>Can I print it?</summary><p>Yes. “Save a picture” under the film gives you the bouquet as a picture.</p></details><details><summary>Do you deliver real flowers?</summary><p>No, only these. They are nice in the morning, while the real ones are still on their way.</p></details><details><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, draws the film and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></section>
+</main>
+
+<!-- Who is it for: shown while the photo is being prepared -->
+<div class="sheet" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden>
+  <form class="card" id="form" autocomplete="off">
+    <img class="c1" src="../img/rose.webp" width="92" height="92" alt=""><img class="c2" src="../img/five.webp" width="64" height="64" alt=""><img class="c3" src="../img/daisy.webp" width="78" height="78" alt="">
+    <button type="button" class="ask-close" id="ask-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="ask-title">Who is it for?</h2>
+    <label class="field" for="who"><span>Name</span><input id="who" name="who" maxlength="16" placeholder="Maya" autocapitalize="words" enterkeyhint="done"></label>
+    <label class="field" for="words" data-for="words" hidden><span>What should the face be written in?</span><textarea id="words" rows="2" maxlength="400"></textarea></label>
+    <div class="why" id="why" role="group" aria-label="What for"></div>
+    <div class="extra" data-for="bouquet" hidden><div class="colours" id="colours" role="group" aria-label="Flowers"></div><button type="button" class="soft" id="bouquet-photo">Add a photo</button></div>
+    <div class="extra" data-for="photos" hidden><button type="button" class="soft" id="more-photos">Add your other photos</button><span id="more-text" role="status">10 or more look best</span></div>
+    <details class="more" id="more"><summary>Change the lines</summary>
+      <label class="field" for="line1"><span>Card</span><input id="line1" maxlength="28"></label>
+      <label class="field" for="line2"><span>Below it, small</span><input id="line2" maxlength="36"></label>
+      <div class="garden" data-for="flowers"><span>Garden</span><div class="swap" id="garden" role="group" aria-label="Garden"><button type="button" data-garden="auto" aria-pressed="true">Best fit</button><button type="button" data-garden="white" aria-pressed="false">White</button><button type="button" data-garden="deep" aria-pressed="false">Dark</button></div></div>
+    </details>
+    <button class="go" id="bloom" type="submit">Make it bloom</button>
+    <p class="wait" id="wait" role="status"></p>
+  </form>
+</div>
+
+<!-- Under the film -->
+<div class="tray" id="tray" hidden>
+  <div class="tray-row" id="tray-done">
+    <p class="thanks" id="thanks" role="status" hidden></p>
+    <div class="pair"><button type="button" class="go" id="save">Save the video</button><button type="button" class="clean" id="clean"><span>Without our name</span><b id="clean-price">$4.99</b></button></div>
+    <p class="clean-note" id="clean-note" role="status" hidden>You can’t buy this yet, we open it in the next days. Your tap tells us people want it, thank you.</p>
+    <div class="links"><button type="button" id="again">Replay</button><button type="button" id="change">Change it</button><button type="button" id="other">Other photo</button><button type="button" id="picture">Save a picture</button></div>
+  </div>
+  <div class="tray-row" id="tray-busy" hidden><p id="busy-text" role="status">Making your video</p><div class="meter"><i id="meter"></i></div><button type="button" class="plain" id="stop">Stop</button></div>
+  <div class="tray-row" id="tray-ready" hidden><p id="ready-text" role="status">Your video is ready</p><button type="button" class="go" id="send">Send or save it</button><div class="links"><button type="button" id="back">Back</button></div></div>
+</div>
+
+<!-- The pass -->
+<div class="sheet" id="offer" role="dialog" aria-modal="true" aria-labelledby="offer-title" hidden>
+  <form class="card" id="offer-form">
+    <img class="c1" src="../img/rose.webp" width="92" height="92" alt=""><img class="c3" src="../img/daisy.webp" width="78" height="78" alt="">
+    <button type="button" class="ask-close" id="offer-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="offer-title">Without our name</h2>
+    <p class="offer-lead">Every film and picture you make, in all ten styles, with only your words on it. Pictures come in a size you can print.</p>
+    <div class="passes">
+      <label class="pass"><input type="radio" name="pass" value="week" checked><span><b>A week</b><i>For one gift, or a few</i></span><em>$4.99</em></label>
+      <label class="pass"><input type="radio" name="pass" value="year"><span><b>A whole year</b><i>Every birthday, and every new style</i></span><em>$19.99</em></label>
+    </div>
+    <button class="go" id="buy" type="submit">Continue to payment</button>
+    <p class="wait" id="offer-note" role="status">You pay once. It doesn’t renew.</p>
+    <p class="fineprint">Paid by card, Apple Pay or Google Pay on Polar’s page, who sell this for us. Your photo stays on your phone. <a href="../terms">Terms</a> <a href="../privacy">Privacy</a></p>
+  </form>
+</div>
+
+<footer><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../free-ecards/">Free ecards</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../photo-mosaic/">Photo mosaic</a> <a href="../i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+
+<script type="module" src="../app.js"></script>
+</body>
+</html>

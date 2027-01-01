@@ -75,11 +75,19 @@ Each page adds up its opens, finished quizzes and taps by day, with nothing abou
 
 `bloomhop/` is a whole web app without a server part. `looks.js` lists the styles with their lines, `plan.js` decides where every flower, piece or letter goes, `scene.js` draws and times the film (WebGL 2), `find.js` finds the faces and cuts the person out with Google's two small models in `models/` (Apache 2.0, from the npm packages `@mediapipe/face_mesh` and `@mediapipe/selfie_segmentation`), `save.js` makes the MP4 (`mp4.js` is mediabunny, MPL 2.0), and `app.js` runs the page. The photo, the name and the video never leave the visitor's browser: `_headers` lets the page load only this site's own files. The models' loader needs `unsafe-eval`, so that is allowed for this folder only.
 
-It adds up its opens, films watched to the end (`finish`) and videos saved (`tap`) by day, in the same table as the search pages.
+It adds up its opens, films watched to the end (`finish`) and videos saved (`tap`) by day, in the same table as the search pages. The pass has its own line there, `bloomhop-clean`: its button was seen (`open`), pressed (`tap`), paid (`finish`).
+
+**The pass** ($4.99 for 7 days, $19.99 for 365 days, paid once) takes our name off the films and gives pictures at 2160 x 3840. `pass.js` is the page's side; `/bloomhop/pay` opens a checkout at [Polar](https://polar.sh), the seller on the receipt, and `/bloomhop/pass?id=` asks Polar whether a checkout was paid (`worker/index.js`). Nothing about the buyer is stored here. It is closed, and the page says so, until three values are set for this Worker in Cloudflare (Settings, Variables and Secrets), all as type Secret so that a deployment doesn't remove them:
+
+- `POLAR_TOKEN`: an organization access token from Polar with the scopes `checkouts:read` and `checkouts:write`
+- `POLAR_WEEK` and `POLAR_YEAR`: the ids of the two products
+- `POLAR_SANDBOX` = `1` only while testing with Polar's sandbox
+
+The prices on the page are in `pass.js`, `index.html`, `terms.html` and `app.js`; the price that is charged is the one in Polar.
 
 ## The Worker
 
-`worker/index.js` runs only for `/go/*`, `/count/*` and the Lexmio page with its App Store link (`run_worker_first` in `wrangler.jsonc`); everything else is served straight from the static files. `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site, and Workers Logs are off. To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev`.
+`worker/index.js` runs only for `/go/*`, `/count/*`, Bloomhop's `/bloomhop/pay` and `/bloomhop/pass`, and the Lexmio page with its App Store link (`run_worker_first` in `wrangler.jsonc`); everything else is served straight from the static files. `.assetsignore` keeps `worker/` and `wrangler.jsonc` off the site, and Workers Logs are off. To try it locally: `npx wrangler d1 execute gradino-waitlist --local --file worker/schema.sql`, then `npx wrangler dev`.
 
 ## App Store links for ads
 

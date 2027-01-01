@@ -1,5 +1,5 @@
 // The site's Worker. Every page and file is served straight from the static assets; wrangler.jsonc sends only
-// /go/*, /count/* and the Lexmio page with its App Store link here first (run_worker_first), so this script sees
+// /go/*, /count/*, Bloomhop's pass and the Lexmio page with its App Store link here first (run_worker_first), so this script sees
 // nothing else.
 //
 // The Lexmio page counts, for each day in Turkey's time (UTC+3), how many times it was opened and how many times
@@ -122,6 +122,69 @@ function lexmioApp(request, env, ctx) {
   return new Response(null, { status: 302, headers: { Location: storeLink("lexmio", "?ct=web"), "Cache-Control": "no-store" } });
 }
 
+// ---------- Bloomhop's pass ----------
+// A pass takes our name off the films. People pay on Polar's own page (Polar is the seller on the receipt); this Worker
+// only opens that page for them and, when they come back, asks Polar whether it was paid. It keeps nothing about them.
+// Set in Cloudflare, under the Worker's variables and secrets:
+//   POLAR_TOKEN               secret: an organization access token with checkouts:read and checkouts:write
+//   POLAR_WEEK, POLAR_YEAR    the ids of the two products
+//   POLAR_SANDBOX             "1" while trying it with Polar's test environment
+// As long as one of the first three is missing, the page says that nothing is on sale yet.
+const PASS_DAYS = { week: 7, year: 365 };
+const PASS_PAGE = /^\/bloomhop\/(?:[a-z-]{1,60}\/)?$/;
+const answer = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
+const selling = (env) => Boolean(env.POLAR_TOKEN && env.POLAR_WEEK && env.POLAR_YEAR);
+
+// Polar drops a version of its interface about nine months after it appears; then the current one is used.
+async function polar(env, path, body) {
+  const ask = (version) =>
+    fetch(`https://${env.POLAR_SANDBOX === "1" ? "sandbox-api" : "api"}.polar.sh/v1/${path}`, {
+      method: body ? "POST" : "GET",
+      headers: { Authorization: `Bearer ${env.POLAR_TOKEN}`, Accept: "application/json", "Content-Type": "application/json", ...version },
+      body: body && JSON.stringify(body),
+    });
+  const response = await ask({ "Polar-Version": "2026-10" });
+  return response.status === 404 ? ask({}) : response;
+}
+
+async function pay(request, url, env) {
+  if (request.method === "GET" || request.method === "HEAD") return answer({ on: selling(env), test: env.POLAR_SANDBOX === "1" });
+  if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD, POST", "Cache-Control": "no-store" } });
+  if (!selling(env)) return answer({ error: "closed" }, 503);
+  if (request.headers.get("Origin") !== url.origin && request.headers.get("Sec-Fetch-Site") !== "same-origin") return answer({ error: "origin" }, 403);
+  const { pass, page } = await request.json().catch(() => ({}));
+  if (!Object.hasOwn(PASS_DAYS, pass ?? "") || !PASS_PAGE.test(page ?? "")) return answer({ error: "request" }, 400);
+  try {
+    const response = await polar(env, "checkouts/", {
+      products: [pass === "week" ? env.POLAR_WEEK : env.POLAR_YEAR],
+      success_url: `${url.origin}${page}?paid={CHECKOUT_ID}`,
+      return_url: `${url.origin}${page}?back=1`,
+      metadata: { pass },
+    });
+    const checkout = response.ok ? await response.json() : null;
+    return checkout?.url ? answer({ url: checkout.url }) : answer({ error: "polar", status: response.status }, 502);
+  } catch {
+    return answer({ error: "polar" }, 502);
+  }
+}
+
+async function readPass(request, url, env) {
+  const id = url.searchParams.get("id") ?? "";
+  if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET", "Cache-Control": "no-store" } });
+  if (!selling(env) || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return answer({ ok: false });
+  try {
+    const response = await polar(env, `checkouts/${id}`);
+    if (!response.ok) return answer({ ok: false, wait: response.status >= 500 });
+    const checkout = await response.json(), days = PASS_DAYS[checkout.metadata?.pass];
+    if (checkout.status === "confirmed") return answer({ ok: false, wait: true }); // they pressed Pay, the bank is still busy
+    if (checkout.status !== "succeeded" || !days) return answer({ ok: false });
+    const until = new Date(Date.parse(checkout.created_at) + days * 864e5);
+    return answer({ ok: until > new Date(), pass: checkout.metadata.pass, until: until.toISOString() });
+  } catch {
+    return answer({ ok: false, wait: true });
+  }
+}
+
 function go(request, url, env) {
   const app = url.pathname.slice(GO.length).replace(/\/$/, "").toLowerCase();
   const location = storeLink(app, url.search);
@@ -137,6 +200,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith(GO)) return go(request, url, env);
     if (url.pathname.startsWith("/count/")) return countRequest(request, url, env, ctx);
+    if (url.pathname === "/bloomhop/pay") return pay(request, url, env);
+    if (url.pathname === "/bloomhop/pass") return readPass(request, url, env);
     if (url.pathname === LEXMIO_APP) return lexmioApp(request, env, ctx);
     if (LEXMIO_PAGE.has(url.pathname)) return lexmioPage(request, env, ctx);
     return env.ASSETS.fetch(request);

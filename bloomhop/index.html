@@ -48,7 +48,7 @@
       <div class="looks" id="looks" role="group" aria-label="Style"></div>
       <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
       <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-      <p class="small">Free, with our name at the end. Your photo is never uploaded.</p>
+      <p class="small" id="price-line">Free, with our name at the end. Your photo is never uploaded.</p>
     </div>
     <div class="bed" aria-hidden="true"></div>
   </section>
@@ -68,7 +68,7 @@
     <div class="wrap narrow">
       <h2>Questions</h2>
       <details open><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, draws the film and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details>
-      <details><summary>Is it free?</summary><p>Yes, with “made with bloomhop” at the end of the video. A version without our name is coming with our iPhone app.</p></details>
+      <details><summary>Is it free?</summary><p id="free-answer">Yes, in every style, with “made with bloomhop” at the end of the video. A pass that takes our name off is coming in the next days: $4.99 for a week or $19.99 for a year, paid once.</p></details>
       <details><summary>Which photos work best?</summary><p>A clear face that fills a good part of the picture, looking more or less at the camera. Hair and clothes are drawn as well. For the style with many photos, ten or more look best.</p></details>
       <details><summary>Does it work with pets?</summary><p>Yes. Choose a photo where the animal stands out from what is behind it. If it doesn’t, you get an oval portrait instead.</p></details>
       <details><summary>How long does it take?</summary><p>A few seconds to prepare, 12 seconds to watch, and usually less than a minute to save the video. Keep the page open while it saves.</p></details>
@@ -101,14 +101,33 @@
 <!-- Under the film -->
 <div class="tray" id="tray" hidden>
   <div class="tray-row" id="tray-done">
-    <button type="button" class="go" id="save">Save the video</button>
-    <div class="links"><button type="button" id="again">Play again</button><button type="button" id="change">Change it</button><button type="button" id="other">Other photo</button><button type="button" id="add" data-for="photos" hidden>Add photos</button></div>
+    <p class="thanks" id="thanks" role="status" hidden></p>
+    <div class="pair"><button type="button" class="go" id="save">Save the video</button><button type="button" class="clean" id="clean"><span>Without our name</span><b id="clean-price">$4.99</b></button></div>
+    <p class="clean-note" id="clean-note" role="status" hidden>You can’t buy this yet, we open it in the next days. Your tap tells us people want it, thank you.</p>
+    <div class="links"><button type="button" id="again">Replay</button><button type="button" id="change">Change it</button><button type="button" id="other">Other photo</button><button type="button" id="picture">Save a picture</button></div>
   </div>
   <div class="tray-row" id="tray-busy" hidden><p id="busy-text" role="status">Making your video</p><div class="meter"><i id="meter"></i></div><button type="button" class="plain" id="stop">Stop</button></div>
-  <div class="tray-row" id="tray-ready" hidden><p id="ready-text" role="status">Your video is ready</p><button type="button" class="go" id="send">Send or save it</button><button type="button" class="clean" id="clean">Without our name on it, $4.99</button><p class="clean-note" id="clean-note" role="status" hidden>We don’t sell this yet. It’s coming with our iPhone app. Your tap tells us people want it, thank you.</p><div class="links"><button type="button" id="back">Back</button></div></div>
+  <div class="tray-row" id="tray-ready" hidden><p id="ready-text" role="status">Your video is ready</p><button type="button" class="go" id="send">Send or save it</button><div class="links"><button type="button" id="back">Back</button></div></div>
 </div>
 
-<footer><div class="bed" aria-hidden="true"></div><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p></footer>
+<!-- The pass -->
+<div class="sheet" id="offer" role="dialog" aria-modal="true" aria-labelledby="offer-title" hidden>
+  <form class="card" id="offer-form">
+    <img class="c1" src="img/rose.webp" width="92" height="92" alt=""><img class="c3" src="img/daisy.webp" width="78" height="78" alt="">
+    <button type="button" class="ask-close" id="offer-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="offer-title">Without our name</h2>
+    <p class="offer-lead">Every film and picture you make, in all ten styles, with only your words on it. Pictures come in a size you can print.</p>
+    <div class="passes">
+      <label class="pass"><input type="radio" name="pass" value="week" checked><span><b>A week</b><i>For one gift, or a few</i></span><em>$4.99</em></label>
+      <label class="pass"><input type="radio" name="pass" value="year"><span><b>A whole year</b><i>Every birthday, and every new style</i></span><em>$19.99</em></label>
+    </div>
+    <button class="go" id="buy" type="submit">Continue to payment</button>
+    <p class="wait" id="offer-note" role="status">You pay once. It doesn’t renew.</p>
+    <p class="fineprint">Paid by card, Apple Pay or Google Pay on Polar’s page, who sell this for us. Your photo stays on your phone. <a href="terms">Terms</a> <a href="privacy">Privacy</a></p>
+  </form>
+</div>
+
+<footer><div class="bed" aria-hidden="true"></div><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p><p class="legal"><a href="terms">Terms</a> <a href="privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
 
 <script type="module" src="app.js"></script>
 </body>

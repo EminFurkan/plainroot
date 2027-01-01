@@ -4,6 +4,7 @@ import { makeStage, paintCaptions, SECONDS } from "./scene.js";
 import { makeFinder, openPicture, prepare } from "./find.js";
 import { unpack } from "./pack.js";
 import { LOOKS, ORDER, WHY } from "./looks.js";
+import * as pass from "./pass.js";
 
 const $ = (id) => document.getElementById(id), body = document.body, view = $("view");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(pointer: coarse)").matches;
@@ -141,7 +142,6 @@ $("files").addEventListener("change", async () => {
   if (list.length) await addPhotos(list);
 });
 $("more-photos").addEventListener("click", () => $("files").click());
-$("add").addEventListener("click", () => $("files").click());
 $("bouquet-photo").addEventListener("click", () => $("file").click());
 async function addPhotos(list) {
   const was = body.dataset.step; if (was !== "ask") { rest(); step("ask"); }
@@ -195,11 +195,12 @@ async function watch() {
   if (me.key[scene] !== key) { me.plans[scene] = planOf(scene, p, words); me.key[scene] = key; }
   const plan = me.plans[scene], lines = linesFor(scene, plan, me.why, text.line1());
   if (text.line2()) lines.line2 = text.line2();
-  rest(); put(scene, plan, scene === "bouquet" && p && me.photo ? facePicture(me.photo, p.source.faces, 400) : null); stage.captions(paintCaptions(lines)); sample.shown = ""; me.blob = null;
+  me.lines = { ...lines, mark: !pass.read() };
+  rest(); put(scene, plan, scene === "bouquet" && p && me.photo ? facePicture(me.photo, p.source.faces, 400) : null); stage.captions(paintCaptions(me.lines)); sample.shown = ""; me.blob = null;
   choose(scene); step("play"); tray("done"); show($("tray"), false);
   requestAnimationFrame(() => run(scene, { from: calm ? 11.4 : -0.35, until: calm ? 11.5 : SECONDS, sound: !calm, then: finished }));
 }
-function finished() { if (body.dataset.step !== "play") return; step("done"); tray("done"); count("finish"); setTimeout(() => body.dataset.step === "done" && film.going && fit(), 700); }
+function finished() { if (body.dataset.step !== "play") return; step("done"); tray("done"); offered(); count("finish"); setTimeout(() => body.dataset.step === "done" && film.going && fit(), 700); }
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -223,13 +224,14 @@ $("change").addEventListener("click", () => { rest(); step("ask"); $("wait").tex
 $("other").addEventListener("click", () => $("file").click());
 $("sound").addEventListener("click", () => { music.wake(); music.set(!music.on); });
 $("close").addEventListener("click", home);
+$("view").addEventListener("click", () => { if (body.dataset.step === "done" && !calm) { music.wake(); watch(); } }); // tap the film to see it again
 $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) me.key[me.scene] !== undefined ? watch() : home(); });
 $("ask-close").addEventListener("click", () => (me.key[me.scene] !== undefined ? watch() : home()));
-addEventListener("keydown", (e) => { if (e.key === "Escape" && body.dataset.step !== "start") home(); });
+addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("offer").hidden) closeOffer(); else if (body.dataset.step !== "start") home(); });
 function home() { me.stop?.abort(); rest(); step("start"); tray("done"); show($("tray"), false); me.reading = null; me.photo = null; me.more = []; $("more-text").textContent = ""; playSample(me.scene); }
 
 // ---------- saving ----------
-const fileName = () => `bloomhop-${(who() || me.why).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "film"}.${me.blob && /webm/.test(me.blob.type) ? "webm" : "mp4"}`;
+const fileName = (end) => `bloomhop-${(who() || me.why).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "film"}.${end}`;
 $("save").addEventListener("click", async () => {
   if (me.blob) return ready();
   rest(); step("busy"); tray("busy"); $("meter").style.width = "0"; $("busy-text").textContent = "Making your video";
@@ -243,17 +245,68 @@ $("save").addEventListener("click", async () => {
   if (body.dataset.step === "done") { step("done"); run(me.scene, { from: 12 }); }
 });
 function ready() { step("done"); tray("ready"); const mb = me.blob.size / 1048576; $("ready-text").textContent = `Your video is ready, ${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`; $("send").textContent = touch ? "Send or save it" : "Download it"; }
-$("send").addEventListener("click", async () => {
-  const name = fileName(), file = new File([me.blob], name, { type: me.blob.type });
+async function hand(blob, name) {
+  const file = new File([blob], name, { type: blob.type });
   try {
-    if (downloads) return void (await downloads.save({ filename: name, data: me.blob }));
+    if (downloads) return void (await downloads.save({ filename: name, data: blob }));
     if (touch && navigator.canShare?.({ files: [file] })) return void (await navigator.share({ files: [file] }));
   } catch (e) { if (e.name === "AbortError") return; console.warn(e); }
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-});
+}
+$("send").addEventListener("click", () => hand(me.blob, fileName(/webm/.test(me.blob.type) ? "webm" : "mp4")));
 $("back").addEventListener("click", () => tray("done"));
-// Would people pay for the film without our name? Counted, and said honestly: it isn't for sale yet.
-$("clean").addEventListener("click", () => { count("tap", "bloomhop-clean"); show($("clean"), false); show($("clean-note")); });
+
+// ---------- a still picture ----------
+// 1080 x 1920 with our name, twice that without it: enough for a 9 x 16 inch print.
+$("picture").addEventListener("click", async () => {
+  const clean = !me.lines.mark, k = clean ? 2 : 1, at = film.t, blank = Object.assign(document.createElement("canvas"), { width: 2, height: 2 });
+  rest(); $("picture").textContent = "One moment…"; await new Promise((r) => setTimeout(r, 30));
+  try {
+    stage.captions({ ...paintCaptions(me.lines, 1.5 * k), one: blank, two: blank }); stage.size(1080 * k, 1920 * k); stage.draw(me.scene, 12.2);
+    const blob = await new Promise((r) => view.toBlob(r, "image/jpeg", 0.94)); if (!blob) throw new Error("no-picture");
+    await hand(blob, fileName("jpg"));
+  } catch (e) { console.warn(e); $("picture").textContent = "That didn’t work"; await new Promise((r) => setTimeout(r, 1500)); }
+  $("picture").textContent = "Save a picture"; stage.captions(paintCaptions(me.lines)); run(me.scene, { from: Math.max(12, at) });
+});
+
+// ---------- the pass: films without our name ----------
+let shop = false; // whether it can be bought right now
+const offered = () => { const have = pass.read(); show($("clean"), !have); if (!have && !offered.told) { offered.told = true; count("open", "bloomhop-clean"); } };
+$("clean").addEventListener("click", () => { count("tap", "bloomhop-clean"); if (shop) { rest(); show($("offer")); $("offer-note").textContent = "You pay once. It doesn’t renew."; $("buy").disabled = false; } else { show($("clean"), false); show($("clean-note")); } });
+const closeOffer = () => { show($("offer"), false); if (body.dataset.step === "done") run(me.scene, { from: 12 }); };
+$("offer-close").addEventListener("click", closeOffer);
+$("offer").addEventListener("click", (e) => { if (e.target === $("offer")) closeOffer(); });
+$("offer-form").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("buy").disabled = true; $("offer-note").textContent = "Opening the payment page…";
+  try {
+    await pass.putAside({ photo: me.photo, more: me.more, state: { scene: me.scene, why: me.why, garden: me.garden, colours: me.colours, own: me.own, who: who() } }).catch((err) => console.warn(err));
+    await pass.buy(new FormData($("offer-form")).get("pass"));
+  } catch (err) { console.warn(err); $("buy").disabled = false; $("offer-note").textContent = "The payment page didn’t open. Please try again in a minute."; }
+});
+// Coming back from the payment page, or opening the link of a pass on another phone.
+async function comeBack() {
+  const q = new URLSearchParams(location.search), id = q.get("paid") || q.get("pass");
+  if (!id && !q.has("back")) return false;
+  history.replaceState(null, "", location.pathname);
+  $("note").textContent = "Checking your payment…"; show($("note"), !!id);
+  const got = id ? await pass.check(id) : null, work = q.has("pass") ? null : await pass.takeBack();
+  show($("note"), false);
+  if (id && !got) { $("note").textContent = `We can’t see a payment yet. If you paid, write to support@plainrootstudio.com with this number: ${id.slice(0, 8)}`; show($("note")); }
+  if (got) { if (got.fresh && q.has("paid")) count("finish", "bloomhop-clean"); thank(got); }
+  if (!work) return false;
+  Object.assign(me, { scene: work.state.scene, why: work.state.why, garden: work.state.garden, colours: work.state.colours, own: work.state.own || {} }); $("who").value = work.state.who || "";
+  press($("why"), "why", me.why); press($("garden"), "garden", me.garden); press($("colours"), "colours", me.colours);
+  for (const k of ["line1", "line2", "words"]) $(k).value = me.own[k] || "";
+  me.more = (await Promise.all(work.more.map((f) => openPicture(f).catch(() => null)))).filter(Boolean);
+  if (work.photo) { takePhoto(work.photo); await me.reading; }
+  await watch();
+  return true;
+}
+function thank(p) {
+  const link = `${location.origin}/bloomhop/?pass=${p.id}`, b = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy the link for your other devices" });
+  b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); b.textContent = "Copied. Keep it somewhere safe."; } catch { b.textContent = link; } });
+  $("thanks").replaceChildren(`Thank you! No name on your films until ${pass.day(p)}. `, b); show($("thanks"));
+}
 $("stop").addEventListener("click", () => me.stop?.abort());
 
 // ---------- start ----------
@@ -261,8 +314,9 @@ $("stop").addEventListener("click", () => me.stop?.abort());
   choose(FIRST);
   try { stage = await makeStage(view, { flowers: here("flowers.webp"), pieces: here("pieces.webp") }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the film. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
   await Promise.all([document.fonts.load("700 40px Caveat", "Iwo’"), document.fonts.load("800 40px Figtree", PHRASE)]).catch(() => {});
-  await playSample(FIRST);
-  count("open");
+  pass.selling().then((on) => { shop = on; if (!on) return; $("price-line").textContent = "Free with our name at the end, $4.99 without it. Your photo is never uploaded."; $("free-answer").textContent = "Yes, in every style, with “made with bloomhop” at the end of the video. A pass takes our name off: $4.99 for a week or $19.99 for a year, paid once."; });
+  if (!(await comeBack().catch((e) => (console.warn(e), false))) && body.dataset.step === "start") await playSample(FIRST);
+  count("open"); pass.tidy();
   new IntersectionObserver(([e]) => { if (body.dataset.step !== "start" || calm) return; if (e.isIntersecting && !film.going && sample.shown) run(sample.shown, { from: film.t, until: 15.5, then: () => playSample(sample.hold ? sample.shown : nextOf(sample.shown)) }); else if (!e.isIntersecting) rest(); }, { threshold: 0.05 }).observe($("stage"));
   setTimeout(() => { stage.warm().catch(() => {}); loadSample(nextOf(FIRST)).catch(() => {}); }, 2500);
   if (window.bloomReady) window.bloomReady({ stage, film, me, takePhoto, watch, music, playSample, addPhotos });

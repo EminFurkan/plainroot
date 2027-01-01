@@ -40,7 +40,7 @@ button, .go { font: 700 17px/1.2 Figtree, system-ui, sans-serif; cursor: pointer
 .show { grid-area: show; position: relative; justify-self: center; z-index: 2; }
 .stage { position: relative; height: min(68svh, 660px); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #f3ede2 url(sample/poster.webp) 50% / cover; box-shadow: 0 30px 70px rgba(4, 18, 14, .6); }
 .stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
-.stage-note { position: absolute; left: 12px; right: 12px; bottom: 44px; margin: 0; padding: 12px; border-radius: 10px; background: var(--paper); text-align: center; color: var(--ink); font-size: 15px; }
+.stage-note { overflow-wrap: anywhere; position: absolute; left: 12px; right: 12px; bottom: 44px; margin: 0; padding: 12px; border-radius: 10px; background: var(--paper); text-align: center; color: var(--ink); font-size: 15px; }
 .from { position: absolute; margin: 0; border: 0; transition: transform .2s; left: -74px; top: 34px; width: 128px; padding: 8px 8px 4px; background: var(--paper); border-radius: 4px; transform: rotate(-7deg); box-shadow: 0 12px 28px rgba(4, 18, 14, .5); z-index: 2; }
 .from img { display: block; width: 100%; height: auto; border-radius: 2px; }
 .from span { display: block; font: 700 20px/1.3 Caveat, cursive; text-align: center; color: var(--ink); }
@@ -129,7 +129,7 @@ body[data-step=play] .from, body[data-step=done] .from { display: none; }
 .clean span, .clean b { display: block; } .clean b { font-size: 17px; }
 .clean:hover { border-color: var(--cream); }
 .clean-note, .thanks { font-size: 15px; color: var(--cream); padding: 2px 4px; }
-.thanks button { border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 6px; }
+.thanks button, #price-line button { border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 6px; }
 .legal a { display: inline-block; padding: 12px 8px; }
 
 /* The pass */
@@ -141,6 +141,13 @@ body[data-step=play] .from, body[data-step=done] .from { display: none; }
 .pass:has(input:checked) { border-color: #781834; box-shadow: 0 0 0 1.5px #781834; }
 .pass:has(input:focus-visible) { outline: 3px solid #ffd27d; outline-offset: 2px; }
 .fineprint { margin-top: 8px; text-align: center; font-size: 14px; color: #855b62; } .fineprint a { padding: 6px 4px; }
+
+/* What it costs */
+.prices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 30px 0 6px; }
+.prices > div { display: flex; flex-direction: column; align-items: flex-start; padding: 22px 24px 26px; border: 1.5px solid #e6cdc4; border-radius: 16px; background: #fff; color: #6c4650; }
+.prices h3 { color: var(--ink); } .cost { font: 700 54px/1 Caveat, cursive; color: #781834; margin: 2px 0 10px; }
+.prices .soft { margin-top: auto; } .prices p:has(+ .soft:not([hidden])) { margin-bottom: 18px; }
+#soon { color: var(--ink); }
 
 /* The row of styles */
 .looks { display: grid; grid-template-columns: repeat(5, minmax(0, 92px)); gap: 12px 10px; margin-bottom: 24px; }
@@ -169,9 +176,11 @@ body[data-step=play] .from, body[data-step=done] .from { display: none; }
   .act { margin-top: 12px; }
 }
 
-/* Terms and privacy */
+/* Terms, refunds, privacy and the payment page */
 .legal-page { max-width: 720px; margin: auto; padding: 110px 24px 40px; }
-.legal-page h1 { font-size: 64px; } .legal-page h2 { font-size: 34px; margin-top: 34px; } .legal-page p { margin-top: 12px; color: #e3ebe2; } .legal-page .date { color: var(--soft); font-size: 15px; }
+.legal-page h1 { font-size: 64px; place-items: center start; } .legal-page h2 { font-size: 34px; margin-top: 34px; } .legal-page p { margin-top: 12px; color: #e3ebe2; } .legal-page .date { color: var(--soft); font-size: 15px; }
+.checkout .cost { color: var(--cream); font-size: 72px; margin: 14px 0 6px; } .checkout ul { margin: 0 0 26px; padding-left: 1.2em; color: #e3ebe2; } .checkout li { padding: 4px 0; }
+.checkout .state { min-height: 1.5em; font-weight: 700; color: var(--cream); } .checkout .small { margin-top: 24px; font-size: 15px; } .checkout .small a, .checkout #back { display: inline-block; padding: 10px 4px; }
 body[data-step=done]:has(#thanks:not([hidden])) .stage { height: min(calc(100dvh - 316px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 177.78vw); }
 body[data-step=done]:has(#clean-note:not([hidden])) .stage { height: min(calc(100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 177.78vw); }
 
@@ -197,6 +206,7 @@ body[data-step=done]:has(#clean-note:not([hidden])) .stage { height: min(calc(10
 .band.light + .band.light { padding-top: 0; }
 .more-pages { position: relative; z-index: 1; max-width: 760px; margin: 0 auto 26px; font-size: 16px; } .more-pages b { display: block; color: var(--cream); margin-bottom: 4px; } .more-pages a { display: inline-block; padding: 9px 10px; }
 @media (max-width: 820px) {
+  .prices { grid-template-columns: minmax(0, 1fr); gap: 12px; } .prices > div { padding: 18px 20px 20px; } .checkout h1 { font-size: 46px; }
   .picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } .picks.five button:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-content: center; } .picks.five button:first-child img { grid-row: 1 / 3; margin: 0; } .picks.five button:first-child b { align-self: end; }
   .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; } .two p { grid-column: 1 / -1; font-size: 17px; }
   .ideas { columns: 1; font-size: 17px; }

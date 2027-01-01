@@ -292,19 +292,22 @@ $("offer-form").addEventListener("submit", async (e) => {
   e.preventDefault(); $("buy").disabled = true; $("offer-note").textContent = "Opening the payment page…";
   try {
     await pass.putAside({ photo: me.photo, more: me.more, state: { scene: me.scene, why: me.why, garden: me.garden, start: me.start, colours: me.colours, own: me.own, who: who() } }).catch((err) => console.warn(err));
-    await pass.buy(new FormData($("offer-form")).get("pass"));
+    pass.buy(new FormData($("offer-form")).get("pass"));
   } catch (err) { console.warn(err); $("buy").disabled = false; $("offer-note").textContent = "The payment page didn’t open. Please try again in a minute."; }
 });
+for (const b of document.querySelectorAll("[data-buy]")) b.addEventListener("click", () => { count("tap", "bloomhop-clean"); pass.buy(b.dataset.buy); });
+// The browser's own "back" can show this page again just as it was left.
+addEventListener("pageshow", (e) => { if (e.persisted) { $("buy").disabled = false; $("offer-note").textContent = "You pay once. It doesn’t renew."; } });
 // Coming back from the payment page, or opening the link of a pass on another phone.
 async function comeBack() {
   const q = new URLSearchParams(location.search), id = q.get("paid") || q.get("pass");
-  if (!id && !q.has("back")) return false;
+  if (!id && !q.has("back") && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") return false;
   history.replaceState(null, "", location.pathname);
   $("note").textContent = "Checking your payment…"; show($("note"), !!id);
   const got = id ? await pass.check(id) : null, work = q.has("pass") ? null : await pass.takeBack();
   show($("note"), false);
-  if (id && !got) { $("note").textContent = `We can’t see a payment yet. If you paid, write to support@plainrootstudio.com with this number: ${id.slice(0, 8)}`; show($("note")); }
-  if (got) { if (got.fresh && q.has("paid")) count("finish", "bloomhop-clean"); thank(got); }
+  if (id && !got) { $("note").textContent = `We can’t see a payment yet. If you paid, write to support@plainrootstudio.com with this number: ${id}`; show($("note")); }
+  if (got) { if (got.fresh && q.has("paid")) count("finish", "bloomhop-clean"); thank(got); if (!work) { thank(got, $("price-line")); $("price-line").scrollIntoView({ block: "center" }); } }
   if (!work) return false;
   Object.assign(me, { scene: work.state.scene, why: work.state.why, garden: work.state.garden, start: work.state.start || "photo", colours: work.state.colours, own: work.state.own || {} }); $("who").value = work.state.who || "";
   press($("why"), "why", me.why); press($("garden"), "garden", me.garden); press($("start"), "start", me.start); press($("colours"), "colours", me.colours);
@@ -314,10 +317,11 @@ async function comeBack() {
   await watch();
   return true;
 }
-function thank(p) {
+let thanked = false;
+function thank(p, where = $("thanks")) {
   const link = `${location.origin}/bloomhop/?pass=${p.id}`, b = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy the link for your other devices" });
   b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); b.textContent = "Copied. Keep it somewhere safe."; } catch { b.textContent = link; } });
-  $("thanks").replaceChildren(`Thank you! No name on your films until ${pass.day(p)}. `, b); show($("thanks"));
+  where.replaceChildren(`Thank you! No name on your films until ${pass.day(p)}. `, b); show(where); thanked = true;
 }
 $("stop").addEventListener("click", () => me.stop?.abort());
 
@@ -326,7 +330,14 @@ $("stop").addEventListener("click", () => me.stop?.abort());
   choose(FIRST);
   try { stage = await makeStage(view, { flowers: here("flowers.webp"), pieces: here("pieces.webp") }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the film. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
   await Promise.all([document.fonts.load("700 40px Caveat", "Iwo’"), document.fonts.load("800 40px Figtree", PHRASE)]).catch(() => {});
-  pass.selling().then((on) => { shop = on; if (!on) return; $("price-line").textContent = "Free with our name at the end, $4.99 without it. Your photo is never uploaded."; $("free-answer").textContent = "Yes, in every style, with “made with bloomhop” at the end of the video. A pass takes our name off: $4.99 for a week or $19.99 for a year, paid once."; });
+  pass.shop().then(({ open }) => {
+    shop = open; const have = pass.read();
+    if (have && !thanked) $("price-line").textContent = `No name on your films until ${pass.day(have)}. Your photo is never uploaded.`;
+    if (!open) return;
+    if (!have && !thanked) $("price-line").textContent = `Free with our name at the end, ${pass.PRICES.week} without it. Your photo is never uploaded.`;
+    $("free-answer").textContent = `Yes, in every style, with “made with bloomhop” at the end of the video. A pass takes our name off: ${pass.PRICES.week} for a week or ${pass.PRICES.year} for a year, paid once.`;
+    show($("soon"), false); for (const b of document.querySelectorAll("[data-buy]")) show(b);
+  });
   if (!(await comeBack().catch((e) => (console.warn(e), false))) && body.dataset.step === "start") await playSample(FIRST);
   count("open"); pass.tidy();
   new IntersectionObserver(([e]) => { if (body.dataset.step !== "start" || calm) return; if (e.isIntersecting && !film.going && sample.shown) run(sample.shown, { from: film.t, until: 15.5, then: () => playSample(sample.hold ? sample.shown : nextOf(sample.shown)) }); else if (!e.isIntersecting) rest(); }, { threshold: 0.05 }).observe($("stage"));

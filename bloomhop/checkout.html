@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bloomhop: your pass</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Pay for a Bloomhop pass.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f3029">
+<link rel="icon" type="image/webp" href="img/rose.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="./">bloomhop</a></header>
+<main class="legal-page checkout">
+<h1 id="what">A week without our name</h1>
+<p class="cost" id="cost">$4.99</p>
+<ul>
+<li>Everything you make for <span id="days">7 days</span>, in all ten styles, with only your words on it</li>
+<li>Pictures in a size you can print</li>
+<li>Paid once, it doesn’t renew</li>
+<li>Your money back within 14 days if it didn’t work out</li>
+</ul>
+<button type="button" class="go" id="pay" hidden>Pay</button>
+<p class="state" id="state" role="status">Opening the payment window…</p>
+<p class="small">Paddle sells the pass for us and is the name on your receipt. Your photo is not on this page. <a href="terms">Terms</a> <a href="refunds">Refunds</a> <a href="privacy">Privacy</a></p>
+<p><a id="back" href="./">Back without paying</a></p>
+</main>
+<footer><div class="bed" aria-hidden="true"></div><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p><p class="legal"><a href="terms">Terms</a> <a href="refunds">Refunds</a> <a href="privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+
+<script type="module" src="checkout.js"></script>
+</body>
+</html>

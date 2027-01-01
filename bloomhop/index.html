@@ -2,27 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Turn a photo into flowers: free flower portrait maker</title>
+<title>Turn a photo into flowers, butterflies, hearts or words</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Pick a photo and watch the face open in 12,000 flowers, or written in your own words. Add a name, save the video and send it. Free, and your photo is never uploaded.">
+<meta name="description" content="Pick a photo and watch the face appear in 12,000 flowers, butterflies, diamonds, stars or your own words. Add a name, save the video, send it. Free, nothing uploaded.">
 <link rel="canonical" href="https://plainrootstudio.com/bloomhop/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bloomhop">
 <meta property="og:url" content="https://plainrootstudio.com/bloomhop/">
 <meta property="og:title" content="Turn a photo into 12,000 flowers">
-<meta property="og:description" content="Pick a photo, add a name, send the video. Free.">
+<meta property="og:description" content="Or butterflies, diamonds, stars, confetti, your own words. Add a name and send the video. Free.">
 <meta property="og:image" content="https://plainrootstudio.com/bloomhop/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/webp" href="img/rose.webp">
 <link rel="apple-touch-icon" href="touch.png">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bloomhop", "url": "https://plainrootstudio.com/bloomhop/", "description": "Pick a photo and watch the face open in 12,000 flowers, or written in your own words. Add a name, save the video and send it. Free, and your photo is never uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "Requires WebGL 2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://plainrootstudio.com/bloomhop/og.jpg", "publisher": {"@type": "Organization", "name": "Plainroot Studio", "url": "https://plainrootstudio.com/"}}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "WebApplication", "name": "Bloomhop", "url": "https://plainrootstudio.com/bloomhop/", "description": "Pick a photo and watch the face appear in 12,000 flowers, butterflies, diamonds, stars or your own words. Add a name, save the video, send it. Free, nothing uploaded.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "browserRequirements": "Requires WebGL 2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://plainrootstudio.com/bloomhop/og.jpg", "publisher": {"@type": "Organization", "name": "Plainroot Studio", "url": "https://plainrootstudio.com/"}}]</script>
 <meta name="theme-color" content="#0f3029">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="flowers.webp" as="image">
 <link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="find.js"><link rel="modulepreload" href="pack.js">
 </head>
-<body data-step="start">
+<body data-step="start" data-look="flowers">
 
 <header class="bar">
   <a class="brand" href="#top">bloomhop</a>
@@ -32,8 +32,8 @@
 <main>
   <section class="hero" id="top">
     <div class="say">
-      <h1>Turn a photo into 12,000 flowers</h1>
-      <p class="lead">Pick a photo of someone you love. Their face opens flower by flower, then your card comes up. Save the video and send it.</p>
+      <h1 id="headline">Turn a photo into 12,000 flowers</h1>
+      <p class="lead">Pick a style, add a photo and a name. Out comes a 12-second film with music, ready to send.</p>
     </div>
     <div class="show" id="show">
       <div class="stage" id="stage">
@@ -41,17 +41,14 @@
         <p class="stage-note" id="note" hidden></p>
       </div>
       <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
-      <div class="swap" id="swap" role="group" aria-label="Scene">
-        <button type="button" data-scene="flowers" aria-pressed="true">In flowers</button>
-        <button type="button" data-scene="words" aria-pressed="false">In your words</button>
-      </div>
       <button type="button" class="round close" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="round sound" id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path class="wave" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg></button>
     </div>
-    <div class="act">
-      <label class="go" id="pick" for="file">Choose a photo</label>
-      <input type="file" id="file" accept="image/*">
-      <p class="small">Free. Your photo is never uploaded.</p>
+    <div class="act" id="act">
+      <div class="looks" id="looks" role="group" aria-label="Style"></div>
+      <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
+      <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+      <p class="small">Free, with our name at the end. Your photo is never uploaded.</p>
     </div>
     <div class="bed" aria-hidden="true"></div>
   </section>
@@ -60,8 +57,8 @@
     <div class="wrap">
       <h2>How it works</h2>
       <ol class="steps">
-        <li><img src="img/rose.webp" width="110" height="110" alt=""><h3>Pick a photo</h3><p>One face works best, in good light, not too far away. Two people or a pet work too.</p></li>
-        <li><img src="img/daisy.webp" width="110" height="110" alt=""><h3>Say who it is for</h3><p>A name is enough. Change the lines on the card if you want to say it your way.</p></li>
+        <li><img src="img/rose.webp" width="110" height="110" alt=""><h3>Pick a style and a photo</h3><p>Ten styles. One face works best, in good light. Two people or a pet work too. The bouquet and the heart need no photo at all.</p></li>
+        <li><img src="img/daisy.webp" width="110" height="110" alt=""><h3>Say who it is for</h3><p>A name is enough. Change the lines on the card if you want to say it your way, then try the other styles with one tap.</p></li>
         <li><img src="img/peony.webp" width="110" height="110" alt=""><h3>Watch and send</h3><p>The film runs 12 seconds, with music. Save it and send it in any chat, or post it.</p></li>
       </ol>
     </div>
@@ -70,9 +67,9 @@
   <section class="band" id="questions">
     <div class="wrap narrow">
       <h2>Questions</h2>
-      <details open><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, plants the flowers and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details>
-      <details><summary>Is it free?</summary><p>Yes. The video has a small “bloomhop” in the corner.</p></details>
-      <details><summary>Which photos work best?</summary><p>A clear face that fills a good part of the picture, looking more or less at the camera. Hair and clothes become flowers as well, in their own colours.</p></details>
+      <details open><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, draws the film and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details>
+      <details><summary>Is it free?</summary><p>Yes, with “made with bloomhop” at the end of the video. A version without our name is coming with our iPhone app.</p></details>
+      <details><summary>Which photos work best?</summary><p>A clear face that fills a good part of the picture, looking more or less at the camera. Hair and clothes are drawn as well. For the style with many photos, ten or more look best.</p></details>
       <details><summary>Does it work with pets?</summary><p>Yes. Choose a photo where the animal stands out from what is behind it. If it doesn’t, you get an oval portrait instead.</p></details>
       <details><summary>How long does it take?</summary><p>A few seconds to prepare, 12 seconds to watch, and usually less than a minute to save the video. Keep the page open while it saves.</p></details>
       <p class="small fine">The woman in the sample is made with AI. The flowers, the music and the film are our own.</p>
@@ -84,14 +81,17 @@
 <div class="sheet" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden>
   <form class="card" id="form" autocomplete="off">
     <img class="c1" src="img/rose.webp" width="92" height="92" alt=""><img class="c2" src="img/five.webp" width="64" height="64" alt=""><img class="c3" src="img/daisy.webp" width="78" height="78" alt="">
+    <button type="button" class="ask-close" id="ask-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <h2 id="ask-title">Who is it for?</h2>
     <label class="field" for="who"><span>Name</span><input id="who" name="who" maxlength="16" placeholder="Maya" autocapitalize="words" enterkeyhint="done"></label>
     <div class="why" id="why" role="group" aria-label="What for"></div>
+    <div class="extra" data-for="bouquet" hidden><div class="colours" id="colours" role="group" aria-label="Flowers"></div><button type="button" class="soft" id="bouquet-photo">Add a photo</button></div>
+    <div class="extra" data-for="photos" hidden><button type="button" class="soft" id="more-photos">Add your other photos</button><span id="more-text" role="status">10 or more look best</span></div>
     <details class="more" id="more"><summary>Change the lines</summary>
       <label class="field" for="line1"><span>Card</span><input id="line1" maxlength="28"></label>
       <label class="field" for="line2"><span>Below it, small</span><input id="line2" maxlength="36"></label>
-      <label class="field" for="words"><span>The sentence the portrait is written in</span><input id="words" maxlength="40"></label>
-      <div class="garden"><span>Garden</span><div class="swap" id="garden" role="group" aria-label="Garden"><button type="button" data-garden="auto" aria-pressed="true">Best fit</button><button type="button" data-garden="white" aria-pressed="false">White</button><button type="button" data-garden="deep" aria-pressed="false">Dark</button></div></div>
+      <label class="field" for="words" data-for="words" hidden><span>The sentence the portrait is written in</span><input id="words" maxlength="40"></label>
+      <div class="garden" data-for="flowers"><span>Garden</span><div class="swap" id="garden" role="group" aria-label="Garden"><button type="button" data-garden="auto" aria-pressed="true">Best fit</button><button type="button" data-garden="white" aria-pressed="false">White</button><button type="button" data-garden="deep" aria-pressed="false">Dark</button></div></div>
     </details>
     <button class="go" id="bloom" type="submit">Make it bloom</button>
     <p class="wait" id="wait" role="status"></p>
@@ -102,10 +102,10 @@
 <div class="tray" id="tray" hidden>
   <div class="tray-row" id="tray-done">
     <button type="button" class="go" id="save">Save the video</button>
-    <div class="links"><button type="button" id="again">Play again</button><button type="button" id="change">Change it</button><button type="button" id="other">Other photo</button></div>
+    <div class="links"><button type="button" id="again">Play again</button><button type="button" id="change">Change it</button><button type="button" id="other">Other photo</button><button type="button" id="add" data-for="photos" hidden>Add photos</button></div>
   </div>
   <div class="tray-row" id="tray-busy" hidden><p id="busy-text" role="status">Making your video</p><div class="meter"><i id="meter"></i></div><button type="button" class="plain" id="stop">Stop</button></div>
-  <div class="tray-row" id="tray-ready" hidden><p id="ready-text" role="status">Your video is ready</p><button type="button" class="go" id="send">Send or save it</button><div class="links"><button type="button" id="back">Back</button></div></div>
+  <div class="tray-row" id="tray-ready" hidden><p id="ready-text" role="status">Your video is ready</p><button type="button" class="go" id="send">Send or save it</button><button type="button" class="clean" id="clean">Without our name on it, $4.99</button><p class="clean-note" id="clean-note" role="status" hidden>We don’t sell this yet. It’s coming with our iPhone app. Your tap tells us people want it, thank you.</p><div class="links"><button type="button" id="back">Back</button></div></div>
 </div>
 
 <footer><div class="bed" aria-hidden="true"></div><p>bloomhop, a small thing by <a href="/">Plainroot Studio</a></p></footer>

@@ -1,24 +1,19 @@
 // The page: shows the sample film, takes a photo, asks who it is for, plays the film and saves it.
-import { planFlowers, planWords, letterSheet } from "./plan.js";
+import { planFlowers, planWords, planPieces, planBouquet, planHeart, planPhotos, letterSheet, STYLES, BOUQUETS } from "./plan.js";
 import { makeStage, paintCaptions, SECONDS } from "./scene.js";
 import { makeFinder, openPicture, prepare } from "./find.js";
 import { unpack } from "./pack.js";
+import { LOOKS, ORDER, WHY } from "./looks.js";
 
 const $ = (id) => document.getElementById(id), body = document.body, view = $("view");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(pointer: coarse)").matches;
 const show = (el, on = true) => { el.hidden = !on; };
-const many = (n) => n.toLocaleString("en-US");
 const press = (group, key, value) => { for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[key] === value)); };
 // Only on our own site: counts openings, finished films and saves. No names, no photos.
-const count = (what) => { if (/(^|\.)plainrootstudio\.com$/.test(location.hostname)) fetch(`/count/bloomhop/${what}`, { method: "POST", keepalive: true }).catch(() => {}); };
+const count = (what, page = "bloomhop") => { if (/(^|\.)plainrootstudio\.com$/.test(location.hostname)) fetch(`/count/${page}/${what}`, { method: "POST", keepalive: true }).catch(() => {}); };
 
-const WHY = {
-  birthday: { label: "Birthday", card: (n) => (n ? `Happy birthday, ${n}` : "Happy birthday"), words: (n) => (n ? `Happy birthday, ${n}!` : "Happy birthday!") },
-  love: { label: "Love", card: (n) => (n ? `I love you, ${n}` : "I love you"), words: (n) => (n ? `I love you, ${n}.` : "I love you.") },
-  valentine: { label: "Valentine’s", card: (n) => (n ? `Be my Valentine, ${n}` : "Be my Valentine"), words: (n) => (n ? `Be mine, ${n}.` : "Be mine.") },
-  thanks: { label: "Thank you", card: (n) => (n ? `Thank you, ${n}` : "Thank you"), words: (n) => (n ? `Thank you, ${n}.` : "Thank you.") },
-  miss: { label: "Miss you", card: (n) => (n ? `I miss you, ${n}` : "I miss you"), words: (n) => (n ? `I miss you, ${n}.` : "I miss you.") },
-};
+const here = (f) => new URL(f, import.meta.url).href; // our files, whatever page uses them
+const FIRST = body.dataset.look || "flowers"; // the style a page opens with
 
 let stage = null, downloads = null;
 window.claude?.use?.("downloads").then((d) => (downloads = d)).catch(() => {});
@@ -29,15 +24,15 @@ const music = {
   on: true, ctx: null, buffer: null, source: null, gain: null, bytes: null,
   // Phones only allow sound after a touch, so this is called from taps. "playback" lets an iPhone in silent mode play it too.
   wake() { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {} if (!this.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.ctx = new C(); this.gain = this.ctx.createGain(); this.gain.connect(this.ctx.destination); } if (this.ctx.state !== "running") this.ctx.resume().catch(() => {}); this.load(); },
-  async load() { if (!this.bytes) this.bytes = fetch("tune.mp4").then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); const b = await this.bytes; if (b && this.ctx && !this.buffer) this.buffer = await this.ctx.decodeAudioData(b.slice(0)).catch(() => null); return b; },
-  raw() { return this.bytes || fetch("tune.mp4").then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); },
+  async load() { if (!this.bytes) this.bytes = fetch(here("tune.mp4")).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); const b = await this.bytes; if (b && this.ctx && !this.buffer) this.buffer = await this.ctx.decodeAudioData(b.slice(0)).catch(() => null); return b; },
+  raw() { return this.bytes || fetch(here("tune.mp4")).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); },
   play(at = 0) { this.stop(); if (!this.ctx || !this.buffer) return; this.gain.gain.value = this.on ? 1 : 0; const s = (this.source = this.ctx.createBufferSource()); s.buffer = this.buffer; s.connect(this.gain); s.start(this.ctx.currentTime + Math.max(0, -at), Math.max(0, at)); },
   stop() { try { this.source?.stop(); } catch {} this.source = null; },
   set(on) { this.on = on; if (this.gain) this.gain.gain.value = on ? 1 : 0; $("sound").setAttribute("aria-pressed", String(on)); },
 };
 
 // ---------- the film on the screen ----------
-const film = { scene: "flowers", t: 0, t0: 0, going: false, id: 0, until: Infinity, then: null, slow: 0, sharp: true };
+const film = { scene: FIRST, t: 0, t0: 0, going: false, id: 0, until: Infinity, then: null, slow: 0, sharp: true };
 function fit() {
   const want = view.clientWidth * Math.min(3, devicePixelRatio || 1), w = want > 760 && film.sharp ? 1080 : want > 460 ? 720 : 540;
   stage.size(w, (w * 16) / 9);
@@ -64,90 +59,144 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) { film.left = film.going ? { scene: film.scene, from: film.t, until: film.until, then: film.then, sound: !!music.source } : null; rest(); } else if (film.left) { run(film.left.scene, film.left); film.left = null; }
 });
 
+// ---------- one way to hand any plan to the stage ----------
+const put = (scene, plan, photo) => (STYLES[scene] ? stage.pieces(plan) : scene === "bouquet" ? stage.bouquet(plan, photo) : stage[scene](plan));
+const countOf = (scene, plan) => (scene === "words" ? plan.times : scene === "heart" ? plan.languages : scene === "photos" ? plan.photos : plan.count);
+const linesFor = (scene, plan, why, card) => { const [one, two, line2] = LOOKS[scene].lines(countOf(scene, plan), why); return { one, two, line1: card, line2, night: !!LOOKS[scene].night }; };
+
 // ---------- the sample on the first screen ----------
-const sample = { meta: null, loaded: {}, scene: "flowers", shown: "" };
+const sample = { meta: null, loaded: {}, scene: FIRST, shown: "", hold: false };
 const PHRASE = "I love you, Maya.";
+const CARD = { words: ["love", "I love you, Maya"], heart: ["love", "I love you, Maya"], butterflies: ["love", "I love you, Maya"], diamonds: ["valentine", "Be my Valentine, Maya"], hearts: ["valentine", "Be my Valentine, Maya"] };
+const picture = async (src) => { const i = new Image(); i.src = here(src); await i.decode(); return i; };
 async function loadSample(scene) {
-  sample.meta ||= await fetch("sample/sample.json").then((r) => r.json());
+  sample.meta ||= await fetch(here("sample/sample.json")).then((r) => r.json());
   return (sample.loaded[scene] ||= (async () => {
-    const data = unpack(await fetch(`sample/${scene}.bin`).then((r) => r.arrayBuffer()));
-    if (scene === "flowers") return { ...sample.meta.flowers, data };
-    const light = new Image(); light.src = "sample/light.webp"; await light.decode();
+    if (scene === "bouquet") return { ...planBouquet({ colours: "red" }), photo: await picture("sample/face.webp") };
+    if (scene === "heart") return planHeart();
+    const data = unpack(await fetch(here(`sample/${scene}.bin`)).then((r) => r.arrayBuffer())), meta = sample.meta[scene];
+    if (scene === "photos") { const [sheet, face, first] = await Promise.all(["tiles", "tone", "first"].map((n) => picture(`sample/${n}.webp`))); return { ...meta, data, sheet, face, first }; }
+    if (scene !== "words") return { ...meta, data };
     const s = letterSheet(PHRASE);
-    return { ...sample.meta.words, data, letters: s.sheet, grid: s.grid, light };
+    return { ...meta, data, letters: s.sheet, grid: s.grid, light: await picture("sample/light.webp") };
   })());
 }
-const LINES = {
-  flowers: (n, card) => ({ one: "I couldn’t pick one flower.", two: "So I picked them all.", line1: card, line2: `${many(n)} flowers, only one you`, night: false }),
-  words: (n, card) => ({ one: "I only had one thing to say.", two: `So I wrote it ${many(n)} times.`, line1: card, line2: "and I mean every one", night: true }),
-};
+const nextOf = (scene) => ORDER[(ORDER.indexOf(scene) + 1) % ORDER.length];
 async function playSample(scene) {
-  sample.scene = scene; press($("swap"), "scene", scene);
-  const plan = await loadSample(scene);
-  if (sample.scene !== scene || body.dataset.step !== "start") return;
-  stage[scene](plan);
-  stage.captions(paintCaptions(LINES[scene](scene === "flowers" ? plan.count : plan.times, scene === "flowers" ? "Happy birthday, Maya" : "I love you, Maya"), 1));
+  sample.scene = scene; choose(scene);
+  const plan = await loadSample(scene), stale = () => sample.scene !== scene || body.dataset.step !== "start";
+  if (stale()) return;
+  if (STYLES[scene]) { await stage.warm(); if (stale()) return; }
+  const [why, card] = CARD[scene] || ["birthday", "Happy birthday, Maya"];
+  put(scene, plan, plan.photo); stage.captions(paintCaptions(linesFor(scene, plan, why, card), 1));
   sample.shown = scene;
   if (calm) { rest(); fit(); stage.draw(scene, 11.4); view.style.opacity = 1; return; }
-  run(scene, { until: 15.5, then: () => playSample(scene === "flowers" ? "words" : "flowers") });
+  run(scene, { until: 15.5, then: () => playSample(sample.hold ? scene : nextOf(scene)) });
 }
 
 // ---------- making one ----------
-const me = { scene: "flowers", why: "birthday", garden: "auto", own: {}, reading: null, read: null, plans: {}, key: {}, blob: null, stop: null };
+const me = { scene: FIRST, why: body.dataset.why || "birthday", garden: "auto", colours: "red", own: {}, photo: null, more: [], reading: null, read: null, plans: {}, key: {}, blob: null, stop: null };
 const who = () => $("who").value.trim();
 const text = { line1: () => me.own.line1 ?? WHY[me.why].card(who()), words: () => (me.own.words ?? WHY[me.why].words(who())) || "I love you.", line2: () => me.own.line2 };
 
 function step(name) {
   body.dataset.step = name;
   show($("ask"), name === "ask"); show($("tray"), name === "done" || name === "busy");
+  const home = name === "start" ? $("act") : $("tray-done"); if ($("looks").parentNode !== home) home.prepend($("looks")); // one row of styles, used in both places
   show($("close"), ["play", "done"].includes(name)); show($("sound"), ["play", "done"].includes(name));
   if (name === "busy") body.dataset.step = "done";
 }
-function tray(which) { for (const k of ["done", "busy", "ready"]) show($(`tray-${k}`), k === which); show($("swap"), which === "done" || body.dataset.step === "start"); }
+function tray(which) { for (const k of ["done", "busy", "ready"]) show($(`tray-${k}`), k === which); }
 
 $("why").innerHTML = Object.entries(WHY).map(([k, v]) => `<button type="button" data-why="${k}" aria-pressed="${k === me.why}">${v.label}</button>`).join("");
-const hints = () => { $("line1").placeholder = WHY[me.why].card(who()); $("words").placeholder = WHY[me.why].words(who()); $("line2").placeholder = "12,000 flowers, only one you"; };
-hints();
+$("looks").innerHTML = ORDER.map((k) => `<button type="button" data-look="${k}" aria-pressed="${k === FIRST}"><img src="${here(`img/look-${k}.webp`)}" width="96" height="120" alt="" loading="lazy"><span>${LOOKS[k].name}</span></button>`).join("");
+$("colours").innerHTML = Object.entries(BOUQUETS).map(([k, v]) => `<button type="button" data-colours="${k}" aria-pressed="${k === me.colours}" aria-label="${k}"><i style="background:rgb(${v.flowers[0][2][0]})"></i></button>`).join("");
+const hints = () => { const look = LOOKS[me.scene]; $("line1").placeholder = WHY[me.why].card(who()); $("words").placeholder = WHY[me.why].words(who()); $("line2").placeholder = look.lines(me.scene === "heart" ? 60 : me.scene === "photos" ? me.more.length : 12000, me.why)[2]; };
+// The buttons and fields that belong to the chosen style.
+function choose(scene) {
+  me.scene = scene; press($("looks"), "look", scene);
+  const look = LOOKS[scene], b = $("looks").querySelector(`[data-look=${scene}]`), list = $("looks");
+  if (b) list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
+  for (const el of document.querySelectorAll("[data-for]")) show(el, el.dataset.for.split(" ").includes(scene));
+  $("pick-text").textContent = look.go || "Choose a photo"; $("headline").textContent = look.head; show($("from"), !look.bare); $("bloom").textContent = look.verb || "Make the film";
+  const bare = look.bare && !me.reading;
+  $("other").textContent = bare || !me.photo ? "Add a photo" : "Other photo"; show($("other"), scene !== "heart");
+  hints();
+}
 $("why").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.why = b.dataset.why; press($("why"), "why", me.why); hints(); });
 $("garden").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.garden = b.dataset.garden; press($("garden"), "garden", me.garden); });
+$("colours").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.colours = b.dataset.colours; press($("colours"), "colours", me.colours); });
 $("who").addEventListener("input", hints);
 
-$("pick").addEventListener("pointerdown", () => { music.wake(); finder.warm().catch(() => {}); });
-$("pick").addEventListener("click", () => music.wake());
-$("from").addEventListener("click", () => { music.wake(); takePhoto("sample/person.webp"); });
+$("pick").addEventListener("pointerdown", () => { music.wake(); if (!LOOKS[me.scene].bare) finder.warm().catch(() => {}); });
+$("pick").addEventListener("click", () => { music.wake(); sample.hold = true; if (LOOKS[me.scene].bare) askFor(); else $("file").click(); });
+$("from").addEventListener("click", () => { music.wake(); takePhoto(here("sample/person.webp")); });
 $("file").addEventListener("change", async () => {
   const file = $("file").files[0]; $("file").value = "";
   if (!file) return;
   takePhoto(file);
 });
+$("files").addEventListener("change", async () => {
+  const list = [...$("files").files].slice(0, 100); $("files").value = "";
+  if (list.length) await addPhotos(list);
+});
+$("more-photos").addEventListener("click", () => $("files").click());
+$("add").addEventListener("click", () => $("files").click());
+$("bouquet-photo").addEventListener("click", () => $("file").click());
+async function addPhotos(list) {
+  const was = body.dataset.step; if (was !== "ask") { rest(); step("ask"); }
+  $("bloom").disabled = true; let n = 0;
+  for (const file of list) {
+    $("more-text").textContent = `Opening ${++n} of ${list.length}`;
+    try { me.more.push(facePicture(await openPicture(file), [], me.more.length ? 160 : 720)); } catch (e) { console.warn(e); }
+    await new Promise((r) => setTimeout(r));
+  }
+  $("bloom").disabled = false; $("more-text").textContent = me.more.length ? `${me.more.length} photos added` : "None of these could be opened"; $("more-photos").textContent = "Add more photos"; hints();
+}
+// A square around the face, for the small picture on the bouquet and the tiles.
+function facePicture(photo, faces, size) {
+  const c = Object.assign(document.createElement("canvas"), { width: size, height: size }), g = c.getContext("2d"); let side = Math.min(photo.width, photo.height), x = (photo.width - side) / 2, y = (photo.height - side) * 0.3;
+  if (faces.length) { const q = faces.flat(), xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); side = Math.min(side, Math.max(x1 - x0, y1 - y0) * 2); x = Math.max(0, Math.min(photo.width - side, (x0 + x1) / 2 - side / 2)); y = Math.max(0, Math.min(photo.height - side, (y0 + y1) / 2 - side * 0.52)); }
+  g.imageSmoothingQuality = "high"; g.drawImage(photo, x, y, side, side, 0, 0, size, size); return c;
+}
+function askFor() { rest(); $("wait").textContent = ""; $("bloom").disabled = false; step("ask"); choose(me.scene); if (!touch) $("who").focus(); }
 for (const name of ["dragover", "drop"]) addEventListener(name, (e) => { e.preventDefault(); const f = name === "drop" && e.dataTransfer.files[0]; if (f) takePhoto(f); });
 
 function takePhoto(file) {
-  rest(); me.read = null; me.plans = {}; me.key = {}; me.blob = null;
-  $("bloom").disabled = false; $("bloom").textContent = "Make it bloom"; $("wait").textContent = finder.progress() < 1 ? "Getting the face finder" : "Looking at the photo…";
+  rest(); me.read = null; me.photo = null; me.plans = {}; me.key = {}; me.blob = null;
+  $("bloom").disabled = false; $("wait").textContent = finder.progress() < 1 ? "Getting the face finder" : "Looking at the photo…";
   step("ask");
   if (!touch) $("who").focus();
   const mine = (me.reading = (async () => {
-    const p = await prepare(await openPicture(file), finder);
-    if (me.reading === mine) { me.read = p; $("wait").textContent = p.faces.length > 1 ? "Found them. Ready when you are." : p.face ? "Found the face. Ready when you are." : "No face found, so the whole picture will bloom."; }
+    const photo = await openPicture(file), p = await prepare(photo, finder);
+    if (me.reading === mine) { me.read = p; me.photo = photo; $("wait").textContent = p.faces.length > 1 ? "Found them. Ready when you are." : p.face ? "Found the face. Ready when you are." : "No face found, so we use the whole picture."; }
     return p;
   })());
+  choose(me.scene);
   // The first time, the face finder has to be fetched: show how far it is.
   const tick = setInterval(() => { const v = finder.progress(); if (me.reading !== mine || me.read || body.dataset.step !== "ask") return clearInterval(tick); $("wait").textContent = v < 1 ? `Getting the face finder, ${Math.round(v * 100)}%` : "Looking at the photo…"; }, 200);
   mine.catch((e) => { if (me.reading !== mine) return; clearInterval(tick); console.warn(e); $("wait").textContent = "This picture can’t be opened. Try another one."; });
 }
 
+const keyOf = (scene, words) => ({ flowers: me.garden, words, bouquet: me.colours, photos: String(me.more.length) })[scene] ?? "one";
+function planOf(scene, p, words) {
+  if (scene === "flowers") return planFlowers(p, { garden: me.garden });
+  if (scene === "words") return planWords(p, { text: words });
+  if (scene === "bouquet") return planBouquet({ colours: me.colours });
+  if (scene === "heart") return planHeart();
+  if (scene === "photos") return planPhotos(p, me.more.length ? me.more : [facePicture(me.photo, p.source.faces, 720)]);
+  return planPieces(p, scene);
+}
 async function watch() {
-  const p = await me.reading, scene = me.scene, words = text.words();
-  await Promise.all([document.fonts.load("700 40px Caveat", text.line1() + (text.line2() || "") + "Iwo"), document.fonts.load("800 40px Figtree", words)]).catch(() => {});
-  const key = scene === "flowers" ? me.garden : words;
-  if (me.key[scene] !== key) { me.plans[scene] = scene === "flowers" ? planFlowers(p, { garden: me.garden }) : planWords(p, { text: words }); me.key[scene] = key; }
-  const plan = me.plans[scene], lines = LINES[scene](scene === "flowers" ? plan.count : plan.times, text.line1());
+  const scene = me.scene, words = text.words(), p = me.reading ? await me.reading : null;
+  if (!p && !LOOKS[scene].bare) return $("file").click();
+  await Promise.all([document.fonts.load("700 40px Caveat", text.line1() + (text.line2() || "") + "Iwo"), document.fonts.load("800 40px Figtree", words), STYLES[scene] || scene === "heart" ? stage.warm() : null, Promise.race([music.load(), new Promise((r) => setTimeout(r, 1500))])]).catch(() => {}); // never let the film wait long for the music
+  const key = keyOf(scene, words);
+  if (me.key[scene] !== key) { me.plans[scene] = planOf(scene, p, words); me.key[scene] = key; }
+  const plan = me.plans[scene], lines = linesFor(scene, plan, me.why, text.line1());
   if (text.line2()) lines.line2 = text.line2();
-  stage[scene](plan); stage.captions(paintCaptions(lines)); sample.shown = ""; me.blob = null;
-  // Never let the film wait long for the music.
-  await Promise.race([music.load(), new Promise((r) => setTimeout(r, 1500))]);
-  press($("swap"), "scene", scene); step("play"); tray("done"); show($("tray"), false); show($("swap"), true);
+  rest(); put(scene, plan, scene === "bouquet" && p && me.photo ? facePicture(me.photo, p.source.faces, 400) : null); stage.captions(paintCaptions(lines)); sample.shown = ""; me.blob = null;
+  choose(scene); step("play"); tray("done"); show($("tray"), false);
   requestAnimationFrame(() => run(scene, { from: calm ? 11.4 : -0.35, until: calm ? 11.5 : SECONDS, sound: !calm, then: finished }));
 }
 function finished() { if (body.dataset.step !== "play") return; step("done"); tray("done"); count("finish"); setTimeout(() => body.dataset.step === "done" && film.going && fit(), 700); }
@@ -156,15 +205,17 @@ $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   for (const k of ["line1", "line2", "words"]) me.own[k] = $(k).value.trim() || undefined;
   document.activeElement?.blur(); music.wake();
-  $("bloom").disabled = true; $("bloom").textContent = "Planting the flowers…";
+  $("bloom").disabled = true; $("bloom").textContent = "One moment…";
   await new Promise((r) => setTimeout(r, 30));
   try { await watch(); } catch (err) { console.warn(err); if (!me.read) $("wait").textContent = "This picture can’t be opened. Try another one."; step(me.read ? "ask" : "start"); if (!me.read) playSample(sample.scene); }
-  $("bloom").disabled = false; $("bloom").textContent = "Make it bloom";
+  $("bloom").disabled = false; $("bloom").textContent = LOOKS[me.scene].verb || "Make the film";
 });
-$("swap").addEventListener("click", async (e) => {
+$("looks").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  if (body.dataset.step === "start") return playSample(b.dataset.scene);
-  me.scene = b.dataset.scene; press($("swap"), "scene", me.scene); music.wake();
+  const scene = b.dataset.look;
+  if (body.dataset.step === "start") { sample.hold = true; return playSample(scene); }
+  choose(scene); music.wake();
+  if (!me.reading && !LOOKS[scene].bare) return $("file").click(); // this one needs a photo
   await new Promise((r) => setTimeout(r, 30)); watch();
 });
 $("again").addEventListener("click", () => { music.wake(); watch(); });
@@ -173,8 +224,9 @@ $("other").addEventListener("click", () => $("file").click());
 $("sound").addEventListener("click", () => { music.wake(); music.set(!music.on); });
 $("close").addEventListener("click", home);
 $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) me.key[me.scene] !== undefined ? watch() : home(); });
+$("ask-close").addEventListener("click", () => (me.key[me.scene] !== undefined ? watch() : home()));
 addEventListener("keydown", (e) => { if (e.key === "Escape" && body.dataset.step !== "start") home(); });
-function home() { me.stop?.abort(); rest(); step("start"); tray("done"); show($("tray"), false); show($("swap"), true); me.reading = null; playSample(sample.scene); }
+function home() { me.stop?.abort(); rest(); step("start"); tray("done"); show($("tray"), false); me.reading = null; me.photo = null; me.more = []; $("more-text").textContent = ""; playSample(me.scene); }
 
 // ---------- saving ----------
 const fileName = () => `bloomhop-${(who() || me.why).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "film"}.${me.blob && /webm/.test(me.blob.type) ? "webm" : "mp4"}`;
@@ -190,7 +242,7 @@ $("save").addEventListener("click", async () => {
   me.stop = null;
   if (body.dataset.step === "done") { step("done"); run(me.scene, { from: 12 }); }
 });
-function ready() { step("done"); tray("ready"); show($("swap"), false); const mb = me.blob.size / 1048576; $("ready-text").textContent = `Your video is ready, ${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`; $("send").textContent = touch ? "Send or save it" : "Download it"; }
+function ready() { step("done"); tray("ready"); const mb = me.blob.size / 1048576; $("ready-text").textContent = `Your video is ready, ${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`; $("send").textContent = touch ? "Send or save it" : "Download it"; }
 $("send").addEventListener("click", async () => {
   const name = fileName(), file = new File([me.blob], name, { type: me.blob.type });
   try {
@@ -200,15 +252,18 @@ $("send").addEventListener("click", async () => {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 });
 $("back").addEventListener("click", () => tray("done"));
+// Would people pay for the film without our name? Counted, and said honestly: it isn't for sale yet.
+$("clean").addEventListener("click", () => { count("tap", "bloomhop-clean"); show($("clean"), false); show($("clean-note")); });
 $("stop").addEventListener("click", () => me.stop?.abort());
 
 // ---------- start ----------
 (async () => {
-  try { stage = await makeStage(view, { flowers: "flowers.webp" }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the flowers. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
+  choose(FIRST);
+  try { stage = await makeStage(view, { flowers: here("flowers.webp"), pieces: here("pieces.webp") }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the film. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
   await Promise.all([document.fonts.load("700 40px Caveat", "Iwo’"), document.fonts.load("800 40px Figtree", PHRASE)]).catch(() => {});
-  await playSample("flowers");
+  await playSample(FIRST);
   count("open");
-  new IntersectionObserver(([e]) => { if (body.dataset.step !== "start" || calm) return; if (e.isIntersecting && !film.going && sample.shown) run(sample.shown, { from: film.t, until: 15.5, then: () => playSample(sample.shown === "flowers" ? "words" : "flowers") }); else if (!e.isIntersecting) rest(); }, { threshold: 0.05 }).observe($("stage"));
-  setTimeout(() => loadSample("words").catch(() => {}), 2500);
-  if (window.bloomReady) window.bloomReady({ stage, film, me, takePhoto, watch, music });
+  new IntersectionObserver(([e]) => { if (body.dataset.step !== "start" || calm) return; if (e.isIntersecting && !film.going && sample.shown) run(sample.shown, { from: film.t, until: 15.5, then: () => playSample(sample.hold ? sample.shown : nextOf(sample.shown)) }); else if (!e.isIntersecting) rest(); }, { threshold: 0.05 }).observe($("stage"));
+  setTimeout(() => { stage.warm().catch(() => {}); loadSample(nextOf(FIRST)).catch(() => {}); }, 2500);
+  if (window.bloomReady) window.bloomReady({ stage, film, me, takePhoto, watch, music, playSample, addPhotos });
 })();

@@ -315,6 +315,13 @@ function sortParts({ zone, person, parts, at, red, green, blue, raw, sat, info }
 }
 
 const RAMPS = {
+  monarch: [[0, 36, 14, 26], [0.16, 92, 30, 30], [0.34, 178, 62, 24], [0.5, 232, 112, 30], [0.66, 252, 164, 54], [0.82, 255, 212, 122], [1, 255, 246, 220]],
+  morpho: [[0, 14, 14, 52], [0.24, 30, 40, 120], [0.44, 44, 92, 200], [0.62, 96, 160, 240], [0.8, 178, 214, 255], [1, 240, 248, 255]],
+  valentine: [[0, 58, 4, 26], [0.2, 122, 8, 38], [0.4, 196, 22, 54], [0.58, 238, 72, 98], [0.76, 255, 146, 160], [0.9, 255, 202, 206], [1, 255, 236, 234]],
+  berry: [[0, 38, 6, 38], [0.28, 92, 14, 68], [0.48, 150, 32, 100], [0.68, 216, 96, 154], [0.86, 250, 176, 206], [1, 255, 226, 238]],
+  party: [[0, 34, 18, 84], [0.18, 92, 30, 152], [0.36, 206, 34, 132], [0.52, 246, 84, 74], [0.68, 255, 152, 46], [0.84, 255, 214, 72], [1, 255, 250, 224]],
+  partycool: [[0, 16, 20, 74], [0.28, 30, 62, 164], [0.48, 22, 132, 202], [0.68, 84, 202, 220], [0.86, 176, 238, 240], [1, 232, 252, 250]],
+  starlight: [[0, 22, 26, 92], [0.25, 62, 72, 196], [0.48, 146, 138, 244], [0.66, 244, 190, 200], [0.84, 255, 226, 190], [1, 255, 250, 238]],
   rose: [[0, 34, 10, 38], [0.14, 78, 14, 52], [0.3, 140, 24, 62], [0.46, 206, 58, 78], [0.6, 236, 112, 92], [0.74, 250, 166, 128], [0.88, 255, 214, 180], [1, 255, 246, 230]],
   violet: [[0, 40, 18, 64], [0.25, 84, 44, 120], [0.45, 140, 96, 176], [0.62, 214, 196, 236], [1, 240, 232, 250]],
   grey: [[0, 52, 34, 74], [0.22, 104, 82, 132], [0.42, 160, 140, 178], [0.6, 212, 196, 214], [0.76, 240, 228, 230], [0.94, 255, 249, 240]],
@@ -383,6 +390,22 @@ function colourOf(p, i, d) {
 // x, y, size, turn, kind, red, green, blue, opens at, takes, part
 export const FIELDS = 11;
 
+// Scatters points over the picture: random spots, kept when they are far enough from every point already there.
+// free[] holds, for each half pixel, the largest spacing that still fits there.
+function scatter(p, gap, d) {
+  const Q = 2, fw = (W + 60) * Q, fh = (H + 60) * Q, free = new Float32Array(fw * fh).fill(1e9), xs = [], ys = [], rs = [];
+  const box = p.face ? [Math.min(...p.faces.flat().map((q) => q[0])) - 15, Math.min(...p.faces.flat().map((q) => q[1])) - 15, Math.max(...p.faces.flat().map((q) => q[0])) + 15, Math.max(...p.faces.flat().map((q) => q[1])) + 15] : [60, 80, W - 60, 880];
+  for (let n = 0; n < 1400000; n++) {
+    const inFace = n % 14 > 8, x = inFace ? d.between(box[0], box[2]) : d.between(-25, W + 25), y = inFace ? d.between(box[1], box[3]) : d.between(-25, H + 25);
+    const r = gap[clamp(Math.floor(y), 0, H - 1) * W + clamp(Math.floor(x), 0, W - 1)], fx = Math.floor((x + 30) * Q), fy = Math.floor((y + 30) * Q);
+    if (fx < 0 || fy < 0 || fx >= fw || fy >= fh || r > free[fy * fw + fx]) continue;
+    xs.push(x); ys.push(y); rs.push(r);
+    const reach = Math.ceil(((21 + r) / 2) * Q);
+    for (let v = Math.max(0, fy - reach); v <= Math.min(fh - 1, fy + reach); v++) { const dy = (v + 0.5) / Q - 30 - y; for (let u = Math.max(0, fx - reach); u <= Math.min(fw - 1, fx + reach); u++) { const dx = (u + 0.5) / Q - 30 - x, k = 2 * Math.sqrt(dx * dx + dy * dy) - r; if (k < free[v * fw + u]) free[v * fw + u] = k; } }
+  }
+  return [xs, ys, rs];
+}
+
 export function planFlowers(p, { garden = "auto", seed = 11 } = {}) {
   const d = dice(seed), { zone, person, bedTop, info } = p;
   const deep = garden === "auto" ? info.rim > 0.5 : garden === "deep";
@@ -403,18 +426,7 @@ export function planFlowers(p, { garden = "auto", seed = 11 } = {}) {
     }
   const gap = blur(space, 1.6);
 
-  // Scatter: take random spots, keep those that are far enough from every flower already there.
-  // free[] holds, for each half pixel, the largest spacing that still fits there.
-  const Q = 2, fw = (W + 60) * Q, fh = (H + 60) * Q, free = new Float32Array(fw * fh).fill(1e9), xs = [], ys = [], rs = [];
-  const box = p.face ? [Math.min(...p.faces.flat().map((q) => q[0])) - 15, Math.min(...p.faces.flat().map((q) => q[1])) - 15, Math.max(...p.faces.flat().map((q) => q[0])) + 15, Math.max(...p.faces.flat().map((q) => q[1])) + 15] : [60, 80, W - 60, 880];
-  for (let n = 0; n < 1400000; n++) {
-    const inFace = n % 14 > 8, x = inFace ? d.between(box[0], box[2]) : d.between(-25, W + 25), y = inFace ? d.between(box[1], box[3]) : d.between(-25, H + 25);
-    const r = gap[clamp(Math.floor(y), 0, H - 1) * W + clamp(Math.floor(x), 0, W - 1)], fx = Math.floor((x + 30) * Q), fy = Math.floor((y + 30) * Q);
-    if (fx < 0 || fy < 0 || fx >= fw || fy >= fh || r > free[fy * fw + fx]) continue;
-    xs.push(x); ys.push(y); rs.push(r);
-    const reach = Math.ceil(((21 + r) / 2) * Q);
-    for (let v = Math.max(0, fy - reach); v <= Math.min(fh - 1, fy + reach); v++) { const dy = (v + 0.5) / Q - 30 - y; for (let u = Math.max(0, fx - reach); u <= Math.min(fw - 1, fx + reach); u++) { const dx = (u + 0.5) / Q - 30 - x, k = 2 * Math.sqrt(dx * dx + dy * dy) - r; if (k < free[v * fw + u]) free[v * fw + u] = k; } }
-  }
+  const [xs, ys, rs] = scatter(p, gap, d);
 
   const draw = (mix) => { let u = d.next(); for (const [name, share] of mix) { if ((u -= share) < 0) return name; } return mix[0][0]; };
   const cell = (name) => KINDS[name][0] + Math.floor(d.next() * KINDS[name][1]);
@@ -457,6 +469,132 @@ export function planFlowers(p, { garden = "auto", seed = 11 } = {}) {
   const rose = !f ? [W / 2 + 196, 760] : f0.length > 1 ? [W / 2, bedTop - 8] : info.long || info.light ? [Math.max(...fx) + tall * 0.11, Math.min(...fy) + tall * 0.07] : [(Math.min(...fx) + Math.max(...fx)) / 2 + tall * 0.5, Math.min(Math.max(...fy) + tall * 0.66, bedTop - 20)];
   const everyone = f0 ? f0.flat() : null, gx = everyone ? [Math.min(...everyone.map((q) => q[0])), Math.max(...everyone.map((q) => q[0]))] : [0, W], gy = everyone ? [Math.min(...everyone.map((q) => q[1])), Math.max(...everyone.map((q) => q[1]))] : [460, 480];
   return { data, count: list.length, deep, rose, roseSize: f ? 104 * clamp(tall / 305, 0.7, 1) : 96, focus: [clamp((gx[0] + gx[1]) / 2, W * 0.44, W * 0.56), (gy[0] + gy[1]) / 2] };
+}
+
+// ---------- more styles: other pieces on the same portrait ----------
+// cells: which drawings of pieces.webp each part uses. gap: how far apart they stand (garden, clothes, hair, skin, face, eyes and mouth).
+export const STYLES = {
+  butterflies: { gap: [34, 9, 7.6, 6.4, 3.7, 2.15], grow: 3.15, cells: { 1: [1, 2], 2: [1, 3], 3: [0, 2], 4: [0, 2], 5: [0, 1], 0: [0, 1, 2, 3] }, scale: { skin: "monarch", hair: "morpho", cloth: "morpho" }, bed: 20, turn: 0.55 },
+  diamonds: { gap: [15, 7.6, 6.6, 5.6, 3.7, 2.15], grow: 2.7, cells: { 1: [8, 9], 2: [10, 11], 3: [8, 10], 4: [8, 10], 5: [8, 10], 0: [8, 9, 10, 11] }, lift: 1.12, turn: 3.2 },
+  hearts: { gap: [20, 8, 7, 5.8, 3.6, 2.1], grow: 3.0, cells: { 1: [5, 7], 2: [4, 6], 3: [4, 5, 6], 4: [4, 5, 6], 5: [5, 6], 0: [4, 5, 6, 7] }, scale: { skin: "valentine", hair: "berry", cloth: "valentine" }, turn: 0.5 },
+  stars: { gap: [17, 7, 6.2, 5, 3.4, 2.05], grow: 3.5, cells: { 1: [12], 2: [12], 3: [12], 4: [12], 5: [12], 0: [12, 12, 12, 13, 14] }, scale: { skin: "starlight", hair: "starlight", cloth: "starlight" }, turn: 0 },
+  confetti: { gap: [24, 8.4, 7.2, 6, 3.6, 2.1], grow: 2.9, cells: { 1: [15, 16, 19], 2: [15, 16, 17, 19], 3: [15, 16, 19], 4: [15, 16, 19], 5: [16, 19], 0: [15, 16, 17, 18, 19] }, scale: { skin: "party", hair: "partycool", cloth: "party" }, turn: 3.2 },
+};
+const PASTEL = rgb([[255, 196, 204], [255, 214, 208], [250, 176, 190], [255, 232, 226], [240, 150, 172]]);
+const BRIGHT = rgb([[255, 92, 120], [80, 168, 255], [255, 204, 70], [120, 212, 156], [190, 124, 242], [255, 146, 60], [255, 250, 236]]);
+const WINGS = rgb([[250, 150, 50], [84, 140, 250], [255, 244, 224], [252, 206, 84], [240, 120, 90], [140, 180, 255]]);
+
+export function planPieces(p, name, { seed = 23 } = {}) {
+  const st = STYLES[name], d = dice(seed), { zone, person, info, tone, raw } = p, space = new Float32Array(N);
+  const small = p.face ? clamp((Math.max(...p.faces[0].map((q) => q[1])) - Math.min(...p.faces[0].map((q) => q[1]))) / 305, 0.55, 1) : 1;
+  for (let i = 0; i < N; i++) { const z = person[i] > 0.4 ? zone[i] : 0; let s = st.gap[z]; if (z === 5 && info.fine && info.fine[i]) s = st.gap[5] * 1.32; if (z >= 3) s *= 0.35 + 0.65 * small; if (!p.face && z) s = st.gap[4] * 1.12; space[i] = s; }
+  const gap = blur(space, 1.6), [xs, ys, rs] = scatter(p, gap, d), list = [];
+  const f0 = p.face ? p.faces : null, all = f0 ? f0.flat() : null, mid = all ? [(Math.min(...all.map((q) => q[0])) + Math.max(...all.map((q) => q[0]))) / 2, (Math.min(...all.map((q) => q[1])) + Math.max(...all.map((q) => q[1]))) / 2] : [W / 2, 470];
+  for (let n = 0; n < xs.length; n++) {
+    const x = xs[n], y = ys[n], r = rs[n], i = clamp(Math.floor(y), 0, H - 1) * W + clamp(Math.floor(x), 0, W - 1), z = person[i] > 0.4 ? zone[i] : 0;
+    let size = r * st.grow, cell = d.pick(st.cells[z]), colour, turn = (d.next() - 0.5) * 2 * st.turn, keep = true, bright = 1;
+    if (z) {
+      const part = z === 1 ? "cloth" : z === 2 ? "hair" : "skin";
+      if (st.scale && p.face) {
+        let v = tone[i];
+        if (z === 1) { v = 0.25 * v + 0.75 * raw[i]; v = v > 0.62 ? 0.86 + 0.14 * v : v * 0.95; }
+        else if (z === 2) v = info.light ? clamp(0.34 + 0.6 * (0.55 * raw[i] + 0.45 * v), 0, 0.96) : clamp(v * 0.95, 0, 0.5 + 0.3 * info.lift);
+        else v = clamp(0.02 + 0.94 * Math.pow(clamp((v - 0.06) / 0.86, 0, 1), 1.1), 0, 0.95);
+        bright = v; colour = ramp(st.scale[part], v);
+        if (name === "confetti" && d.next() < 0.16) { const c = d.pick(BRIGHT), m = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) || 1, w = 0.3 * colour[0] + 0.59 * colour[1] + 0.11 * colour[2]; colour = c.map((q) => clamp((q * w) / m, 0, 1)); }
+      } else { colour = colourOf(p, i, d); bright = 0.3 * colour[0] + 0.59 * colour[1] + 0.11 * colour[2]; if (st.lift) colour = colour.map((c) => clamp(c * st.lift + 0.02, 0, 1)); }
+      if (name === "stars") { if (!p.face) colour = ramp("starlight", bright); size *= 0.7 + 0.45 * bright; bright = (z === 1 ? 0.75 : 1.3) * clamp(0.08 + 0.95 * Math.pow(bright, 1.7), 0, 1); }
+    } else {
+      const low = clamp((y - p.bedTop + 40) / 240, 0, 1);
+      if (name === "butterflies") { size *= d.between(0.9, 1.6); colour = d.pick(WINGS); keep = d.next() < 0.1 + 0.9 * low; }
+      if (name === "hearts") { size *= d.between(0.8, 1.35); colour = low > 0.3 ? ramp("valentine", d.between(0.3, 0.95)) : d.pick(PASTEL); }
+      if (name === "diamonds") { size *= d.between(0.7, 1.25); const v = d.between(0.02, 0.2) + 0.5 * low * d.next(); colour = ramp(d.next() < 0.5 ? "violet" : "rose", v).map((c) => c * 0.9); }
+      if (name === "confetti") { size *= d.between(0.7, 1.2); colour = d.pick(BRIGHT); keep = d.next() < 0.34 + 0.66 * low; }
+      if (name === "stars") { const milky = Math.exp(-Math.pow((x * 0.55 + y * 0.42 - 520) / 210, 2)); size *= cell === 12 ? d.between(0.35, 0.8) : d.between(0.9, 1.7); colour = ramp("starlight", d.between(0.3, 1)); bright = d.between(0.12, 0.6) * (0.5 + milky); keep = cell === 12 || d.next() < 0.1; }
+    }
+    if (!keep) continue;
+    const e = Math.hypot(x - mid[0], (y - mid[1]) * 0.8);
+    // When each piece sets off: the surroundings first, the face last, so it appears at the end.
+    let born = z >= 3 || (!p.face && z) ? 3.1 + (e / 420) * 0.7 + d.next() * 0.9 : z ? 2.7 + d.next() * 1.3 : 2.3 + d.next() * 1.5, life = 1.5;
+    if (name === "diamonds") born = 2.35 + (1 - y / H) * 1.7 + d.next() * 0.5, life = 1.25;
+    if (name === "confetti") born = 2.3 + d.next() * 1.5 + (z >= 3 ? 0.4 : 0), life = 1.9;
+    if (name === "stars") born = 2.1 + d.next() * 0.9 + (z ? 0.25 : 0), life = 2.6;
+    list.push([z >= 3 || (!p.face && z) ? 2 : z ? 1 : 0, x, y, size, turn, cell, ...(name === "stars" ? colour.map((c) => c * bright) : colour), born, life, z]);
+  }
+  list.sort((a, b) => a[0] - b[0] || b[3] - a[3]);
+  const data = new Float32Array(list.length * FIELDS); list.forEach((v, n) => data.set(v.slice(1), n * FIELDS));
+  return { name, data, count: list.length, focus: [clamp(mid[0], W * 0.44, W * 0.56), mid[1]] };
+}
+
+// ---------- a bouquet: needs no photo ----------
+export const BOUQUETS = {
+  red: { paper: "#d8b78b", ribbon: "#b3233f", flowers: [["rose", 0.62, [[206, 30, 54], [176, 18, 44], [232, 64, 84]]], ["peony", 0.2, [[236, 92, 104], [214, 44, 70]]], ["five", 0.18, [[255, 246, 236]]]], tiny: [[255, 250, 242], [255, 236, 226]] },
+  pink: { paper: "#f0cdc6", ribbon: "#d8738a", flowers: [["peony", 0.4, [[255, 178, 186], [250, 150, 166], [255, 208, 204]]], ["rose", 0.34, [[255, 150, 160], [255, 204, 190], [240, 116, 140]]], ["dahlia", 0.12, [[255, 190, 170]]], ["five", 0.14, [[255, 246, 238]]]], tiny: [[255, 244, 238], [255, 214, 216]] },
+  white: { paper: "#e9dfce", ribbon: "#8fa38a", flowers: [["rose", 0.4, [[255, 250, 240], [252, 240, 222]]], ["peony", 0.34, [[255, 246, 238], [250, 232, 218]]], ["daisy", 0.14, [[255, 253, 246]]], ["four", 0.12, [[250, 250, 244]]]], tiny: [[255, 253, 246], [236, 242, 226]] },
+  sunny: { paper: "#e6d2a4", ribbon: "#d9822b", flowers: [["dahlia", 0.34, [[255, 190, 60], [250, 150, 50]]], ["daisy", 0.26, [[255, 252, 242], [255, 226, 110]]], ["rose", 0.24, [[255, 206, 110], [252, 160, 90]]], ["five", 0.16, [[255, 236, 170]]]], tiny: [[255, 246, 214], [255, 214, 120]] },
+  violet: { paper: "#d9cfe4", ribbon: "#7d5aa8", flowers: [["peony", 0.34, [[196, 160, 232], [170, 130, 214]]], ["rose", 0.26, [[150, 104, 196], [222, 190, 240]]], ["dahlia", 0.2, [[126, 92, 190], [204, 170, 236]]], ["five", 0.2, [[250, 244, 255]]]], tiny: [[246, 240, 255], [214, 196, 240]] },
+};
+export function planBouquet({ colours = "red", seed = 31 } = {}) {
+  const d = dice(seed), b = BOUQUETS[colours], list = [], spots = [], cx = 360, cy = 424, cell = (k) => KINDS[k][0] + Math.floor(d.next() * KINDS[k][1]), tint = (set, j = 0.06) => { const c = d.pick(set), q = 1 + d.bell() * j; return c.map((v) => clamp((v * q) / 255, 0, 1)); };
+  // The dome: big flowers in the middle, smaller ones towards the edge.
+  for (let n = 0; n < 9000 && spots.length < 74; n++) {
+    const a = d.next() * 6.2832, q = Math.sqrt(d.next()), x = cx + Math.cos(a) * q * 232, y = cy + Math.sin(a) * q * (Math.sin(a) > 0 ? 190 : 206), edge = q, gap = 62 - 22 * edge;
+    if (spots.every((s) => Math.hypot(s[0] - x, s[1] - y) > (gap + s[3]) / 2)) spots.push([x, y, edge, gap]);
+  }
+  const pickKind = () => { let u = d.next(); for (const [k, share, set] of b.flowers) { if ((u -= share) < 0) return [k, set]; } return [b.flowers[0][0], b.flowers[0][2]]; };
+  for (let n = 0; n < 64; n++) { const a = (n / 64) * 6.2832 + d.bell() * 0.08, q = d.between(0.86, 1.08), x = cx + Math.cos(a) * q * 246, y = cy + Math.sin(a) * q * 214, s = d.between(92, 138); if (y > 640) continue; list.push([0, x, y, s, a + d.bell() * 0.35, cell("leaf"), ...d.pick(d.next() < 0.5 ? LEAF_LIGHT : LEAF_DEEP), 2.55 + d.next() * 0.7, 0.9, 0]); }
+  for (const [x, y, edge, gap] of spots) { const [k, set] = pickKind(), s = (gap + 44) * d.between(1.25, 1.55) * (k === "five" ? 0.62 : 1); list.push([1 + (1 - edge) * 0.5, x, y, s, d.next() * 6.28, cell(k), ...tint(set), 2.9 + edge * 1.5 + d.next() * 0.5, 1.1, 0]); }
+  for (let n = 0; n < 130; n++) { const a = d.next() * 6.2832, q = Math.pow(d.next(), 0.35) * 1.1, x = cx + Math.cos(a) * q * 240, y = cy + Math.sin(a) * q * 212; if (y > 620) continue; list.push([q > 0.9 ? 0.5 : 2, x, y, d.between(17, 30), d.next() * 6.28, cell(d.next() < 0.7 ? "five" : "four"), ...tint(b.tiny, 0.03), 4.2 + d.next() * 1.1, 0.7, 0]); }
+  list.sort((m, n) => m[0] - n[0]);
+  const data = new Float32Array(list.length * FIELDS); list.forEach((v, n) => data.set(v.slice(1), n * FIELDS));
+  return { data, count: spots.length, colours, paper: b.paper, ribbon: b.ribbon, petal: b.flowers[0][2].map((c) => c.map((v) => v / 255)), focus: [360, 470] };
+}
+
+// ---------- a heart made of "I love you" in many languages: needs no photo ----------
+export const LOVE = ["I love you", "Seni seviyorum", "Te quiero", "Je t’aime", "Ti amo", "Ich liebe dich", "Eu te amo", "Ik hou van jou", "Jag älskar dig", "Jeg elsker dig", "Jeg elsker deg", "Minä rakastan sinua", "Ég elska þig", "Kocham cię", "Miluji tě", "Ľúbim ťa", "Szeretlek", "Te iubesc", "Обичам те", "Я тебя люблю", "Я тебе кохаю", "Volim te", "Ljubim te", "Волим те", "Те сакам", "Të dua", "Σ’ αγαπώ", "Es tevi mīlu", "Aš tave myliu", "Ma armastan sind", "Rwy’n dy garu di", "Tha gaol agam ort", "Maite zaitut", "T’estimo", "Inħobbok", "أحبك", "دوستت دارم", "Mən səni sevirəm", "Ez ji te hez dikim", "მიყვარხარ", "Ես քեզ սիրում եմ", "मैं तुमसे प्यार करता हूँ", "আমি তোমাকে ভালোবাসি", "ฉันรักเธอ", "Anh yêu em", "Aku cinta kamu", "Mahal kita", "我爱你", "愛してる", "사랑해", "Би чамд хайртай", "Nakupenda", "Ngiyakuthanda", "Ek het jou lief", "Mwen renmen ou", "Aloha wau iā ʻoe", "Aroha ahau ki a koe", "Mi amas vin", "Te amo", "Men seni sevaman"];
+export function planHeart({ seed = 17, first = null } = {}) {
+  const d = dice(seed), words = LOVE.slice(); if (first) words[0] = first;
+  const COLS = 4, ROWS = Math.ceil(words.length / COLS), CW = 512, CH = 128, sheet = canvas(COLS * CW, ROWS * CH), g = sheet.getContext("2d"), wide = [];
+  g.fillStyle = "#000"; g.fillRect(0, 0, sheet.width, sheet.height); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
+  words.forEach((w, n) => { let size = 78; do { g.font = `800 ${size}px Figtree, system-ui, "Noto Sans", sans-serif`; size -= 2; } while (g.measureText(w).width > CW - 24 && size > 24); wide.push(g.measureText(w).width / CH); g.fillText(w, ((n % COLS) + 0.5) * CW, (Math.floor(n / COLS) + 0.53) * CH); });
+  // Points on a puffy heart: across, up, towards us.
+  const pts = [], out = [];
+  for (let n = 0; n < 60000 && pts.length < 620; n++) {
+    const t = d.next() * 6.2832, q = Math.sqrt(d.next()), hx = 16 * Math.sin(t) ** 3, hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t), side = d.next() < 0.5 ? -1 : 1;
+    const x = hx * q * 19, y = -(hy * q + 1.5 * (1 - q)) * 19, z = side * Math.sqrt(1 - q * q) * 118 + (q > 0.97 ? d.between(-30, 30) : 0);
+    if (pts.every((p) => Math.abs(p[1] - y) > 15 || Math.hypot((p[0] - x) * 0.34, p[1] - y, (p[2] - z) * 0.7) > 21)) pts.push([x, y, z, q]);
+  }
+  pts.forEach(([x, y, z, q], n) => {
+    const k = n === 0 ? 0 : 1 + ((n - 1) % (words.length - 1)), v = d.between(0.46, 1), c = ramp("valentine", v), near = clamp(z / 118, -1, 1);
+    out.push(n === 0 ? 0 : x, n === 0 ? -10 : y, n === 0 ? 132 : z, d.between(21, 27), k, c[0], c[1], c[2], n === 0 ? 0.2 : 1.9 + 2.6 * Math.pow(Math.hypot(x, y) / 330, 0.9) + d.next() * 0.5 - near * 0.3, 0.7, 0);
+  });
+  return { data: new Float32Array(out), count: out.length / FIELDS, languages: words.length, sheet, grid: [COLS, ROWS], ratio: CW / CH };
+}
+
+// ---------- many photos that become one ----------
+// pics: small square canvases of the other photos. The first one is what the film starts on.
+export function planPhotos(p, pics, { seed = 7 } = {}) {
+  const d = dice(seed), STEP = 8, CELL = 128, n = Math.min(100, pics.length), cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols), sheet = canvas(cols * CELL, rows * CELL), g = sheet.getContext("2d", { willReadFrequently: true }), light = [];
+  g.imageSmoothingQuality = "high";
+  for (let k = 0; k < n; k++) { const x = (k % cols) * CELL, y = Math.floor(k / cols) * CELL; g.drawImage(pics[k], x, y, CELL, CELL); const q = g.getImageData(x, y, CELL, CELL).data; let a = 0; for (let i = 0; i < q.length; i += 64) a += q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11; light.push(a / (q.length / 64) / 255); }
+  const { fade, tone, raw, info } = p, dark = info.rim > 0.5, wall = dark ? [0.1, 0.09, 0.16] : [0.95, 0.91, 0.86];
+  const own = (i) => { const m = raw[i] + 1e-3, want = clamp(0.03 + 0.97 * tone[i], 0, 1); return [p.red[i], p.green[i], p.blue[i]].map((c, k) => { const v = clamp(want + (c / m - 1) * want * 1.18, 0, 1); return wall[k] + (v - wall[k]) * fade[i]; }); };
+  // The face itself, small, so the picture stays sharp between the tiles.
+  const face = canvas(W / 2, H / 2), fg = face.getContext("2d"), px = fg.createImageData(W / 2, H / 2);
+  for (let y = 0; y < H / 2; y++) for (let x = 0; x < W / 2; x++) { const c = own(y * 2 * W + x * 2), j = (y * (W / 2) + x) * 4; for (let k = 0; k < 3; k++) px.data[j + k] = c[k] * 255; px.data[j + 3] = 255; }
+  fg.putImageData(px, 0, 0);
+  const f = p.face ? p.faces[0] : null, xs = f ? f.map((q) => q[0]) : [300, 420], ys = f ? f.map((q) => q[1]) : [380, 520], mid = (v) => (Math.min(...v) + Math.max(...v)) / 2;
+  const sx = Math.round(clamp(mid(xs), 200, 520) / STEP - 0.5), sy = Math.round(clamp(mid(ys), 300, 620) / STEP - 0.5), out = [], last = [];
+  for (let y = 0; y * STEP < H; y++)
+    for (let x = 0; x * STEP < W; x++) {
+      const i = Math.min(H - 1, y * STEP + 4) * W + Math.min(W - 1, x * STEP + 4), c = own(i), want = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+      let k = Math.floor(d.next() * n); // of a few, the one that is about as bright as the spot, and not the neighbour's
+      for (let q = 0; q < 3; q++) { const o = Math.floor(d.next() * n); if (Math.abs(light[o] - want) + (o === last[x] || o === last[x - 1] ? 0.5 : 0) < Math.abs(light[k] - want) + (k === last[x] || k === last[x - 1] ? 0.5 : 0)) k = o; }
+      if (x === sx && y === sy) k = 0;
+      last[x] = k;
+      out.push((x + 0.5) * STEP, (y + 0.5) * STEP, STEP, 0, k, c[0], c[1], c[2], fade[i] > 0.1 ? 1 : 0.62, 1, 0);
+    }
+  return { data: new Float32Array(out), count: out.length / FIELDS, photos: n, sheet, grid: [cols, rows], face, first: pics[0], step: STEP, start: [(sx + 0.5) * STEP, (sy + 0.5) * STEP], focus: [(sx + 0.5) * STEP, (sy + 0.5) * STEP], near: 90 };
 }
 
 // The same portrait written in one sentence, over and over. Each letter takes the brightness of its spot.

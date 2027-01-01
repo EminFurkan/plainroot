@@ -3,7 +3,6 @@ import { planFlowers, planWords, letterSheet } from "./plan.js";
 import { makeStage, paintCaptions, SECONDS } from "./scene.js";
 import { makeFinder, openPicture, prepare } from "./find.js";
 import { unpack } from "./pack.js";
-import { makeVideo } from "./save.js";
 
 const $ = (id) => document.getElementById(id), body = document.body, view = $("view");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(pointer: coarse)").matches;
@@ -47,7 +46,7 @@ function frame(now) {
   film.id = 0;
   if (!film.going) return;
   const was = film.t; film.t = (now - film.t0) / 1000;
-  stage.draw(film.scene, film.t);
+  stage.draw(film.scene, film.t); view.style.opacity = 1;
   // A phone that can't keep up gets a smaller picture instead of a stuttering one.
   if (film.t > 1 && view.width > 720) { film.slow = film.t - was > 0.03 ? film.slow + 1 : Math.max(0, film.slow - 1); if (film.slow > 14) { film.sharp = false; film.slow = 0; fit(); } }
   if (film.t >= film.until) { const f = film.then; film.until = Infinity; film.then = null; f && f(); }
@@ -89,7 +88,7 @@ async function playSample(scene) {
   stage[scene](plan);
   stage.captions(paintCaptions(LINES[scene](scene === "flowers" ? plan.count : plan.times, scene === "flowers" ? "Happy birthday, Maya" : "I love you, Maya"), 1));
   sample.shown = scene;
-  if (calm) { rest(); fit(); stage.draw(scene, 11.4); return; }
+  if (calm) { rest(); fit(); stage.draw(scene, 11.4); view.style.opacity = 1; return; }
   run(scene, { until: 15.5, then: () => playSample(scene === "flowers" ? "words" : "flowers") });
 }
 
@@ -182,7 +181,7 @@ $("save").addEventListener("click", async () => {
   rest(); step("busy"); tray("busy"); $("meter").style.width = "0"; $("busy-text").textContent = "Making your video";
   me.stop = new AbortController();
   try {
-    const t0 = performance.now();
+    const { makeVideo } = await import("./save.js"), t0 = performance.now(); // loaded only when needed
     me.blob = await makeVideo({ view, size: stage.size, draw: (t) => stage.draw(me.scene, t), tune: await music.raw(), seconds: SECONDS, signal: me.stop.signal, onProgress: (v) => { $("meter").style.width = `${(v * 100).toFixed(1)}%`; const left = ((performance.now() - t0) / 1000 / v) * (1 - v); $("busy-text").textContent = v > 0.08 && left > 3 ? `Making your video, about ${Math.ceil(left / 5) * 5} seconds left` : "Making your video"; } });
     count("tap"); ready();
   } catch (e) { if (e.name !== "AbortError") { console.warn(e); $("busy-text").textContent = "This browser can’t make the video. Try Safari or Chrome."; await new Promise((r) => setTimeout(r, 3500)); } if (body.dataset.step === "done") { tray("done"); } }
@@ -203,7 +202,7 @@ $("stop").addEventListener("click", () => me.stop?.abort());
 
 // ---------- start ----------
 (async () => {
-  try { stage = await makeStage(view, { flowers: "flowers.webp" }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the flowers. Try Safari or Chrome."; show($("note")); return; }
+  try { stage = await makeStage(view, { flowers: "flowers.webp" }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the flowers. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
   await Promise.all([document.fonts.load("700 40px Caveat", "Iwo’"), document.fonts.load("800 40px Figtree", PHRASE)]).catch(() => {});
   await playSample("flowers");
   count("open");

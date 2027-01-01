@@ -19,6 +19,7 @@ The public pages for Plainroot Studio's apps, served by Cloudflare at https://pl
 - `dashhop/support.html`: Dashhop support, in English only for now, at https://plainrootstudio.com/dashhop/support
 - `dashhop/privacy.html`: Dashhop privacy policy, in English only for now, at https://plainrootstudio.com/dashhop/privacy
 - `lexmio/vocabulary-test.html`, `lexmio/vocabulary-widgets.html`, `quiz/general-knowledge.html` and `dashhop/carplay-widgets.html`: the search pages (below), at https://plainrootstudio.com/lexmio/vocabulary-test, /lexmio/vocabulary-widgets, /quiz/general-knowledge and /dashhop/carplay-widgets
+- `bloomhop/`: Bloomhop, at https://plainrootstudio.com/bloomhop/: turns a photo into a film made of flowers or of the visitor's own words (below)
 - `robots.txt`: keeps crawlers off `/go/`, the App Store links for ads, and `/count/`, the search pages' daily totals (both below); everything else may be crawled.
 - `google92a707d33b051d30.html`, and the `google-site-verification` line in the home page: they prove to Google Search Console that the site is ours. Keep both.
 - `15dc982e446a9d0c1f868304f2bef9a3.txt`: the key that lets us tell Bing about a new page (IndexNow): open `https://api.indexnow.org/indexnow?url=<page>&key=15dc982e446a9d0c1f868304f2bef9a3`.
@@ -69,6 +70,12 @@ Each page adds up its opens, finished quizzes and taps by day, with nothing abou
     npx wrangler d1 execute gradino-waitlist --remote --command "SELECT day, page, event, total FROM page_days ORDER BY day DESC, page, event"
 
 `dashhop/fonts/` holds Young Serif from the app, cut down to Latin, with its SIL Open Font License beside it.
+
+## Bloomhop
+
+`bloomhop/` is a whole web app without a server part. `plan.js` decides where every flower or letter goes, `scene.js` draws and times the film (WebGL 2), `find.js` finds the faces and cuts the person out with Google's two small models in `models/` (Apache 2.0, from the npm packages `@mediapipe/face_mesh` and `@mediapipe/selfie_segmentation`), `save.js` makes the MP4 (`mp4.js` is mediabunny, MPL 2.0), and `app.js` runs the page. The photo, the name and the video never leave the visitor's browser: `_headers` lets the page load only this site's own files. The models' loader needs `unsafe-eval`, so that is allowed for this folder only.
+
+It adds up its opens, films watched to the end (`finish`) and videos saved (`tap`) by day, in the same table as the search pages.
 
 ## The Worker
 

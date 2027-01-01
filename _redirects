@@ -1,0 +1,5 @@
+# Bloomhop has its own address, https://bloomhop.app, since 1 January 2027.
+/bloomhop https://bloomhop.app/ 301
+/bloomhop/free-ecards https://bloomhop.app/ecards/ 301
+/bloomhop/free-ecards/* https://bloomhop.app/ecards/ 301
+/bloomhop/* https://bloomhop.app/:splat 301

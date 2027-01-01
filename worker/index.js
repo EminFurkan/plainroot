@@ -1,5 +1,5 @@
 // The site's Worker. Every page and file is served straight from the static assets; wrangler.jsonc sends only
-// /go/*, /count/*, Bloomhop's pass and the Lexmio page with its App Store link here first (run_worker_first), so this script sees
+// /go/*, /count/* and the Lexmio page with its App Store link here first (run_worker_first), so this script sees
 // nothing else.
 //
 // The Lexmio page counts, for each day in Turkey's time (UTC+3), how many times it was opened and how many times
@@ -43,7 +43,7 @@ const NOT_A_PERSON =
   /bot|crawl|spider|slurp|preview|externalhit|externalagent|externalfetcher|whatsapp|telegram|discord|skype|embedly|curl|wget|python|go-http|java\/|okhttp|headless|lighthouse|pingdom|uptime/i;
 
 const COUNT = /^\/count\/([a-z-]{1,40})\/(open|finish|tap)$/;
-const COUNTED = new Set(["vocabulary-test", "vocabulary-widgets", "general-knowledge", "carplay-widgets", "bloomhop", "bloomhop-clean"]);
+const COUNTED = new Set(["vocabulary-test", "vocabulary-widgets", "general-knowledge", "carplay-widgets"]);
 
 // A request a person made: a GET that is not a prefetch, from a browser that is not a crawler or a link preview.
 export function byAPerson(request) {
@@ -122,50 +122,6 @@ function lexmioApp(request, env, ctx) {
   return new Response(null, { status: 302, headers: { Location: storeLink("lexmio", "?ct=web"), "Cache-Control": "no-store" } });
 }
 
-// ---------- Bloomhop's pass ----------
-// A pass takes our name off the films. People pay in Paddle's window on /bloomhop/checkout (Paddle is the seller on the
-// receipt). This Worker hands that page the numbers the window needs and, when they come back, asks Paddle whether it was
-// paid. It keeps nothing about them.
-//   PADDLE_KEY                secret, set in Cloudflare: an API key that may only read transactions (transaction.read)
-//   PADDLE_TOKEN              the client-side token, in wrangler.jsonc. It is public, Paddle's script needs it on the page.
-//                             One that starts with "test_" belongs to Paddle's test environment, and so must the key and the prices
-//   PADDLE_WEEK, PADDLE_YEAR  the ids of the two prices (pri_...), in wrangler.jsonc
-//   PADDLE_OPEN               "1" once Paddle has approved the website and the account, in wrangler.jsonc. Before that the page
-//                             keeps the shop closed for everybody except an address that ends in ?try=pass
-// As long as the key is missing, the page says that nothing is on sale yet.
-const PASS_DAYS = { week: 7, year: 365 };
-const answer = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
-const selling = (env) => Boolean(env.PADDLE_KEY && env.PADDLE_TOKEN && env.PADDLE_WEEK && env.PADDLE_YEAR);
-const testing = (env) => (env.PADDLE_TOKEN ?? "").startsWith("test_");
-
-function pay(request, env) {
-  if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD", "Cache-Control": "no-store" } });
-  if (!selling(env)) return answer({ on: false, ready: false });
-  return answer({ on: env.PADDLE_OPEN === "1", ready: true, test: testing(env), token: env.PADDLE_TOKEN, week: env.PADDLE_WEEK, year: env.PADDLE_YEAR });
-}
-
-async function readPass(request, url, env) {
-  const id = url.searchParams.get("id") ?? "";
-  if (request.method !== "GET") return new Response(null, { status: 405, headers: { Allow: "GET", "Cache-Control": "no-store" } });
-  if (!selling(env) || !/^txn_[a-z\d]{26}$/.test(id)) return answer({ ok: false });
-  try {
-    const response = await fetch(`https://${testing(env) ? "sandbox-api" : "api"}.paddle.com/transactions/${id}`, {
-      headers: { Authorization: `Bearer ${env.PADDLE_KEY}`, "Paddle-Version": "1" },
-    });
-    if (!response.ok) return answer({ ok: false, wait: response.status >= 500 || response.status === 429 });
-    const { data } = await response.json();
-    const bought = data.items.map((item) => item.price?.id);
-    const pass = bought.includes(env.PADDLE_YEAR) ? "year" : bought.includes(env.PADDLE_WEEK) ? "week" : null;
-    if (!pass) return answer({ ok: false });
-    if (data.status === "ready" || data.status === "billed") return answer({ ok: false, wait: true }); // the payment is still on its way
-    if (data.status !== "completed" && data.status !== "paid") return answer({ ok: false });
-    const until = new Date(Date.parse(data.billed_at ?? data.created_at) + PASS_DAYS[pass] * 864e5);
-    return answer({ ok: until > new Date(), pass, until: until.toISOString() });
-  } catch {
-    return answer({ ok: false, wait: true });
-  }
-}
-
 function go(request, url, env) {
   const app = url.pathname.slice(GO.length).replace(/\/$/, "").toLowerCase();
   const location = storeLink(app, url.search);
@@ -181,8 +137,6 @@ export default {
     const url = new URL(request.url);
     if (url.pathname.startsWith(GO)) return go(request, url, env);
     if (url.pathname.startsWith("/count/")) return countRequest(request, url, env, ctx);
-    if (url.pathname === "/bloomhop/pay") return pay(request, env);
-    if (url.pathname === "/bloomhop/pass") return readPass(request, url, env);
     if (url.pathname === LEXMIO_APP) return lexmioApp(request, env, ctx);
     if (LEXMIO_PAGE.has(url.pathname)) return lexmioPage(request, env, ctx);
     return env.ASSETS.fetch(request);

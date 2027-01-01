@@ -1,7 +1,8 @@
 // The plainroot Worker that serves https://plainrootstudio.com. Workers Builds deploys it on every push to main.
 // The repository root is the static site; only /go/* (the App Store links for ads), /count/* (the search pages' daily
-// totals), Bloomhop's pass and the Lexmio page with its App Store link (its daily totals) run worker/index.js first.
-// .assetsignore keeps this file and worker/ off the site.
+// totals) and the Lexmio page with its App Store link (its daily totals) run worker/index.js first.
+// .assetsignore keeps this file, worker/ and Bloomhop's two folders off the site: Bloomhop has its own Worker, in
+// bloomhop-worker/, and its own address, https://bloomhop.app. _redirects sends its old addresses there.
 {
   "name": "plainroot",
   "main": "worker/index.js",
@@ -10,15 +11,7 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/go/*", "/count/*", "/bloomhop/pay", "/bloomhop/pass", "/lexmio/", "/lexmio/index.html", "/lexmio/app"]
-  },
-  // Bloomhop's two passes at Paddle. The key that reads the payments, PADDLE_KEY, is a secret and is set in Cloudflare only.
-  // The token is made for web pages and is public, and so are the ids of the two prices.
-  "vars": {
-    "PADDLE_TOKEN": "",
-    "PADDLE_WEEK": "",
-    "PADDLE_YEAR": "",
-    "PADDLE_OPEN": "0" // "1" opens the shop on the page
+    "run_worker_first": ["/go/*", "/count/*", "/lexmio/", "/lexmio/index.html", "/lexmio/app"]
   },
   "d1_databases": [
     {

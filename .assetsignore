@@ -6,4 +6,5 @@ wrangler.jsonc
 .assetsignore
 .gitignore
 search-pages
-bloomhop-worker
+/bloomhop
+/bloomhop-worker

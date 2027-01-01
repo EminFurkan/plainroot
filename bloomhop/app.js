@@ -124,7 +124,7 @@ for (const name of ["dragover", "drop"]) addEventListener(name, (e) => { e.preve
 
 function takePhoto(file) {
   rest(); me.read = null; me.plans = {}; me.key = {}; me.blob = null;
-  $("bloom").disabled = false; $("bloom").textContent = "Make it bloom"; $("wait").textContent = "Looking at the photo…";
+  $("bloom").disabled = false; $("bloom").textContent = "Make it bloom"; $("wait").textContent = finder.progress() < 1 ? "Getting the face finder" : "Looking at the photo…";
   step("ask");
   if (!touch) $("who").focus();
   const mine = (me.reading = (async () => {
@@ -132,7 +132,9 @@ function takePhoto(file) {
     if (me.reading === mine) { me.read = p; $("wait").textContent = p.faces.length > 1 ? "Found them. Ready when you are." : p.face ? "Found the face. Ready when you are." : "No face found, so the whole picture will bloom."; }
     return p;
   })());
-  mine.catch((e) => { if (me.reading !== mine) return; console.warn(e); $("wait").textContent = "This picture can’t be opened. Try another one."; });
+  // The first time, the face finder has to be fetched: show how far it is.
+  const tick = setInterval(() => { const v = finder.progress(); if (me.reading !== mine || me.read || body.dataset.step !== "ask") return clearInterval(tick); $("wait").textContent = v < 1 ? `Getting the face finder, ${Math.round(v * 100)}%` : "Looking at the photo…"; }, 200);
+  mine.catch((e) => { if (me.reading !== mine) return; clearInterval(tick); console.warn(e); $("wait").textContent = "This picture can’t be opened. Try another one."; });
 }
 
 async function watch() {

@@ -4,16 +4,27 @@ import { W, H, frameOf, readPhoto } from "./plan.js";
 const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: Math.round(w), height: Math.round(h) });
 const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("no-model")); document.head.append(s); });
 
+// The heavy files, with their size in bytes. They are fetched at the same time, so the wait is short and can be shown.
+const HEAVY = { "face_mesh_solution_packed_assets.data": 3986256, "face_mesh_solution_simd_wasm_bin.wasm": 6161697, "selfie_segmentation_solution_simd_wasm_bin.wasm": 5694839, "selfie_segmentation.tflite": 249024 };
+
 export function makeFinder(at) {
-  let face = null, body = null, faces = [], mask = null, ready = null;
-  const locateFile = (name) => at(name);
+  let face = null, body = null, faces = [], mask = null, ready = null, got = 0;
+  const here = new Map(), all = Object.values(HEAVY).reduce((a, b) => a + b), locateFile = (name) => here.get(name) || at(name);
+  const bring = async (name) => {
+    try {
+      const r = await fetch(at(name)), parts = [];
+      if (!r.ok) return;
+      for (const reader = r.body.getReader(); ; ) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; }
+      here.set(name, URL.createObjectURL(new Blob(parts, { type: name.endsWith(".wasm") ? "application/wasm" : "application/octet-stream" })));
+    } catch { /* the loader then asks for the file itself */ }
+  };
   const start = async () => {
-    await load(at("face_mesh.js"));
+    got = 0;
+    await Promise.all([load(at("face_mesh.js")), load(at("selfie_segmentation.js")), ...Object.keys(HEAVY).map(bring)]);
     face = new window.FaceMesh({ locateFile });
     face.setOptions({ staticImageMode: true, maxNumFaces: 3, refineLandmarks: true, minDetectionConfidence: 0.5 });
     face.onResults((r) => (faces = r.multiFaceLandmarks || []));
     await face.initialize();
-    await load(at("selfie_segmentation.js"));
     body = new window.SelfieSegmentation({ locateFile });
     body.setOptions({ modelSelection: 0 });
     body.onResults((r) => { mask = canvas(r.segmentationMask.width, r.segmentationMask.height); mask.getContext("2d").drawImage(r.segmentationMask, 0, 0); });
@@ -34,6 +45,7 @@ export function makeFinder(at) {
   const box = (f) => { const xs = f.map((p) => p[0]), ys = f.map((p) => p[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   return {
     warm: () => (ready ||= start().catch((e) => { ready = null; throw e; })),
+    progress: () => Math.min(1, got / all),
     async faces(photo) {
       await this.warm();
       const w = photo.width, h = photo.height;

@@ -3,14 +3,17 @@
 import { PRICES, shop } from "./pass.js";
 
 const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search);
-const pass = ask.get("pass") === "year" ? "year" : "week";
+let pass = ask.get("pass") === "year" ? "year" : "week";
 const from = /^\/([a-z-]{1,60}\/)?$/.test(ask.get("from") ?? "") ? ask.get("from") : "/";
 const say = (text) => { $("state").textContent = text; };
 
-$("what").textContent = pass === "year" ? "Bloomhop for a year" : "Bloomhop for a week";
-$("days").textContent = pass === "year" ? "365 days" : "7 days";
-$("cost").textContent = PRICES[pass];
-$("pay").textContent = `Pay ${PRICES[pass]}`;
+function write() {
+  $("what").textContent = pass === "year" ? "Bloomhop for a year" : "Bloomhop for a week";
+  $("days").textContent = pass === "year" ? "365 days" : "7 days";
+  $("cost").textContent = PRICES[pass];
+  $("pay").textContent = `Pay ${PRICES[pass]}`;
+}
+write();
 $("back").href = `${from}?back=1`;
 
 const load = (src) => new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src, onload: ok, onerror: no })));
@@ -23,8 +26,9 @@ async function start() {
   let paid = false;
   window.Paddle.Initialize({
     token: now.token,
+    checkout: { settings: { displayMode: "overlay", variant: "one-page", theme: "light", showAddDiscounts: false, showAddTaxId: false } },
     eventCallback({ name, data }) {
-      if (name === "checkout.loaded") say("");
+      if (name === "checkout.loaded") { const item = data?.items?.[0]?.price_id; if (item === now.week || item === now.year) { pass = item === now.year ? "year" : "week"; write(); } say(""); }
       if (name === "checkout.completed") { paid = true; say("Thank you! Taking you back to your film…"); location.replace(`${from}?paid=${data.transaction_id}`); }
       if (name === "checkout.closed" && !paid) say("Nothing was paid.");
       if (name === "checkout.error") say("The payment window has a problem. Please try again in a minute.");
@@ -32,7 +36,6 @@ async function start() {
   });
   const code = ask.get("code"); // a discount code can come with the link
   const open = () => window.Paddle.Checkout.open({
-    settings: { displayMode: "overlay", variant: "one-page", theme: "light" },
     items: [{ priceId: now[pass], quantity: 1 }],
     ...(/^[A-Za-z0-9]{1,32}$/.test(code ?? "") && { discountCode: code }),
   });

@@ -43,7 +43,7 @@ const NOT_A_PERSON =
   /bot|crawl|spider|slurp|preview|externalhit|externalagent|externalfetcher|whatsapp|telegram|discord|skype|embedly|curl|wget|python|go-http|java\/|okhttp|headless|lighthouse|pingdom|uptime/i;
 
 const COUNT = /^\/count\/([a-z-]{1,40})\/(open|finish|tap)$/;
-const COUNTED = new Set(["vocabulary-test", "vocabulary-widgets", "general-knowledge", "carplay-widgets"]);
+const COUNTED = new Set(["vocabulary-test", "vocabulary-widgets", "general-knowledge", "carplay-widgets", "bloomhop"]);
 
 // A request a person made: a GET that is not a prefetch, from a browser that is not a crawler or a link preview.
 export function byAPerson(request) {

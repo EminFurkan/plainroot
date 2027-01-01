@@ -1,0 +1,16 @@
+# Bloomhop works in the visitor's browser: only this site's own files, and WebAssembly for the face finder (whose loader needs unsafe-eval). Nothing can be sent anywhere else. The one exception is the payment page below.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob: data:; media-src 'self' blob:; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+
+# The payment page: Paddle's script opens Paddle's own window on top of it. No photo and no film is on this page.
+/checkout
+  ! Content-Security-Policy
+  ! Referrer-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://cdn.paddle.com; style-src 'self' 'unsafe-inline' https://cdn.paddle.com https://sandbox-cdn.paddle.com; img-src 'self' data: https://cdn.paddle.com https://sandbox-cdn.paddle.com; font-src 'self'; connect-src 'self'; frame-src https://buy.paddle.com https://sandbox-buy.paddle.com https://cdn.paddle.com https://sandbox-cdn.paddle.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
+  Referrer-Policy: strict-origin
+
+# The face finder's files never change; a new version gets a new folder.
+/models/*
+  Cache-Control: public, max-age=31536000, immutable

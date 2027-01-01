@@ -123,12 +123,7 @@ body[data-step=play] .from, body[data-step=done] .from { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-.pair { display: flex; gap: 8px; width: 100%; }
-.pair .go { flex: 1.25 1 0; padding: 0 12px; }
-.clean { flex: 1 1 0; min-height: 60px; padding: 0 8px; border: 1.5px solid rgba(255, 246, 230, .5); border-radius: 16px; background: none; color: var(--cream); font-size: 15px; line-height: 1.25; }
-.clean span, .clean b { display: block; } .clean b { font-size: 17px; }
-.clean:hover { border-color: var(--cream); }
-.clean-note, .thanks { font-size: 15px; color: var(--cream); padding: 2px 4px; }
+.save-price, .thanks { font-size: 15px; color: var(--cream); padding: 2px 4px; }
 .thanks button, #price-line button { border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; padding: 6px; }
 .legal a { display: inline-block; padding: 12px 8px; }
 
@@ -182,7 +177,7 @@ body[data-step=play] .from, body[data-step=done] .from { display: none; }
 .checkout .cost { color: var(--cream); font-size: 72px; margin: 14px 0 6px; } .checkout ul { margin: 0 0 26px; padding-left: 1.2em; color: #e3ebe2; } .checkout li { padding: 4px 0; }
 .checkout .state { min-height: 1.5em; font-weight: 700; color: var(--cream); } .checkout .small { margin-top: 24px; font-size: 15px; } .checkout .small a, .checkout #back { display: inline-block; padding: 10px 4px; }
 body[data-step=done]:has(#thanks:not([hidden])) .stage { height: min(calc(100dvh - 316px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 177.78vw); }
-body[data-step=done]:has(#clean-note:not([hidden])) .stage { height: min(calc(100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 177.78vw); }
+body[data-step=done]:has(#save-price:not([hidden])) .stage { height: min(calc(100dvh - 306px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 177.78vw); }
 
 /* The pages for one search each */
 .intro { margin-top: 12px; color: #6c4650; max-width: 42em; }

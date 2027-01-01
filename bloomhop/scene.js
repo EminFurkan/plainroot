@@ -215,7 +215,8 @@ export async function makeStage(view, files) {
     }
     if (out.length) { corners.set(new Float32Array(out), gl.DYNAMIC_DRAW); flowerDraw(corners, t, [0, 0, 1, 0], 1, 0.6); }
   }
-  // Our name: small in the corner while the film runs, then readable under the card. The paid film has neither.
+  // Our name: small in the corner while the film runs, then readable under the card. Once it can be bought, a film that isn't paid for
+  // also has it across the whole picture, so that a screenshot of it is worth nothing. With a pass there is none of this.
   // A film can start with the photo itself. It lies exactly where the pieces will land, comes from a little closer, and is gone once they cover it.
   let open = null; // { tex, box, closer }
   const LEAVES = { flowers: [5.5, 0.7], hearts: [5.1, 0.8], diamonds: [4.6, 0.9], butterflies: [3.9, 1.5], confetti: [3.4, 1.5], stars: [2.3, 2] }; // when the photo starts to fade, and for how long
@@ -224,7 +225,7 @@ export async function makeStage(view, files) {
     const a = open ? 1 - ease((t - LEAVES[name][0]) / LEAVES[name][1]) : 0, [x, y, w, h] = open ? open.box : [];
     if (a > 0) layerDraw(2, { tex: open.tex, alpha: a, box: [(x - fx) * z + mid, (y - fy) * z + fy, w * z, h * z] });
   };
-  const mark = (t) => { if (!art.mark) return; const k = ease((t - 8.5) / 0.6); if (k < 1) layerDraw(2, { tex: art.mark, box: [W - 190, H - 62, 170, 42], alpha: 0.9 * (1 - k) }); if (k > 0) layerDraw(2, { tex: art.sign, box: [W / 2 - 210, 1182, 420, 72], alpha: k }); };
+  const mark = (t) => { if (!art.mark) return; const k = ease((t - 8.5) / 0.6); if (k < 1) layerDraw(2, { tex: art.mark, box: [W - 262, H - 74, 240, 56], alpha: 1 - k }); if (k > 0) layerDraw(2, { tex: art.sign, box: [W / 2 - 270, 1172, 540, 84], alpha: k }); if (art.cover) layerDraw(2, { tex: art.cover, alpha: ease((t - 1) / 2.4) }); };
 
   function drawFlowers(t) {
     layerDraw(0);
@@ -350,7 +351,7 @@ export async function makeStage(view, files) {
     words(p) { words = { ...p, art: texture(p.letters, { mip: true, deepest: 4 }), glow: texture(p.light) }; letters.set(p.data); },
     // The photo to start with, from openingPicture(); null for a film that starts with a single piece.
     opening(o) { if (open) gl.deleteTexture(open.tex); open = o && { tex: texture(o.picture), box: o.box, closer: o.closer }; },
-    captions({ one, two, card: cd, mark: mk, sign: sg }) { for (const k of Object.keys(art)) gl.deleteTexture(art[k]); art = { one: texture(one), two: texture(two), card: texture(cd), mark: mk && texture(mk), sign: sg && texture(sg) }; },
+    captions({ one, two, card: cd, mark: mk, sign: sg, cover: cv }) { for (const k of Object.keys(art)) gl.deleteTexture(art[k]); art = { one: texture(one), two: texture(two), card: texture(cd), mark: mk && texture(mk), sign: sg && texture(sg), cover: cv && texture(cv) }; },
     size(w, h) { if (view.width !== w || view.height !== h) { view.width = w; view.height = h; } gl.viewport(0, 0, w, h); },
     draw(scene, t) { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, view.width, view.height); (scene === "words" ? drawWords : scene === "flowers" ? drawFlowers : scene === "bouquet" ? drawBouquet : scene === "heart" ? drawHeart : scene === "photos" ? drawPhotos : drawPieces)(t); },
   };
@@ -387,7 +388,7 @@ const name = (text, w, h, size, align) => {
   for (let n = 0; n < (align === "center" ? 2 : 1); n++) g.fillText(text, align === "right" ? w - 4 : w / 2, h * 0.5 + size * 0.28);
   return c;
 };
-export function paintCaptions({ one, two, line1, line2, night, photo, mark = true }, s = 1.5) {
+export function paintCaptions({ one, two, line1, line2, night, photo, mark = true, cover = false }, s = 1.5) {
   night ||= photo;
   const font = "Caveat, cursive", ink = night ? "#ffe9dc" : "#421e28";
   const caption = (text, size, y) => sheet(s, (g) => {
@@ -404,8 +405,12 @@ export function paintCaptions({ one, two, line1, line2, night, photo, mark = tru
       g.textAlign = "center"; g.fillStyle = "#781834"; const big = fit(g, line1, 54, w - 92, font); g.fillText(line1, 0, line2 ? 4 : 16);
       if (line2) { g.fillStyle = "#96605f"; fit(g, line2, 33, w - 92, font); g.fillText(line2, 0, 50); }
     }),
-    mark: mark ? name("bloomhop", 170, 42, 30, "right") : null,
-    sign: mark ? name("made with bloomhop", 420, 72, 46, "center") : null,
+    mark: mark ? name("bloomhop.app", 240, 56, 42, "right") : null,
+    sign: mark ? name("made with bloomhop.app", 540, 84, 56, "center") : null,
+    cover: cover ? sheet(s, (g) => {
+      g.translate(W / 2, H / 2); g.rotate(-0.42); g.textAlign = "center"; g.font = `700 90px ${font}`; g.lineWidth = 3; g.lineJoin = "round";
+      for (let r = -6; r <= 6; r++) for (let c = -2; c <= 2; c++) { const x = c * 372 + (r % 2 ? 186 : 0), y = r * 138; g.strokeStyle = "rgba(52,12,32,.42)"; g.strokeText("bloomhop", x, y); g.fillStyle = "rgba(255,251,242,.6)"; g.fillText("bloomhop", x, y); }
+    }) : null,
   };
 }
 

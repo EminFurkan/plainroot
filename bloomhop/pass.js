@@ -1,6 +1,6 @@
-// The pass: films without our name on them. It is paid on the page "checkout", and this browser only remembers the pass.
+// The pass: to save films and pictures, without our name on them. It is paid on the page "checkout", and this browser only remembers it.
 // Before the visitor leaves to pay, their photo and lines are put aside in this browser, and taken back when they return.
-const KEY = "bloomhop-pass", PAY = "/bloomhop/pay", PASS = "/bloomhop/pass";
+const KEY = "bloomhop-pass", PAY = "/pay", PASS = "/pass";
 export const PRICES = { week: "$4.99", year: "$19.99" };
 
 let now = null; // for browsers that don't let a page remember anything
@@ -15,10 +15,10 @@ export const day = (pass) => new Date(pass.until).toLocaleDateString("en-US", { 
 const trying = (() => { try { if (new URLSearchParams(location.search).get("try") === "pass") sessionStorage.setItem("bloomhop-try", "1"); return sessionStorage.getItem("bloomhop-try") === "1"; } catch { return false; } })();
 // What the shop says: whether it is open, and what Paddle's window needs to know (checkout.js).
 export async function shop() {
-  if (!/(^|\.)plainrootstudio\.com$|^localhost$/.test(location.hostname)) return { open: false };
+  if (!/^bloomhop\.app$|^localhost$|\.workers\.dev$/.test(location.hostname)) return { open: false };
   try { const r = await fetch(PAY), a = r.ok ? await r.json() : {}; return { ...a, open: a.on === true || (a.ready === true && trying) }; } catch { return { open: false }; }
 }
-export const buy = (pass) => location.assign(`/bloomhop/checkout?pass=${pass}&from=${encodeURIComponent(location.pathname.replace(/index\.html$/, ""))}`);
+export const buy = (pass) => location.assign(`/checkout?pass=${pass}&from=${encodeURIComponent(location.pathname.replace(/index\.html$/, ""))}`);
 // Asks whether this payment went through. The bank can need a few seconds.
 export async function check(id) {
   for (let n = 0; n < 15; n++) {

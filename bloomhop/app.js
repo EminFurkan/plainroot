@@ -11,7 +11,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = mat
 const show = (el, on = true) => { el.hidden = !on; };
 const press = (group, key, value) => { for (const b of group.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset[key] === value)); };
 // Only on our own site: counts openings, finished films and saves. No names, no photos.
-const count = (what, page = "bloomhop") => { if (/(^|\.)plainrootstudio\.com$/.test(location.hostname)) fetch(`/count/${page}/${what}`, { method: "POST", keepalive: true }).catch(() => {}); };
+const count = (what, page = "bloomhop") => { if (location.hostname === "bloomhop.app") fetch(`/count/${page}/${what}`, { method: "POST", keepalive: true }).catch(() => {}); };
 
 const here = (f) => new URL(f, import.meta.url).href; // our files, whatever page uses them
 const FIRST = body.dataset.look || "flowers"; // the style a page opens with
@@ -207,7 +207,7 @@ async function watch() {
   if (me.key[scene] !== key) { me.plans[scene] = planOf(scene, p, words); me.key[scene] = key; }
   const plan = me.plans[scene], lines = linesFor(scene, plan, me.why, text.line1(), first(scene));
   if (text.line2()) lines.line2 = text.line2();
-  me.lines = { ...lines, mark: !pass.read() };
+  me.lines = { ...lines, mark: !pass.read(), cover: !may() };
   rest(); put(scene, plan, scene === "bouquet" && p && me.photo ? facePicture(me.photo, p.source.faces, 400) : null); stage.opening(first(scene) ? openingPicture(me.photo, p.source.frame, p.face ? p.faces : []) : null); stage.captions(paintCaptions(me.lines)); sample.shown = ""; me.blob = null;
   choose(scene); step("play"); tray("done"); show($("tray"), false);
   requestAnimationFrame(() => run(scene, { from: calm ? 11.4 : -0.35, until: calm ? 11.5 : SECONDS, sound: !calm, then: finished }));
@@ -245,6 +245,7 @@ function home() { me.stop?.abort(); rest(); step("start"); tray("done"); show($(
 // ---------- saving ----------
 const fileName = (end) => `bloomhop-${(who() || me.why).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "film"}.${end}`;
 $("save").addEventListener("click", async () => {
+  if (!may()) return sell();
   if (me.blob) return ready();
   rest(); step("busy"); tray("busy"); $("meter").style.width = "0"; $("busy-text").textContent = "Making your video";
   me.stop = new AbortController();
@@ -271,6 +272,7 @@ $("back").addEventListener("click", () => tray("done"));
 // ---------- a still picture ----------
 // 1080 x 1920 with our name, twice that without it: enough for a 9 x 16 inch print.
 $("picture").addEventListener("click", async () => {
+  if (!may()) return sell();
   const clean = !me.lines.mark, k = clean ? 2 : 1, at = film.t, blank = Object.assign(document.createElement("canvas"), { width: 2, height: 2 });
   rest(); $("picture").textContent = "One moment…"; await new Promise((r) => setTimeout(r, 30));
   try {
@@ -281,10 +283,11 @@ $("picture").addEventListener("click", async () => {
   $("picture").textContent = "Save a picture"; stage.captions(paintCaptions(me.lines)); run(me.scene, { from: Math.max(12, at) });
 });
 
-// ---------- the pass: films without our name ----------
-let shop = false; // whether it can be bought right now
-const offered = () => { const have = pass.read(); show($("clean"), !have); show($("clean-note"), false); if (!have && !offered.told) { offered.told = true; count("open", "bloomhop-clean"); } };
-$("clean").addEventListener("click", () => { count("tap", "bloomhop-clean"); if (shop) { rest(); show($("offer")); $("offer-note").textContent = "You pay once. It doesn’t renew."; $("buy").disabled = false; } else { show($("clean"), false); show($("clean-note")); } });
+// ---------- the pass: without it people make and watch, with it they save ----------
+let shop = false; // whether it can be bought right now. As long as it can't, everybody saves for free, with our name on it
+const may = () => !shop || Boolean(pass.read());
+const offered = () => { show($("save-price"), !may()); if (!may() && !offered.told) { offered.told = true; count("open", "bloomhop-clean"); } };
+const sell = () => { count("tap", "bloomhop-clean"); rest(); show($("offer")); $("offer-note").textContent = "You pay once. It doesn’t renew."; $("buy").disabled = false; };
 const closeOffer = () => { show($("offer"), false); if (body.dataset.step === "done") run(me.scene, { from: 12 }); };
 $("offer-close").addEventListener("click", closeOffer);
 $("offer").addEventListener("click", (e) => { if (e.target === $("offer")) closeOffer(); });
@@ -319,9 +322,9 @@ async function comeBack() {
 }
 let thanked = false;
 function thank(p, where = $("thanks")) {
-  const link = `${location.origin}/bloomhop/?pass=${p.id}`, b = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy the link for your other devices" });
+  const link = `${location.origin}/?pass=${p.id}`, b = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy the link for your other devices" });
   b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(link); b.textContent = "Copied. Keep it somewhere safe."; } catch { b.textContent = link; } });
-  where.replaceChildren(`Thank you! No name on your films until ${pass.day(p)}. `, b); show(where); thanked = true;
+  where.replaceChildren(`Thank you! Save whatever you make until ${pass.day(p)}. `, b); show(where); thanked = true;
 }
 $("stop").addEventListener("click", () => me.stop?.abort());
 
@@ -332,10 +335,11 @@ $("stop").addEventListener("click", () => me.stop?.abort());
   await Promise.all([document.fonts.load("700 40px Caveat", "Iwo’"), document.fonts.load("800 40px Figtree", PHRASE)]).catch(() => {});
   pass.shop().then(({ open }) => {
     shop = open; const have = pass.read();
-    if (have && !thanked) $("price-line").textContent = `No name on your films until ${pass.day(have)}. Your photo is never uploaded.`;
+    if (have && !thanked) $("price-line").textContent = `Save whatever you make until ${pass.day(have)}. Your photo is never uploaded.`;
     if (!open) return;
-    if (!have && !thanked) $("price-line").textContent = `Free with our name at the end, ${pass.PRICES.week} without it. Your photo is never uploaded.`;
-    $("free-answer").textContent = `Yes, in every style, with “made with bloomhop” at the end of the video. A pass takes our name off: ${pass.PRICES.week} for a week or ${pass.PRICES.year} for a year, paid once.`;
+    if (!have && !thanked) $("price-line").textContent = `Free to make and watch, ${pass.PRICES.week} to save. Your photo is never uploaded.`;
+    $("cost-answer").textContent = `Making and watching is free, in every style. Saving costs ${pass.PRICES.week} for a week or ${pass.PRICES.year} for a year. You pay once and it doesn’t renew.`;
+    $("save-price").textContent = `${pass.PRICES.week} for a week, paid once. Watching is free.`;
     show($("soon"), false); for (const b of document.querySelectorAll("[data-buy]")) show(b);
   });
   if (!(await comeBack().catch((e) => (console.warn(e), false))) && body.dataset.step === "start") await playSample(FIRST);

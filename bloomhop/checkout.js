@@ -4,10 +4,10 @@ import { PRICES, shop } from "./pass.js";
 
 const $ = (id) => document.getElementById(id), ask = new URLSearchParams(location.search);
 const pass = ask.get("pass") === "year" ? "year" : "week";
-const from = /^\/bloomhop\/([a-z-]{1,60}\/)?$/.test(ask.get("from") ?? "") ? ask.get("from") : "/bloomhop/";
+const from = /^\/([a-z-]{1,60}\/)?$/.test(ask.get("from") ?? "") ? ask.get("from") : "/";
 const say = (text) => { $("state").textContent = text; };
 
-$("what").textContent = pass === "year" ? "A whole year without our name" : "A week without our name";
+$("what").textContent = pass === "year" ? "Bloomhop for a year" : "Bloomhop for a week";
 $("days").textContent = pass === "year" ? "365 days" : "7 days";
 $("cost").textContent = PRICES[pass];
 $("pay").textContent = `Pay ${PRICES[pass]}`;

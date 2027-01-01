@@ -15,7 +15,8 @@
   // Bloomhop's two passes at Polar. Their key, POLAR_TOKEN, is a secret and is set in Cloudflare only.
   "vars": {
     "POLAR_WEEK": "11c99238-fb9b-4c57-b181-f7dcc714530a",
-    "POLAR_YEAR": "c4848c1e-ec15-4bc3-8ee7-3c4ca92c800d"
+    "POLAR_YEAR": "c4848c1e-ec15-4bc3-8ee7-3c4ca92c800d",
+    "POLAR_OPEN": "0" // "1" opens the shop on the page
   },
   "d1_databases": [
     {

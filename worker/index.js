@@ -128,6 +128,8 @@ function lexmioApp(request, env, ctx) {
 //   POLAR_TOKEN               secret, set in Cloudflare: an organization access token with checkouts:read and checkouts:write
 //   POLAR_WEEK, POLAR_YEAR    the ids of the two products, in wrangler.jsonc
 //   POLAR_SANDBOX             "1" while trying it with Polar's test environment, which has its own token and products
+//   POLAR_OPEN                "1" once Polar has approved the account, in wrangler.jsonc. Before that, Polar refuses every card,
+//                             so the page keeps the shop closed for everybody except an address that ends in ?try=pass
 // As long as the token is missing, the page says that nothing is on sale yet.
 const PASS_DAYS = { week: 7, year: 365 };
 const PASS_PAGE = /^\/bloomhop\/(?:[a-z-]{1,60}\/)?$/;
@@ -147,7 +149,7 @@ async function polar(env, path, body) {
 }
 
 async function pay(request, url, env) {
-  if (request.method === "GET" || request.method === "HEAD") return answer({ on: selling(env), test: env.POLAR_SANDBOX === "1" });
+  if (request.method === "GET" || request.method === "HEAD") return answer({ on: selling(env) && env.POLAR_OPEN === "1", ready: selling(env), test: env.POLAR_SANDBOX === "1" });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD, POST", "Cache-Control": "no-store" } });
   if (!selling(env)) return answer({ error: "closed" }, 503);
   if (request.headers.get("Origin") !== url.origin && request.headers.get("Sec-Fetch-Site") !== "same-origin") return answer({ error: "origin" }, 403);

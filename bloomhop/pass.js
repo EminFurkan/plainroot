@@ -11,9 +11,11 @@ export function read() {
 function write(pass) { now = pass; try { localStorage.setItem(KEY, JSON.stringify(pass)); } catch {} }
 export const day = (pass) => new Date(pass.until).toLocaleDateString("en-US", { day: "numeric", month: "long", ...(pass.pass === "year" ? { year: "numeric" } : {}) });
 
+// "?try=pass" at the end of the address shows the shop in this tab before it opens to everybody, to test it.
+const trying = (() => { try { if (new URLSearchParams(location.search).get("try") === "pass") sessionStorage.setItem("bloomhop-try", "1"); return sessionStorage.getItem("bloomhop-try") === "1"; } catch { return false; } })();
 export async function selling() {
   if (!/(^|\.)plainrootstudio\.com$|^localhost$/.test(location.hostname)) return false;
-  try { const r = await fetch(PAY); return r.ok && (await r.json()).on === true; } catch { return false; }
+  try { const r = await fetch(PAY), a = r.ok ? await r.json() : {}; return a.on === true || (a.ready === true && trying); } catch { return false; }
 }
 // Opens Polar's page for this pass.
 export async function buy(pass) {

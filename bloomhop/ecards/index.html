@@ -20,54 +20,65 @@
 <meta name="theme-color" content="#0f3029">
 <link rel="stylesheet" href="../style.css">
 <link rel="preload" href="../flowers.webp" as="image">
-<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js">
+<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js"><link rel="modulepreload" href="../front.js">
 </head>
 <body data-step="start" data-look="confetti" data-why="birthday" data-hold="1">
 
 <header class="bar">
   <a class="brand" href="../">bloomhop</a>
-  <nav><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#questions">Questions</a></nav>
+  <nav><a href="../#styles">Styles</a><a href="#prices">Prices</a><a href="#questions">Questions</a><button type="button" class="go" data-pick>Choose a photo</button></nav>
 </header>
 
 <main>
-  <section class="hero" id="top">
-    <div class="say">
-      <h1 id="headline">Ecards with your photo</h1>
-      <p class="lead">Pick a style, add a photo and a name, and send a 12-second animated card with music. No sign-up, and the photo never leaves your phone.</p>
-    </div>
-    <div class="show" id="show">
+  <div class="film" id="film">
+    <div class="rail"><div class="show" id="show">
+
       <div class="stage" id="stage" style="background-image:url(../sample/poster-confetti.webp)">
-        <canvas id="view" width="720" height="1280" role="img" aria-label="A portrait made of flowers"></canvas>
-        <p class="stage-note" id="note" hidden></p>
+        <canvas id="view" width="720" height="1280" role="img" aria-label="A photo of a woman turns into a portrait made of flowers"></canvas>
+        <canvas id="was" width="2" height="2" aria-hidden="true"></canvas>
+        
       </div>
-      <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+      <p class="stage-note" id="note" hidden></p>
+
       <button type="button" class="round close" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="round sound" id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path class="wave" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg></button>
-    </div>
-    <div class="act" id="act">
-      <div class="looks" id="looks" role="group" aria-label="Style"></div>
-      <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
-      <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-      <p class="small" id="price-line">Free for now, with our name at the end. Your photo is never uploaded.</p>
-    </div>
-    <div class="bed" aria-hidden="true"></div>
-  </section>
+    </div></div>
+    <section class="hero" id="top">
+      <div class="slip">
+        <img class="s1" src="../img/rose.webp" width="110" height="110" alt=""><img class="s2" src="../img/five.webp" width="64" height="64" alt=""><img class="s3" src="../img/daisy.webp" width="92" height="92" alt="">
+        <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+        <h1 id="headline">Ecards with your photo</h1>
+        <p class="lead">Pick a style, add a photo and a name, and send a 12-second animated card with music. No sign-up, and the photo never leaves your phone.</p>
+        <div class="act" id="act">
+          <div class="looks" id="looks" role="group" aria-label="Style"></div>
+          <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
+          <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+          <p class="small" id="price-line">Free for now. Your photo is never uploaded.</p>
+        </div>
+      </div>
+    </section>
+    
+  </div>
 
 <section class="band light"><div class="wrap"><h2>Ten styles, one for every reason</h2><p class="intro">Tap one to see it move.</p><div class="picks ten"><button type="button" data-make="confetti"><img src="../img/look-confetti.webp" width="216" height="270" alt="The style Confetti" loading="lazy"><b>Confetti</b><span>Birthdays, graduations, a new job.</span></button><button type="button" data-make="flowers"><img src="../img/look-flowers.webp" width="216" height="270" alt="The style Flowers" loading="lazy"><b>Flowers</b><span>Moms, anniversaries, birthdays.</span></button><button type="button" data-make="bouquet"><img src="../img/look-bouquet.webp" width="216" height="270" alt="The style Bouquet" loading="lazy"><b>Bouquet</b><span>Thank you, get well, sorry. No photo needed.</span></button><button type="button" data-make="hearts"><img src="../img/look-hearts.webp" width="216" height="270" alt="The style Hearts" loading="lazy"><b>Hearts</b><span>Valentine’s Day.</span></button><button type="button" data-make="butterflies"><img src="../img/look-butterflies.webp" width="216" height="270" alt="The style Butterflies" loading="lazy"><b>Butterflies</b><span>A new love, or a best friend.</span></button><button type="button" data-make="words"><img src="../img/look-words.webp" width="216" height="270" alt="The style Your words" loading="lazy"><b>Your words</b><span>A long thank you, or your vows.</span></button><button type="button" data-make="diamonds"><img src="../img/look-diamonds.webp" width="216" height="270" alt="The style Diamonds" loading="lazy"><b>Diamonds</b><span>Engagements and anniversaries.</span></button><button type="button" data-make="stars"><img src="../img/look-stars.webp" width="216" height="270" alt="The style Stars" loading="lazy"><b>Stars</b><span>Miss you, and good night.</span></button><button type="button" data-make="heart"><img src="../img/look-heart.webp" width="216" height="270" alt="The style Languages" loading="lazy"><b>Languages</b><span>Someone far away. No photo needed.</span></button><button type="button" data-make="photos"><img src="../img/look-photos.webp" width="216" height="270" alt="The style Photos" loading="lazy"><b>Photos</b><span>A birthday with a zero, or a farewell.</span></button></div></div></section><section class="band" id="how"><div class="wrap"><h2>Ready in a minute</h2><ol class="steps"><li><img src="../img/rose.webp" width="110" height="110" alt=""><h3>Pick a style</h3><p>After the first card you can tap through the other styles with the same photo.</p></li><li><img src="../img/daisy.webp" width="110" height="110" alt=""><h3>Add a photo and a name</h3><p>Say what it’s for, or change both lines on the card.</p></li><li><img src="../img/peony.webp" width="110" height="110" alt=""><h3>Save and send</h3><p>You get a video. Send it in any chat, or attach it to an email. It opens on any phone or computer.</p></li></ol></div></section><section class="band light"><div class="wrap"><h2>What to write in it</h2><p class="intro">A few lines to borrow.</p><div class="scroll"><table class="lines"><thead><tr><th>For</th><th>On the card</th><th>Below it, small</th></tr></thead><tbody><tr><th scope="row">Birthday</th><td>Happy birthday, Grandpa</td><td>81 and still faster than me</td></tr><tr><th scope="row">Birthday</th><td>Happy birthday, Zoe</td><td>same age as last year, I won’t tell</td></tr><tr><th scope="row">Valentine’s Day</th><td>Be my Valentine, Ana</td><td>yes, again</td></tr><tr><th scope="row">Love</th><td>I love you, Sam</td><td>even before coffee</td></tr><tr><th scope="row">Thank you</th><td>Thank you, Coach</td><td>for every rainy Tuesday</td></tr><tr><th scope="row">Miss you</th><td>I miss you, Grandma</td><td>and your kitchen</td></tr><tr><th scope="row">Graduation</th><td>You did it, Maya</td><td>we never doubted it</td></tr><tr><th scope="row">New job</th><td>Good luck, Ben</td><td>they are lucky to have you</td></tr><tr><th scope="row">Sorry</th><td>I’m sorry, Leo</td><td>I’ll do the dishes all week</td></tr></tbody></table></div></div></section><section class="band light"><div class="wrap"><h2>How this differs from an ecard club</h2><ul class="ideas"><li>Ecard clubs usually cost $24 to $36 a year. Here it’s $4.99 for a week or $19.99 for a year, paid once. You see your card before you pay.</li><li>A club sends an email with a link. Here you get the video itself, and you send it in the chat you already use.</li><li>Your photo is in the card, and it stays on your phone.</li></ul></div></section>
   <section class="band light" id="prices">
-    <div class="wrap">
-      <h2>What it costs</h2>
-      <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
-      <div class="prices">
-        <div><h3>Make and watch</h3><p class="cost">$0</p><p>All ten styles, with your own photo and your own words, as often as you like.</p></div>
-        <div><h3>A week</h3><p class="cost">$4.99</p><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></div>
-        <div><h3>A whole year</h3><p class="cost">$19.99</p><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></div>
+    <div class="wrap aside">
+      <div>
+        <h2>What it costs</h2>
+        <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
+        <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
       </div>
-      <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="../refunds">How refunds work</a></p>
-      <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
+      <div>
+        <ul class="tariff">
+          <li><div class="line"><h3>Make and watch</h3><b class="cost">$0</b></div><p>All ten styles, with your own photo and your own words, as often as you like.</p></li>
+          <li><div class="line"><h3>Save them, for a week</h3><b class="cost">$4.99</b></div><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></li>
+          <li><div class="line"><h3>Save them, for a whole year</h3><b class="cost">$19.99</b></div><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></li>
+        </ul>
+        <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="../refunds">How refunds work</a></p>
+      </div>
     </div>
   </section>
-<section class="band" id="questions"><div class="wrap narrow"><h2>Questions</h2><details open><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details><details><summary>Do I need to sign up?</summary><p>No. No account, no app and no email address.</p></details><details><summary>How do I send it by email?</summary><p>Save the video and attach it. It’s 15 to 20 MB, which most email services take.</p></details><details><summary>Can I schedule it?</summary><p>Make it now, keep the video in your photos, and send it when the day comes.</p></details><details><summary>Does the other person need an app?</summary><p>No. It’s a normal video.</p></details><details><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, draws the film and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></section>
+<section class="band" id="questions"><div class="wrap aside"><h2>Questions</h2><div><details open><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details><details><summary>Do I need to sign up?</summary><p>No. No account, no app and no email address.</p></details><details><summary>How do I send it by email?</summary><p>Save the video and attach it. It’s 15 to 20 MB, which most email services take.</p></details><details><summary>Can I schedule it?</summary><p>Make it now, keep the video in your photos, and send it when the day comes.</p></details><details><summary>Does the other person need an app?</summary><p>No. It’s a normal video.</p></details><details><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, draws the film and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></div></section>
 </main>
 
 <!-- Who is it for: shown while the photo is being prepared -->
@@ -121,7 +132,9 @@
   </form>
 </div>
 
-<footer><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../digital-bouquet/">Digital bouquet</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../photo-mosaic/">Photo mosaic</a> <a href="../i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../refunds">Refunds</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+<div class="stick"><button type="button" class="go" data-pick>Choose a photo</button></div>
+
+<footer><div class="last"><h2>Somebody’s birthday is coming up</h2><p>There’s always one. It takes about a minute.</p><button type="button" class="go" data-pick>Choose a photo</button></div><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../digital-bouquet/">Digital bouquet</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../photo-mosaic/">Photo mosaic</a> <a href="../i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../refunds">Refunds</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
 
 <script type="module" src="../app.js"></script>
 </body>

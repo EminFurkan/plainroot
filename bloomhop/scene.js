@@ -11,18 +11,24 @@ const HEAD = "#version 300 es\nprecision highp float;\nprecision highp int;\n";
 // Flowers: each opens at its own time, turns while it opens, then sways.
 const FLOWER_VS = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec3 c;
-uniform float t; uniform vec4 cam; uniform float still;
+uniform float t; uniform float w; uniform float gale; uniform vec4 cam; uniform vec4 fr; uniform vec4 hand; uniform float still;
 out vec2 uv; flat out vec2 cell; out vec3 colour; out float alpha; out float light;
+float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 void main(){
-  vec2 at=a.xy; float size=a.z, turn=a.w, kind=b.x; colour=b.yzw; float born=c.x, life=c.y, part=c.z;
+  vec2 at=a.xy; float size=a.z, turn=a.w, kind=b.x; colour=b.yzw; float born=c.x, life=c.y, part=c.z, spin=0.; vec2 off=vec2(0.);
   float u=clamp((t-born)/life,0.,1.), s=max(1.+2.5*pow(u-1.,3.)+1.5*pow(u-1.,2.),0.);
+  if(gale>.5&&part<.5&&still<.5){ // on the front page the garden blows in from the left and lands
+    float r=h1(at), r2=h1(at.yx+37.7), g=.5+clamp((at.x-fr.x)/fr.z,0.,1.)*1.9+(1.-at.y/${H}.)*.9+r*.8, f=clamp((t-g+1.5)/1.5,0.,1.), e=1.-pow(1.-f,2.4);
+    off=(1.-e)*vec2(-(fr.z*.55+620.*r),(r2-.5)*640.-150.)+vec2(0.,sin(f*5.+r*6.28)*70.*(1.-e)); spin=(1.-e)*(r-.5)*15.; u=f; s=mix(2.1,1.,e); born=g-.6;
+  }
   if(still>.5){ u=1.; s=1.; }
-  float sw=still>.5?0.:clamp((t-born-.4)/1.2,0.,1.), br=sin(2.0735*t-at.x*.011-at.y*.006), amp=(part>2.5?.25:1.)*clamp(size/26.,.35,1.6);
-  vec2 p=vec2((at.x+sw*br*amp*1.5-cam.x)*cam.z+cam.w,(at.y+sw*cos(1.8221*t-at.x*.013)*amp*.8-cam.y)*cam.z+cam.y);
-  float an=turn+(1.-u)*1.5+sw*br*.07*amp, h=size*s*cam.z/.8*1.02; vec2 q=corner*h;
+  float sw=still>.5?0.:clamp((t-born-.4)/1.2,0.,1.), br=sin(2.0735*w-at.x*.011-at.y*.006), amp=(part>2.5?.25:1.)*clamp(size/26.,.35,1.6);
+  vec2 p=vec2((at.x+off.x+sw*br*amp*1.5-cam.x)*cam.z+cam.w,(at.y+off.y+sw*cos(1.8221*w-at.x*.013)*amp*.8-cam.y)*cam.z+cam.y);
+  vec2 from=p-hand.xy; float push=still>.5?0.:hand.z*exp(-dot(from,from)/(hand.w*hand.w))*clamp(size/24.,.25,1.3); p+=from/max(length(from),1.)*push;
+  float an=turn+(1.-u)*1.5+sw*br*.07*amp+spin+push*.012, h=size*s*cam.z/.8*1.02; vec2 q=corner*h;
   q=vec2(q.x*cos(an)-q.y*sin(an),q.x*sin(an)+q.y*cos(an));
   uv=corner*1.02+.5; cell=vec2(mod(kind,5.),floor(kind/5.)); alpha=u<=0.?0.:clamp(u*3.,0.,1.)*(still>.5?c.x:1.); light=1.+.035*br*sw;
-  gl_Position=u<=0.?vec4(2.,2.,2.,1.):vec4((p+q)/vec2(${W}.,${H}.)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+  gl_Position=u<=0.?vec4(2.,2.,2.,1.):vec4((p+q-fr.xy)/fr.zw*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
 const FLOWER_FS = HEAD + `
 uniform sampler2D art; uniform float shade; in vec2 uv; flat in vec2 cell; in vec3 colour; in float alpha; in float light; out vec4 o;
@@ -34,7 +40,7 @@ void main(){
 // Butterflies, diamonds, hearts, stars and confetti: the same pieces-on-a-portrait idea, each with its own way to arrive.
 const PIECE_VS = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec3 c;
-uniform float t; uniform vec4 cam; uniform float still; uniform int move;
+uniform float t; uniform float w; uniform vec4 cam; uniform vec4 fr; uniform vec4 hand; uniform float still; uniform int move;
 out vec2 uv; flat out vec2 cell; out vec3 colour; out float alpha; out float light; flat out float seed;
 float h1(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 void main(){
@@ -43,20 +49,21 @@ void main(){
   if(still>.5){ alpha=c.x; sx=c.y; u=1.; light=1.; }
   else if(move==1){ // hearts fall like leaves
     off=vec2(sin(u*7.+r*6.28)*70.*(1.-e),-(1.-e)*(950.+500.*r)); an+=(1.-e)*(r-.5)*7.; sx=mix(cos((1.-u)*(6.+6.*r)),1.,smoothstep(.7,1.,u)); s=mix(1.6,1.,e);
-    float beat=smoothstep(6.,7.,t)*pow(max(0.,sin(t*2.6-length(at-vec2(360.,470.))*.006)),8.); s*=1.+.16*beat; light=1.+.18*beat;
+    float beat=smoothstep(6.,7.,t)*pow(max(0.,sin(w*2.6-length(at-vec2(360.,470.))*.006)),8.); s*=1.+.16*beat; light=1.+.18*beat;
   } else if(move==2){ // butterflies fly in from all sides and settle
     float th=r*6.2832; vec2 d=vec2(cos(th),sin(th)*.8-.35); off=d*(780.+320.*r2)*(1.-e)+vec2(-d.y,d.x)*sin(u*8.+r*6.)*80.*(1.-e);
-    float flap=abs(cos(t*(12.+5.*r)+r*6.28)), rest=1.-(part>2.5?.07:.36)*(.5+.5*sin(t*(1.7+1.6*r)+r*6.28)); sx=mix(mix(.22,1.,flap),rest,smoothstep(.86,1.,u)); an+=(1.-e)*(r-.5)*5.; s=mix(2.,1.,e);
+    float flap=abs(cos(w*(12.+5.*r)+r*6.28)), rest=1.-(part>2.5?.07:.36)*(.5+.5*sin(w*(1.7+1.6*r)+r*6.28)); sx=mix(mix(.22,1.,flap),rest,smoothstep(.86,1.,u)); an+=(1.-e)*(r-.5)*5.; s=mix(2.,1.,e);
   } else if(move==4){ // diamonds pour down and bounce once
     float q=u<.62?1.-(u/.62)*(u/.62):.055*(1.-pow((u-.81)/.19,2.)); off=vec2((r-.5)*90.*(1.-e),-q*1200.); an+=(1.-u)*(r-.5)*9.; light=part>2.5?.35:1.;
   } else if(move==5){ // confetti shoots up from below, then comes down
     vec2 from=vec2(360.+(r-.5)*160.,1340.); off=mix(from,at,e)-at+vec2((r2-.5)*460.*sin(3.1416*u),-(380.+560.*r)*sin(3.1416*u)); sx=mix(cos(u*(14.+10.*r)),1.,smoothstep(.82,1.,u)); an+=(1.-u)*(r2-.5)*16.; s=mix(1.8,1.,e);
   } else { // stars swirl and close on the face
-    vec2 d=at-vec2(360.,470.); float k=1.-e, g=k*(1.9+.8*r)*(.5+320./(length(d)+300.)); off=mat2(cos(g),sin(g),-sin(g),cos(g))*d*(1.+k*(1.1+1.3*r))-d; alpha=clamp(u*4.,0.,1.)*(.4+.6*e); light=.80+.24*sin(t*(1.4+3.2*r)+r2*40.); s=mix(.75,1.,e);
+    vec2 d=at-vec2(360.,470.); float k=1.-e, g=k*(1.9+.8*r)*(.5+320./(length(d)+300.)); off=mat2(cos(g),sin(g),-sin(g),cos(g))*d*(1.+k*(1.1+1.3*r))-d; alpha=clamp(u*4.,0.,1.)*(.4+.6*e); light=.80+.24*sin(w*(1.4+3.2*r)+r2*40.); s=mix(.75,1.,e);
   }
   vec2 p=vec2((at.x+off.x-cam.x)*cam.z+cam.w,(at.y+off.y-cam.y)*cam.z+cam.y), q=corner*(size*s*cam.z/.8*1.02); q.x*=sx;
+  vec2 from=p-hand.xy; float push=still>.5?0.:hand.z*exp(-dot(from,from)/(hand.w*hand.w))*clamp(size/24.,.25,1.3); p+=from/max(length(from),1.)*push; an+=push*.012;
   q=vec2(q.x*cos(an)-q.y*sin(an),q.x*sin(an)+q.y*cos(an)); uv=corner*1.02+.5; cell=vec2(mod(kind,5.),floor(kind/5.));
-  gl_Position=alpha<=0.?vec4(2.,2.,2.,1.):vec4((p+q)/vec2(${W}.,${H}.)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+  gl_Position=alpha<=0.?vec4(2.,2.,2.,1.):vec4((p+q-fr.xy)/fr.zw*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
 const PIECE_FS = HEAD + `
 uniform sampler2D art; uniform float shade; uniform vec3 accent; uniform int move; uniform float t; in vec2 uv; flat in vec2 cell; in vec3 colour; in float alpha; in float light; flat in float seed; out vec4 o;
@@ -71,39 +78,39 @@ void main(){
 // Words on a puffy heart that turns and beats.
 const HEART_VS = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec3 c;
-uniform float t; uniform float turn; uniform vec3 cam; uniform vec2 grid; uniform float ratio; out vec2 uv; flat out vec2 cell; out vec3 colour; out float alpha;
+uniform float t; uniform float turn; uniform vec4 fr; uniform vec3 cam; uniform vec2 grid; uniform float ratio; out vec2 uv; flat out vec2 cell; out vec3 colour; out float alpha;
 void main(){
   float u=clamp((t-c.x)/c.y,0.,1.), e=1.-pow(1.-u,3.), beat=smoothstep(5.2,6.,t)*(pow(max(0.,sin(t*3.6)),10.)+.5*pow(max(0.,sin(t*3.6-.9)),10.));
   vec3 p=a.xyz*(1.+.055*beat)*(1.+(1.-e)*1.5), q=vec3(p.x*cos(turn)+p.z*sin(turn),p.y,-p.x*sin(turn)+p.z*cos(turn));
   float f=900./(900.-q.z), h=a.w*f*cam.z; vec2 at=cam.xy+q.xy*f*cam.z+corner*vec2(h*ratio,h);
   uv=corner+.5; cell=vec2(mod(b.x,grid.x),floor(b.x/grid.x)); colour=b.yzw*mix(.2,1.12,smoothstep(-90.,110.,q.z))*(1.+.35*beat); alpha=e;
-  gl_Position=u<=0.?vec4(2.,2.,2.,1.):vec4(at/vec2(${W}.,${H}.)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+  gl_Position=u<=0.?vec4(2.,2.,2.,1.):vec4((at-fr.xy)/fr.zw*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
 // Small photos in a grid; from far away each takes the colour of its spot in the big picture.
 const TILE_VS = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec3 c;
-uniform vec4 cam; uniform vec2 grid; out vec2 uv; flat out vec2 cell; out vec3 colour; out vec2 spot; flat out float strong;
+uniform vec4 cam; uniform vec4 fr; uniform vec2 grid; out vec2 uv; flat out vec2 cell; out vec3 colour; out vec2 spot; flat out float strong;
 void main(){ vec2 p=vec2((a.x-cam.x)*cam.z+cam.w,(a.y-cam.y)*cam.z+cam.y)+corner*a.z*cam.z*mix(1.01,.97,smoothstep(3.,9.,cam.z)); uv=corner+.5; spot=(a.xy+corner*a.z)/vec2(${W}.,${H}.); strong=c.x; cell=vec2(mod(b.x,grid.x),floor(b.x/grid.x)); colour=b.yzw;
-  gl_Position=vec4(p/vec2(${W}.,${H}.)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.); }`;
+  gl_Position=vec4((p-fr.xy)/fr.zw*vec2(2.,-2.)+vec2(-1.,1.),0.,1.); }`;
 const TILE_FS = HEAD + `
 uniform sampler2D art; uniform sampler2D face; uniform vec2 grid; uniform float far; in vec2 uv; flat in vec2 cell; in vec3 colour; in vec2 spot; flat in float strong; out vec4 o;
 void main(){ vec3 x=texture(art,(cell+clamp(uv,.01,.99))/grid).rgb; float l=dot(x,vec3(.299,.587,.114)); vec3 f=mix(colour,texture(face,spot).rgb,.7); o=vec4(mix(x,f*(.62+.76*l),far*strong),1.); }`;
 // Letters: the same idea, flat and glowing.
 const LETTER_VS = HEAD + `
 layout(location=0) in vec2 corner; layout(location=1) in vec4 a; layout(location=2) in vec4 b; layout(location=3) in vec3 c;
-uniform float t; uniform vec4 cam; uniform vec2 grid; out vec2 uv; flat out vec2 cell; out vec3 colour; out float alpha;
+uniform float t; uniform vec4 cam; uniform vec4 fr; uniform vec2 grid; out vec2 uv; flat out vec2 cell; out vec3 colour; out float alpha;
 void main(){
   float u=clamp((t-c.x)/c.y,0.,1.), wave=.5+.5*sin(1.9*t-a.x*.012-a.y*.009);
   vec2 p=vec2((a.x-cam.x)*cam.z+cam.w,(a.y-cam.y)*cam.z+cam.y)+corner*a.z*cam.z;
   p.y+=(1.-u)*(1.-u)*6.*cam.z; uv=corner+.5; cell=vec2(mod(b.x,grid.x),floor(b.x/grid.x)); colour=b.yzw*(.90+.16*wave*step(6.5,t)); alpha=u;
-  gl_Position=u<=0.?vec4(2.,2.,2.,1.):vec4(p/vec2(${W}.,${H}.)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
+  gl_Position=u<=0.?vec4(2.,2.,2.,1.):vec4((p-fr.xy)/fr.zw*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);
 }`;
 const LETTER_FS = HEAD + `
 uniform sampler2D art; uniform vec2 grid; in vec2 uv; flat in vec2 cell; in vec3 colour; in float alpha; out vec4 o;
 void main(){ float a=texture(art,(cell+clamp(uv,.01,.99))/grid).r*alpha; o=vec4(colour*a,a); }`;
 // Whole-picture layers: paper, night, glow, captions, the card, darker corners.
-const LAYER_VS = HEAD + `layout(location=0) in vec2 corner; uniform vec4 box; out vec2 uv; out vec2 px;
-void main(){ uv=corner+.5; px=box.xy+uv*box.zw; gl_Position=vec4(px/vec2(${W}.,${H}.)*vec2(2.,-2.)+vec2(-1.,1.),0.,1.); }`;
+const LAYER_VS = HEAD + `layout(location=0) in vec2 corner; uniform vec4 box; uniform vec4 fr; out vec2 uv; out vec2 px;
+void main(){ uv=corner+.5; px=box.xy+uv*box.zw; gl_Position=vec4((px-fr.xy)/fr.zw*vec2(2.,-2.)+vec2(-1.,1.),0.,1.); }`;
 const LAYER_FS = HEAD + `uniform sampler2D art; uniform int what; uniform float alpha; uniform vec4 cam; in vec2 uv; in vec2 px; out vec4 o;
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
@@ -117,6 +124,8 @@ void main(){
   else if(what==8){ float g=(n(px*.9)-.5)*.020+(n(px*.018)-.5)*.022; o=vec4(vec3(.985,.895,.890)+g,1.); }
   else if(what==10){ float d=distance(px,vec2(360.,470.)); o=vec4(vec3(.42,.05,.13)*exp(-pow(d/300.,2.))*alpha,0.); }
   else if(what==9){ float g=(n(px*.9)-.5)*.018+(n(px*.018)-.5)*.018; o=vec4(vec3(.988,.968,.925)+g,1.); }
+  else if(what==11){ float d=distance(px,vec2(360.,470.))/820., e=smoothstep(0.,150.,px.x)*(1.-smoothstep(570.,720.,px.x)); o=vec4(mix(vec3(.105,.045,.095),vec3(.035,.014,.045),clamp(d,0.,1.)),1.)*(1.-e); }
+  else if(what==12){ vec2 d=(uv-.5)*2.; o=vec4(vec3(1.-.13*clamp(length(d)-.75,0.,1.)),1.); }
   else if(what==3){ vec2 d=vec2((px.x-360.)/576.,(px.y-640.)/896.); o=vec4(vec3(1.-.20*clamp(length(d)-.55,0.,1.)),1.); }
   else { vec2 q=vec2((px.x-cam.w)/cam.z+cam.x,(px.y-cam.y)/cam.z+cam.y)/vec2(720.,1280.); vec3 c=(q.x<0.||q.y<0.||q.x>1.||q.y>1.)?vec3(0.):texture(art,q).rgb; o=vec4(c*alpha,0.); }
 }`;
@@ -141,6 +150,7 @@ export async function makeStage(view, files) {
     gl.bindVertexArray(null);
     return { vao, count: 0, set(data, use) { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, use || gl.STATIC_DRAW); this.count = data.length / FIELDS; } };
   };
+  let fr = [0, 0, W, H], wind = null, gale = 0, hand = [0, 0, 0, 1]; // the part of the picture on the canvas, the clock of the wind when it isn't the film's, and a hand that parts the flowers
   const plain = gl.createVertexArray(); gl.bindVertexArray(plain); gl.bindBuffer(gl.ARRAY_BUFFER, square); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   const texture = (source, { mip = false, w, h, deepest = 5 } = {}) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -163,31 +173,32 @@ export async function makeStage(view, files) {
   const flowers = await pieceSheet(files.flowers);
   let pieces = null, loading = null; // loaded when one of the other styles is used for the first time
 
-  const many = group(), few = group(), corners = group(), letters = group();
+  const many = group(), few = group(), corners = group(), letters = group(), field = group(); // field: what grows beside the picture when the canvas shows more than it
   let plan = null, words = null, art = {}, extra = {}; // extra: pictures that belong to one style, such as the paper of the bouquet
   const LEAF = KINDS.leaf[0] + 1, ROSE = KINDS.rose[0];
 
   // Loose petals in the wind.
   const d = dice(5), petals = Array.from({ length: 46 }, () => ({ x: d.between(-900, W), y: d.between(-60, H * 0.95), v: d.between(120, 230), s: d.between(13, 30), w: d.between(0, 6.28), c: d.pick([[1, 0.72, 0.72], [1, 0.92, 0.86], [0.95, 0.42, 0.46], [0.99, 0.8, 0.62]]) }));
 
-  const layerDraw = (what, { tex = null, alpha = 1, box = [0, 0, W, H], cam = [0, 0, 1, 0], mode = "over" } = {}) => {
-    gl.useProgram(layer.p); gl.bindVertexArray(plain);
+  const GROUND = new Set([0, 1, 3, 5, 6, 7, 8, 9, 10, 11]); // these fill the canvas, whatever part of the picture it shows
+  const layerDraw = (what, { tex = null, alpha = 1, box = GROUND.has(what) ? fr : [0, 0, W, H], cam = [0, 0, 1, 0], mode = "over" } = {}) => {
+    gl.useProgram(layer.p); gl.uniform4f(layer.at.fr, ...fr); gl.bindVertexArray(plain);
     if (mode === "times") gl.blendFunc(gl.ZERO, gl.SRC_COLOR); else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (tex) gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.uniform1i(layer.at.what, what); gl.uniform1f(layer.at.alpha, alpha); gl.uniform4f(layer.at.box, ...box); gl.uniform4f(layer.at.cam, ...cam);
+    gl.uniform1i(layer.at.what, what === 3 && fr[2] > W ? 12 : what); gl.uniform1f(layer.at.alpha, alpha); gl.uniform4f(layer.at.box, ...box); gl.uniform4f(layer.at.cam, ...cam);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   const flowerDraw = (set, t, cam, still = 0, shade = 0.55) => {
     if (!set.count) return;
     gl.useProgram(flower.p); gl.bindVertexArray(set.vao); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, flowers);
-    gl.uniform1f(flower.at.t, t); gl.uniform4f(flower.at.cam, ...cam); gl.uniform1f(flower.at.still, still); gl.uniform1f(flower.at.shade, shade);
+    gl.uniform1f(flower.at.t, t); gl.uniform1f(flower.at.w, wind ?? t); gl.uniform1f(flower.at.gale, gale); gl.uniform4f(flower.at.fr, ...fr); gl.uniform4f(flower.at.hand, ...hand); gl.uniform4f(flower.at.cam, ...cam); gl.uniform1f(flower.at.still, still); gl.uniform1f(flower.at.shade, shade);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, set.count);
   };
   const MOVE = { hearts: 1, butterflies: 2, stars: 3, diamonds: 4, confetti: 5 };
   const pieceDraw = (set, t, cam, name, still = 0, shade = 0.5) => {
     if (!set.count) return;
     gl.useProgram(piece.p); gl.bindVertexArray(set.vao); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, pieces);
-    gl.uniform1f(piece.at.t, t); gl.uniform4f(piece.at.cam, ...cam); gl.uniform1f(piece.at.still, still); gl.uniform1i(piece.at.move, MOVE[name]); gl.uniform1f(piece.at.shade, shade); gl.uniform3f(piece.at.accent, 0.13, 0.07, 0.1);
+    gl.uniform1f(piece.at.t, t); gl.uniform1f(piece.at.w, wind ?? t); gl.uniform4f(piece.at.fr, ...fr); gl.uniform4f(piece.at.hand, ...hand); gl.uniform4f(piece.at.cam, ...cam); gl.uniform1f(piece.at.still, still); gl.uniform1i(piece.at.move, MOVE[name]); gl.uniform1f(piece.at.shade, shade); gl.uniform3f(piece.at.accent, 0.13, 0.07, 0.1);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, set.count);
   };
   const one = (x, y, size, turn, cell, colour, alpha = 1, wide = 1) => [x, y, size, turn, cell, ...colour, alpha, wide, 0];
@@ -231,12 +242,12 @@ export async function makeStage(view, files) {
     layerDraw(0);
     const [fx, fy0] = plan.focus, fy = fy0 + 40, z = 1.17 + closer(t) - 0.17 * ease((t - 3.4) / 4.2) + 0.055 * ease((t - 8.6) / 4.4), mid = fx + (W / 2 - fx) * ease((t - 3) / 3), cam = [fx, fy, z, mid];
     opening(t, "flowers", cam);
-    flowerDraw(many, t, cam);
+    flowerDraw(field, t, cam); flowerDraw(many, t, cam);
     // The first rose opens alone, then flies to its place; after a photo it is the last one to open. Petals drift past.
     const out = [], a = clamp((t + 0.45) / 1.05, 0, 1), m = ease((t - 2.55) / 1.35), ex = (plan.rose[0] - fx) * z + mid, ey = (plan.rose[1] - fy) * z + fy;
     if (open) { const q = clamp((t - 5.9) / 0.7, 0, 1); if (q > 0) out.push(...row(ex, ey, plan.roseSize * z * Math.max(0, spring(q)), 2.55 - (1 - q) * 1.2 + 0.03 * Math.sin(t * 1.7), ROSE, [0.93, 0.25, 0.33])); }
     else out.push(...row(W / 2 + (ex - W / 2) * m, 560 + (ey - 560) * m - 90 * Math.sin(Math.PI * m), 455 * Math.max(0, spring(a, 1.1)) * (1 + 0.012 * Math.sin(t * 2.2)) * (1 - m) + plan.roseSize * z * m, 0.35 - (1 - a) * 1.3 + m * 2.2 + 0.03 * Math.sin(t * 1.7), ROSE, [0.93, 0.25, 0.33]));
-    if (t > 6.2) { const s = t - 6.2, q = clamp(s, 0, 1) * (1 - clamp((t - 11.6) / 1, 0, 1) * 0.4); for (const p of petals) { const x = p.x + p.v * s * 1.15; if (x > -40 && x < W + 40) out.push(...row(x, p.y + 34 * Math.sin(s * 1.5 + p.w) + s * 16, p.s * (0.55 + 0.45 * Math.abs(Math.cos(s * 2.1 + p.w))), p.w + s * 1.8, LEAF, p.c, 0.95 * q)); } }
+    if (t > 6.2) { const s = t - 6.2, q = clamp(s, 0, 1) * (1 - clamp((t - 11.6) / 1, 0, 1) * 0.4); for (const p of petals) { const x = p.x + p.v * s * 1.15; if (x > fr[0] - 40 && x < fr[0] + fr[2] + 40) out.push(...row(x, p.y + 34 * Math.sin(s * 1.5 + p.w) + s * 16, p.s * (0.55 + 0.45 * Math.abs(Math.cos(s * 2.1 + p.w))), p.w + s * 1.8, LEAF, p.c, 0.95 * q)); } }
     if (out.length) { few.set(new Float32Array(out), gl.DYNAMIC_DRAW); flowerDraw(few, t, [0, 0, 1, 0], 1, 0.4); }
     layerDraw(3, { mode: "times" });
     const a1 = ease((t - 0.1) / 0.45) * (1 - ease((t - 1.75) / 0.3)), a2 = ease((t - 2.05) / 0.35) * (1 - ease((t - 3.35) / 0.45));
@@ -259,7 +270,7 @@ export async function makeStage(view, files) {
     layerDraw(look.ground);
     const [fx, fy0] = plan.focus, fy = fy0 + 40, z = 1.15 + closer(t) - 0.15 * ease((t - 3.2) / 3.6) + 0.055 * ease((t - 8.6) / 4.4), mid = fx + (W / 2 - fx) * ease((t - 3) / 3), cam = [fx, fy, z, mid];
     opening(t, name, cam);
-    pieceDraw(many, t, cam, name, 0, name === "diamonds" ? 0.75 : 0.5);
+    for (const set of [field, many]) pieceDraw(set, t, cam, name, 0, name === "diamonds" ? 0.75 : 0.5);
     const out = [], a = clamp((t + 0.45) / 1.05, 0, 1), m = ease((t - 2.2) / 1.1), fade = 1 - ease((t - 2.6) / 0.9);
     if (fade > 0 && !open) {
       const x = W / 2 + 60 * m * (name === "butterflies" ? 4 : 0), y = 560 - m * (name === "confetti" ? -500 : name === "hearts" ? 40 : 320);
@@ -309,7 +320,7 @@ export async function makeStage(view, files) {
     layerDraw(10, { alpha: ease((t - 2.6) / 2) * (1 + 0.5 * Math.pow(Math.max(0, Math.sin(t * 3.6)), 10) * ease((t - 5.2) / 0.8)) });
     const k = ease((t - 2.1) / 3.4), z = Math.exp(Math.log(5) * (1 - k)) * (1 + 0.05 * ease((t - 8.6) / 4.4)), cam = [360, 560 + (470 - 560) * k, z];
     gl.useProgram(heart.p); gl.bindVertexArray(letters.vao); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.bindTexture(gl.TEXTURE_2D, extra.phrases);
-    gl.uniform1f(heart.at.t, t); gl.uniform1f(heart.at.turn, 0.78 * Math.sin((t - 2.1) * 0.62) * ease((t - 2.1) / 2.4)); gl.uniform3f(heart.at.cam, ...cam); gl.uniform2f(heart.at.grid, ...plan.grid); gl.uniform1f(heart.at.ratio, plan.ratio);
+    gl.uniform1f(heart.at.t, t); gl.uniform4f(heart.at.fr, ...fr); gl.uniform1f(heart.at.turn, 0.78 * Math.sin((t - 2.1) * 0.62) * ease((t - 2.1) / 2.4)); gl.uniform3f(heart.at.cam, ...cam); gl.uniform2f(heart.at.grid, ...plan.grid); gl.uniform1f(heart.at.ratio, plan.ratio);
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, letters.count);
     layerDraw(3, { mode: "times" });
     captions(t); card(t, "hearts"); mark(t);
@@ -319,10 +330,10 @@ export async function makeStage(view, files) {
     const k = ease((t - 2) / 4.8), z = Math.exp(Math.log(plan.near) * (1 - k)) * (1 + 0.05 * ease((t - 8.6) / 4.4)), f = plan.focus, cam = [f[0], f[1], z, f[0]], wide = plan.step * z;
     gl.useProgram(tile.p); gl.bindVertexArray(letters.vao); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, extra.tiles);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, extra.face); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(tile.at.face, 1);
-    gl.uniform4f(tile.at.cam, ...cam); gl.uniform2f(tile.at.grid, ...plan.grid); gl.uniform1f(tile.at.far, 0.9 * (1 - clamp((Math.log(wide) - Math.log(16)) / (Math.log(90) - Math.log(16)), 0, 1)));
+    gl.uniform4f(tile.at.cam, ...cam); gl.uniform4f(tile.at.fr, ...fr); gl.uniform2f(tile.at.grid, ...plan.grid); gl.uniform1f(tile.at.far, 0.9 * (1 - clamp((Math.log(wide) - Math.log(16)) / (Math.log(90) - Math.log(16)), 0, 1)));
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, letters.count);
     const near = clamp((wide - 190) / 200, 0, 1); if (near > 0) layerDraw(2, { tex: extra.first, alpha: near, box: [(plan.start[0] - f[0]) * z + f[0] - wide / 2, (plan.start[1] - f[1]) * z + f[1] - wide / 2, wide, wide] });
-    layerDraw(3, { mode: "times" });
+    if (fr[2] > W) layerDraw(11); layerDraw(3, { mode: "times" });
     captions(t); card(t); mark(t);
   }
   function captions(t) { const a1 = ease((t - 0.1) / 0.45) * (1 - ease((t - 1.85) / 0.3)), a2 = ease((t - 2.15) / 0.35) * (1 - ease((t - 3.9) / 0.45)); if (a1 > 0) layerDraw(2, { tex: art.one, alpha: a1 }); if (a2 > 0) layerDraw(2, { tex: art.two, alpha: a2 }); }
@@ -332,8 +343,8 @@ export async function makeStage(view, files) {
     const k = ease((t - 2.25) / 4.6), z = Math.exp(Math.log(words.near) * (1 - k)) * (1 + 0.05 * ease((t - 8.6) / 4.4)), f = words.focus, cam = [f[0], f[1], z, f[0] + (W / 2 - f[0]) * ease((t - 2.3) / 3) * 0];
     layerDraw(4, { tex: words.glow, alpha: 0.42 * ease((t - 3.6) / 2.6), cam });
     gl.useProgram(letter.p); gl.bindVertexArray(letters.vao); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, words.art);
-    gl.uniform1f(letter.at.t, t); gl.uniform4f(letter.at.cam, ...cam); gl.uniform2f(letter.at.grid, ...words.grid); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, letters.count);
-    layerDraw(3, { mode: "times" });
+    gl.uniform1f(letter.at.t, t); gl.uniform4f(letter.at.fr, ...fr); gl.uniform4f(letter.at.cam, ...cam); gl.uniform2f(letter.at.grid, ...words.grid); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, letters.count);
+    if (fr[2] > W) layerDraw(11); layerDraw(3, { mode: "times" });
     const a1 = ease((t - 0.1) / 0.45) * (1 - ease((t - 1.85) / 0.3)), a2 = ease((t - 2.25) / 0.35) * (1 - ease((t - 4.35) / 0.45));
     if (a1 > 0) layerDraw(2, { tex: art.one, alpha: a1 }); if (a2 > 0) layerDraw(2, { tex: art.two, alpha: a2 });
     card(t); mark(t);
@@ -352,16 +363,21 @@ export async function makeStage(view, files) {
     // The photo to start with, from openingPicture(); null for a film that starts with a single piece.
     opening(o) { if (open) gl.deleteTexture(open.tex); open = o && { tex: texture(o.picture), box: o.box, closer: o.closer }; },
     captions({ one, two, card: cd, mark: mk, sign: sg, cover: cv }) { for (const k of Object.keys(art)) gl.deleteTexture(art[k]); art = { one: texture(one), two: texture(two), card: texture(cd), mark: mk && texture(mk), sign: sg && texture(sg), cover: cv && texture(cv) }; },
+    // Shows another part of the picture (x, y, width, height), or the whole of it again.
+    frame(box) { fr = box || [0, 0, W, H]; },
+    field(data) { field.set(data || new Float32Array(0)); },
+    air({ clock = null, blow = false, touch = null } = {}) { wind = clock; gale = blow ? 1 : 0; hand = touch || [0, 0, 0, 1]; },
     size(w, h) { if (view.width !== w || view.height !== h) { view.width = w; view.height = h; } gl.viewport(0, 0, w, h); },
     draw(scene, t) { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, view.width, view.height); (scene === "words" ? drawWords : scene === "flowers" ? drawFlowers : scene === "bouquet" ? drawBouquet : scene === "heart" ? drawHeart : scene === "photos" ? drawPhotos : drawPieces)(t); },
   };
 }
 
 // The photo for the start of a film, painted where it lies in the picture. Around it, its own edges go on, out of focus.
-export function openingPicture(photo, { ox, oy, w, h }, faces) {
+// wide: the part of the picture a wide screen shows (x, y, width, height).
+export function openingPicture(photo, { ox, oy, w, h }, faces, wide = null) {
   // How much closer it starts: as close as it can without cutting a face.
   const xs = faces ? faces.flat().map((p) => p[0]) : [], closer = !faces ? 0.33 : xs.length ? clamp(340 / ((Math.max(...xs) - Math.min(...xs)) / 2 + 30) - 1.17, 0, 0.33) : 0.16;
-  const S = 1.8, X = -80, Y = -120, BW = W + 160, BH = H + 240, make = (a, b) => Object.assign(document.createElement("canvas"), { width: Math.round(a), height: Math.round(b) });
+  const S = wide ? 1.3 : 1.8, X = Math.min(-80, wide ? wide[0] - 120 : 0), Y = -120, BW = Math.max(W + 80, wide ? wide[0] + wide[2] + 120 : 0) - X, BH = H + 240, make = (a, b) => Object.assign(document.createElement("canvas"), { width: Math.round(a), height: Math.round(b) });
   const put = (g, k) => { // the photo with its outermost lines drawn on to the rim
     const l = (ox - X) * k, t = (oy - Y) * k, r = l + w * k, b = t + h * k, R = BW * k, B = BH * k, pw = photo.width, ph = photo.height, e = 3;
     g.drawImage(photo, l, t, r - l, b - t);

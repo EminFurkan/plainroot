@@ -20,54 +20,65 @@
 <meta name="theme-color" content="#0f3029">
 <link rel="stylesheet" href="../style.css">
 <link rel="preload" href="../flowers.webp" as="image">
-<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js">
+<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js"><link rel="modulepreload" href="../front.js">
 </head>
 <body data-step="start" data-look="heart" data-why="love" data-hold="1">
 
 <header class="bar">
   <a class="brand" href="../">bloomhop</a>
-  <nav><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#questions">Questions</a></nav>
+  <nav><a href="../#styles">Styles</a><a href="#prices">Prices</a><a href="#questions">Questions</a><button type="button" class="go" data-pick>Choose a photo</button></nav>
 </header>
 
 <main>
-  <section class="hero" id="top">
-    <div class="say">
-      <h1 id="headline">I love you in 60 languages</h1>
-      <p class="lead">They are all below, with how they sound. Or send every one of them at once: type a name, and they pull together into a beating heart.</p>
-    </div>
-    <div class="show" id="show">
+  <div class="film" id="film">
+    <div class="rail"><div class="show" id="show">
+
       <div class="stage" id="stage" style="background-image:url(../sample/poster-heart.webp)">
-        <canvas id="view" width="720" height="1280" role="img" aria-label="A portrait made of flowers"></canvas>
-        <p class="stage-note" id="note" hidden></p>
+        <canvas id="view" width="720" height="1280" role="img" aria-label="A photo of a woman turns into a portrait made of flowers"></canvas>
+        <canvas id="was" width="2" height="2" aria-hidden="true"></canvas>
+        
       </div>
-      <button type="button" class="from" id="from" hidden aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+      <p class="stage-note" id="note" hidden></p>
+
       <button type="button" class="round close" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="round sound" id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path class="wave" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg></button>
-    </div>
-    <div class="act" id="act">
-      <div class="looks" id="looks" role="group" aria-label="Style"></div>
-      <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
-      <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-      <p class="small" id="price-line">Free for now, with our name at the end. Your photo is never uploaded.</p>
-    </div>
-    <div class="bed" aria-hidden="true"></div>
-  </section>
+    </div></div>
+    <section class="hero" id="top">
+      <div class="slip">
+        <img class="s1" src="../img/rose.webp" width="110" height="110" alt=""><img class="s2" src="../img/five.webp" width="64" height="64" alt=""><img class="s3" src="../img/daisy.webp" width="92" height="92" alt="">
+        <button type="button" class="from" id="from" hidden aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+        <h1 id="headline">I love you in 60 languages</h1>
+        <p class="lead">They are all below, with how they sound. Or send every one of them at once: type a name, and they pull together into a beating heart.</p>
+        <div class="act" id="act">
+          <div class="looks" id="looks" role="group" aria-label="Style"></div>
+          <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
+          <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+          <p class="small" id="price-line">Free for now. Your photo is never uploaded.</p>
+        </div>
+      </div>
+    </section>
+    
+  </div>
 
 <section class="band light"><div class="wrap"><h2>The ones people ask for most</h2><p class="intro">“Sounds like” is written for English speakers. It gets you close enough to be understood, and a little accent only helps.</p><div class="scroll"><table class="tongues"><thead><tr><th>Language</th><th>I love you</th><th>Sounds like</th></tr></thead><tbody><tr><th scope="row">Spanish</th><td lang="es">Te quiero, te amo</td><td>teh <span>KYEH-roh,</span> teh <span>AH-moh</span></td></tr><tr><th scope="row">French</th><td lang="fr">Je t’aime</td><td>zhuh TEM</td></tr><tr><th scope="row">Italian</th><td lang="it">Ti amo</td><td>tee <span>AH-moh</span></td></tr><tr><th scope="row">German</th><td lang="de">Ich liebe dich</td><td>ikh <span>LEE-buh</span> dikh</td></tr><tr><th scope="row">Portuguese</th><td lang="pt">Eu te amo</td><td><span>EH-oo</span> chee <span>AH-moo,</span> in Brazil</td></tr><tr><th scope="row">Japanese</th><td lang="ja">愛してる</td><td><span>eye-shteh-roo</span></td></tr><tr><th scope="row">Korean</th><td lang="ko">사랑해</td><td><span>sah-rahng-heh</span></td></tr><tr><th scope="row">Chinese (Mandarin)</th><td lang="zh-Hans">我爱你</td><td>waw eye nee</td></tr><tr><th scope="row">Arabic</th><td lang="ar" dir="rtl">أحبك</td><td><span>oo-HIB-book</span></td></tr><tr><th scope="row">Hindi</th><td lang="hi">मैं तुमसे प्यार करता हूँ</td><td>main <span>TOOM-seh</span> pyaar <span>KAR-taa</span> hoon</td></tr><tr><th scope="row">Russian</th><td lang="ru">Я тебя люблю</td><td>ya <span>tee-BYA</span> <span>lyoo-BLYOO</span></td></tr><tr><th scope="row">Turkish</th><td lang="tr">Seni seviyorum</td><td><span>seh-nee</span> <span>seh-VEE-yoh-room</span></td></tr></tbody></table></div></div></section><section class="band light"><div class="wrap"><h2>All the others, from A to Z</h2><div class="scroll"><table class="tongues"><thead><tr><th>Language</th><th>I love you</th><th>Sounds like</th></tr></thead><tbody><tr><th scope="row">Afrikaans</th><td lang="af">Ek het jou lief</td><td>ek het yoh LEEF</td></tr><tr><th scope="row">Albanian</th><td lang="sq">Të dua</td><td>tuh <span>DOO-ah</span></td></tr><tr><th scope="row">Armenian</th><td lang="hy">Ես քեզ սիրում եմ</td><td>yes kez <span>see-ROOM</span> em</td></tr><tr><th scope="row">Azerbaijani</th><td lang="az">Mən səni sevirəm</td><td>man <span>san-EE</span> <span>sev-ee-RAM</span></td></tr><tr><th scope="row">Basque</th><td lang="eu">Maite zaitut</td><td><span>MY-teh</span> <span>SY-toot</span></td></tr><tr><th scope="row">Bengali</th><td lang="bn">আমি তোমাকে ভালোবাসি</td><td><span>AH-mee</span> <span>TOH-mah-keh</span> <span>BHAH-loh-bah-shee</span></td></tr><tr><th scope="row">Bulgarian</th><td lang="bg">Обичам те</td><td><span>oh-BEE-cham</span> teh</td></tr><tr><th scope="row">Catalan</th><td lang="ca">T’estimo</td><td><span>tuh-STEE-moo</span></td></tr><tr><th scope="row">Croatian</th><td lang="hr">Volim te</td><td><span>VOH-leem</span> teh</td></tr><tr><th scope="row">Czech</th><td lang="cs">Miluji tě</td><td><span>MIL-oo-yih</span> tyeh</td></tr><tr><th scope="row">Danish</th><td lang="da">Jeg elsker dig</td><td>yai <span>EL-sker</span> dai</td></tr><tr><th scope="row">Dutch</th><td lang="nl">Ik hou van jou</td><td>ik HOW fun yow</td></tr><tr><th scope="row">English</th><td lang="en">I love you</td><td>you know this one</td></tr><tr><th scope="row">Esperanto</th><td lang="eo">Mi amas vin</td><td>mee <span>AH-mahs</span> veen</td></tr><tr><th scope="row">Estonian</th><td lang="et">Ma armastan sind</td><td>mah <span>AR-mah-stahn</span> sint</td></tr><tr><th scope="row">Filipino</th><td lang="fil">Mahal kita</td><td><span>mah-HAL</span> <span>kee-TAH</span></td></tr><tr><th scope="row">Finnish</th><td lang="fi">Minä rakastan sinua</td><td><span>MEE-na</span> <span>RAH-kah-stahn</span> <span>SEE-noo-ah</span></td></tr><tr><th scope="row">Georgian</th><td lang="ka">მიყვარხარ</td><td><span>mee-k’VAR-khar</span></td></tr><tr><th scope="row">Greek</th><td lang="el">Σ’ αγαπώ</td><td><span>sah-gah-POH</span></td></tr><tr><th scope="row">Haitian Creole</th><td lang="ht">Mwen renmen w</td><td>mwen <span>ren-MEN</span> oo</td></tr><tr><th scope="row">Hawaiian</th><td lang="haw">Aloha wau iā ʻoe</td><td><span>ah-LOH-hah</span> vow <span>ee-AH</span> <span>OH-eh</span></td></tr><tr><th scope="row">Hungarian</th><td lang="hu">Szeretlek</td><td><span>SEH-ret-lek</span></td></tr><tr><th scope="row">Icelandic</th><td lang="is">Ég elska þig</td><td>yeh <span>EL-ska</span> thikh</td></tr><tr><th scope="row">Indonesian</th><td lang="id">Aku cinta kamu</td><td><span>AH-koo</span> <span>CHIN-tah</span> <span>KAH-moo</span></td></tr><tr><th scope="row">Kurdish (Kurmanji)</th><td lang="ku">Ez ji te hez dikim</td><td>ez zhee teh hez <span>dih-KIM</span></td></tr><tr><th scope="row">Latin</th><td lang="la">Te amo</td><td>teh <span>AH-moh</span></td></tr><tr><th scope="row">Latvian</th><td lang="lv">Es tevi mīlu</td><td>ess <span>TEH-vee</span> <span>MEE-loo</span></td></tr><tr><th scope="row">Lithuanian</th><td lang="lt">Aš tave myliu</td><td>ahsh <span>tah-VEH</span> <span>MEE-lyoo</span></td></tr><tr><th scope="row">Macedonian</th><td lang="mk">Те сакам</td><td>teh <span>SAH-kahm</span></td></tr><tr><th scope="row">Maltese</th><td lang="mt">Inħobbok</td><td><span>in-HOB-bok</span></td></tr><tr><th scope="row">Māori</th><td lang="mi">Kei te aroha au ki a koe</td><td>kay teh <span>AH-roh-hah</span> oh kee ah <span>KOH-eh</span></td></tr><tr><th scope="row">Mongolian</th><td lang="mn">Би чамд хайртай</td><td>bee chamd <span>KHAIR-tai</span></td></tr><tr><th scope="row">Norwegian</th><td lang="nb">Jeg elsker deg</td><td>yai <span>EL-sker</span> dai</td></tr><tr><th scope="row">Persian</th><td lang="fa" dir="rtl">دوستت دارم</td><td><span>DOOS-tet</span> <span>DAH-ram</span></td></tr><tr><th scope="row">Polish</th><td lang="pl">Kocham cię</td><td><span>KOH-ham</span> cheh</td></tr><tr><th scope="row">Romanian</th><td lang="ro">Te iubesc</td><td>teh <span>yoo-BESK</span></td></tr><tr><th scope="row">Scottish Gaelic</th><td lang="gd">Tha gaol agam ort</td><td>hah GUHL <span>AH-kum</span> orsht</td></tr><tr><th scope="row">Serbian</th><td lang="sr">Волим те</td><td><span>VOH-leem</span> teh</td></tr><tr><th scope="row">Slovak</th><td lang="sk">Ľúbim ťa</td><td><span>LYOO-bim</span> tyah</td></tr><tr><th scope="row">Slovenian</th><td lang="sl">Ljubim te</td><td><span>LYOO-beem</span> teh</td></tr><tr><th scope="row">Swahili</th><td lang="sw">Nakupenda</td><td><span>nah-koo-PEN-dah</span></td></tr><tr><th scope="row">Swedish</th><td lang="sv">Jag älskar dig</td><td>yah <span>EL-skar</span> day</td></tr><tr><th scope="row">Thai</th><td lang="th">ฉันรักเธอ</td><td>chan rak TER</td></tr><tr><th scope="row">Ukrainian</th><td lang="uk">Я тебе кохаю</td><td>ya <span>teh-BEH</span> <span>koh-KHA-yoo</span></td></tr><tr><th scope="row">Uzbek</th><td lang="uz">Men seni sevaman</td><td>men <span>seh-NEE</span> <span>seh-vah-MAN</span></td></tr><tr><th scope="row">Vietnamese</th><td lang="vi">Anh yêu em</td><td>ahn <span>ee-ew</span> em</td></tr><tr><th scope="row">Welsh</th><td lang="cy">Rwy’n dy garu di</td><td><span>ROO-een</span> duh <span>GAH-ree</span> dee</td></tr><tr><th scope="row">Zulu</th><td lang="zu">Ngiyakuthanda</td><td><span>ngee-yah-koo-TAHN-dah</span></td></tr></tbody></table></div></div></section><section class="band" id="how"><div class="wrap"><h2>Send all of them at once</h2><ol class="steps"><li><img src="../img/rose.webp" width="110" height="110" alt=""><h3>Type a name</h3><p>No photo needed.</p></li><li><img src="../img/daisy.webp" width="110" height="110" alt=""><h3>Watch the heart</h3><p>It starts with three words in English. Then all 60 languages pull together into a heart that turns and beats.</p></li><li><img src="../img/peony.webp" width="110" height="110" alt=""><h3>Save and send</h3><p>You get a 12-second video with music, and it opens on any phone.</p></li></ol></div></section><section class="band light"><div class="wrap"><h2>Small things worth knowing</h2><ul class="ideas"><li>Spanish has two. “Te quiero” is warm and fits partners, family and friends. “Te amo” goes deeper and is mostly for a partner.</li><li>Japanese couples rarely say “aishiteru”. It is serious. Many say “suki da yo”, which means “I like you”, and everybody knows what it means.</li><li>In Hindi, a man says “kartaa” and a woman says “kartee”.</li><li>In Vietnamese, “Anh yêu em” is what a man says to a woman. She answers “Em yêu anh”.</li><li>In Arabic, the same letters are read “uhibbuka” to a man and “uhibbuki” to a woman.</li><li>In Turkish, one word is enough: “seviyorum” already has the “I” in it.</li></ul></div></section>
   <section class="band light" id="prices">
-    <div class="wrap">
-      <h2>What it costs</h2>
-      <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
-      <div class="prices">
-        <div><h3>Make and watch</h3><p class="cost">$0</p><p>All ten styles, with your own photo and your own words, as often as you like.</p></div>
-        <div><h3>A week</h3><p class="cost">$4.99</p><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></div>
-        <div><h3>A whole year</h3><p class="cost">$19.99</p><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></div>
+    <div class="wrap aside">
+      <div>
+        <h2>What it costs</h2>
+        <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
+        <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
       </div>
-      <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="../refunds">How refunds work</a></p>
-      <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
+      <div>
+        <ul class="tariff">
+          <li><div class="line"><h3>Make and watch</h3><b class="cost">$0</b></div><p>All ten styles, with your own photo and your own words, as often as you like.</p></li>
+          <li><div class="line"><h3>Save them, for a week</h3><b class="cost">$4.99</b></div><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></li>
+          <li><div class="line"><h3>Save them, for a whole year</h3><b class="cost">$19.99</b></div><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></li>
+        </ul>
+        <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="../refunds">How refunds work</a></p>
+      </div>
     </div>
   </section>
-<section class="band" id="questions"><div class="wrap narrow"><h2>Questions</h2><details open><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details><details><summary>Does the heart need a photo?</summary><p>No. Only a name, and even that is up to you.</p></details><details><summary>Is one of these wrong?</summary><p>Tell us at support@plainrootstudio.com, and we’ll fix it.</p></details><details><summary>Can I change the message on the card?</summary><p>Yes. Open “Change the lines” and write your own.</p></details><details><summary>Can I send it as a picture?</summary><p>Yes. “Save a picture” under the film gives you the heart as a picture.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></section>
+<section class="band" id="questions"><div class="wrap aside"><h2>Questions</h2><div><details open><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details><details><summary>Does the heart need a photo?</summary><p>No. Only a name, and even that is up to you.</p></details><details><summary>Is one of these wrong?</summary><p>Tell us at support@plainrootstudio.com, and we’ll fix it.</p></details><details><summary>Can I change the message on the card?</summary><p>Yes. Open “Change the lines” and write your own.</p></details><details><summary>Can I send it as a picture?</summary><p>Yes. “Save a picture” under the film gives you the heart as a picture.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></div></section>
 </main>
 
 <!-- Who is it for: shown while the photo is being prepared -->
@@ -121,7 +132,9 @@
   </form>
 </div>
 
-<footer><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../digital-bouquet/">Digital bouquet</a> <a href="../ecards/">Ecards</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../photo-mosaic/">Photo mosaic</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../refunds">Refunds</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+<div class="stick"><button type="button" class="go" data-pick>Choose a photo</button></div>
+
+<footer><div class="last"><h2>Somebody’s birthday is coming up</h2><p>There’s always one. It takes about a minute.</p><button type="button" class="go" data-pick>Choose a photo</button></div><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../digital-bouquet/">Digital bouquet</a> <a href="../ecards/">Ecards</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../photo-mosaic/">Photo mosaic</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../refunds">Refunds</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
 
 <script type="module" src="../app.js"></script>
 </body>

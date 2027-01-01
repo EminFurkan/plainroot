@@ -20,54 +20,65 @@
 <meta name="theme-color" content="#0f3029">
 <link rel="stylesheet" href="../style.css">
 <link rel="preload" href="../flowers.webp" as="image">
-<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js">
+<link rel="modulepreload" href="../plan.js"><link rel="modulepreload" href="../scene.js"><link rel="modulepreload" href="../find.js"><link rel="modulepreload" href="../pack.js"><link rel="modulepreload" href="../looks.js"><link rel="modulepreload" href="../pass.js"><link rel="modulepreload" href="../front.js">
 </head>
 <body data-step="start" data-look="photos" data-why="birthday" data-hold="1">
 
 <header class="bar">
   <a class="brand" href="../">bloomhop</a>
-  <nav><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#questions">Questions</a></nav>
+  <nav><a href="../#styles">Styles</a><a href="#prices">Prices</a><a href="#questions">Questions</a><button type="button" class="go" data-pick>Choose a photo</button></nav>
 </header>
 
 <main>
-  <section class="hero" id="top">
-    <div class="say">
-      <h1 id="headline">Make a photo mosaic</h1>
-      <p class="lead">Choose the main photo, add up to 100 others, and one face appears out of all of them. Nothing is uploaded.</p>
-    </div>
-    <div class="show" id="show">
+  <div class="film" id="film">
+    <div class="rail"><div class="show" id="show">
+
       <div class="stage" id="stage" style="background-image:url(../sample/poster-photos.webp)">
-        <canvas id="view" width="720" height="1280" role="img" aria-label="A portrait made of flowers"></canvas>
-        <p class="stage-note" id="note" hidden></p>
+        <canvas id="view" width="720" height="1280" role="img" aria-label="A photo of a woman turns into a portrait made of flowers"></canvas>
+        <canvas id="was" width="2" height="2" aria-hidden="true"></canvas>
+        
       </div>
-      <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+      <p class="stage-note" id="note" hidden></p>
+
       <button type="button" class="round close" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="round sound" id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path class="wave" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg></button>
-    </div>
-    <div class="act" id="act">
-      <div class="looks" id="looks" role="group" aria-label="Style"></div>
-      <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
-      <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-      <p class="small" id="price-line">Free for now, with our name at the end. Your photo is never uploaded.</p>
-    </div>
-    <div class="bed" aria-hidden="true"></div>
-  </section>
+    </div></div>
+    <section class="hero" id="top">
+      <div class="slip">
+        <img class="s1" src="../img/rose.webp" width="110" height="110" alt=""><img class="s2" src="../img/five.webp" width="64" height="64" alt=""><img class="s3" src="../img/daisy.webp" width="92" height="92" alt="">
+        <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="../sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+        <h1 id="headline">Make a photo mosaic</h1>
+        <p class="lead">Choose the main photo, add up to 100 others, and one face appears out of all of them. Nothing is uploaded.</p>
+        <div class="act" id="act">
+          <div class="looks" id="looks" role="group" aria-label="Style"></div>
+          <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
+          <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+          <p class="small" id="price-line">Free for now. Your photo is never uploaded.</p>
+        </div>
+      </div>
+    </section>
+    
+  </div>
 
 <section class="band light"><div class="wrap"><h2>Up close your photos, from a few steps back one face</h2><div class="two"><figure><img src="../img/mosaic-near.webp" width="480" height="640" alt="The mosaic close up: small portraits in rows" loading="lazy"><figcaption>Up close: many small photos.</figcaption></figure><figure><img src="../img/mosaic-far.webp" width="480" height="640" alt="The whole mosaic: a portrait of a woman with long curls" loading="lazy"><figcaption>A few steps back: one face.</figcaption></figure><p>The picture has 14,400 tiles. Each one is one of your photos, put where its light fits and tinted in the color of its spot.</p></div></div></section><section class="band" id="how"><div class="wrap"><h2>How to make one</h2><ol class="steps"><li><img src="../img/rose.webp" width="110" height="110" alt=""><h3>Choose the main photo</h3><p>The face that everything turns into. A clear one, in good light.</p></li><li><img src="../img/daisy.webp" width="110" height="110" alt=""><h3>Add the others</h3><p>Up to 100: trips, parties, the blurry ones too. Ten or more look best.</p></li><li><img src="../img/peony.webp" width="110" height="110" alt=""><h3>Save it</h3><p>As a picture to print or post, or as a film that starts on a single photo and pulls back until the face appears.</p></li></ol></div></section><section class="band light"><div class="wrap"><h2>Good for</h2><ul class="ideas"><li>A birthday with a zero in it.</li><li>The last day of a coworker, with everybody’s photos.</li><li>A graduation, from the first school day to the last.</li><li>An anniversary, one photo for every month.</li><li>Remembering someone, with the whole family in the picture.</li></ul></div></section>
   <section class="band light" id="prices">
-    <div class="wrap">
-      <h2>What it costs</h2>
-      <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
-      <div class="prices">
-        <div><h3>Make and watch</h3><p class="cost">$0</p><p>All ten styles, with your own photo and your own words, as often as you like.</p></div>
-        <div><h3>A week</h3><p class="cost">$4.99</p><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></div>
-        <div><h3>A whole year</h3><p class="cost">$19.99</p><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></div>
+    <div class="wrap aside">
+      <div>
+        <h2>What it costs</h2>
+        <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
+        <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
       </div>
-      <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="../refunds">How refunds work</a></p>
-      <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
+      <div>
+        <ul class="tariff">
+          <li><div class="line"><h3>Make and watch</h3><b class="cost">$0</b></div><p>All ten styles, with your own photo and your own words, as often as you like.</p></li>
+          <li><div class="line"><h3>Save them, for a week</h3><b class="cost">$4.99</b></div><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></li>
+          <li><div class="line"><h3>Save them, for a whole year</h3><b class="cost">$19.99</b></div><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></li>
+        </ul>
+        <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="../refunds">How refunds work</a></p>
+      </div>
     </div>
   </section>
-<section class="band" id="questions"><div class="wrap narrow"><h2>Questions</h2><details open><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details><details><summary>How many photos do I need?</summary><p>One is enough to try it. Ten or more look best, and 100 is the most.</p></details><details><summary>Is anything uploaded?</summary><p>No. The mosaic is made right in your browser. We never receive your photos, and we only count how often the page is opened and how many videos are saved.</p></details><details><summary>How big is the picture?</summary><p>With a pass it has 2160 x 3840 pixels, enough for a print of about 9 x 16 inches.</p></details><details><summary>Does it work with a logo or a landscape?</summary><p>It’s made for faces. Anything else ends up in an oval.</p></details><details><summary>Do I have to sort the photos?</summary><p>No. Each photo finds its own place, by how bright it is.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></section>
+<section class="band" id="questions"><div class="wrap aside"><h2>Questions</h2><div><details open><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details><details><summary>How many photos do I need?</summary><p>One is enough to try it. Ten or more look best, and 100 is the most.</p></details><details><summary>Is anything uploaded?</summary><p>No. The mosaic is made right in your browser. We never receive your photos, and we only count how often the page is opened and how many videos are saved.</p></details><details><summary>How big is the picture?</summary><p>With a pass it has 2160 x 3840 pixels, enough for a print of about 9 x 16 inches.</p></details><details><summary>Does it work with a logo or a landscape?</summary><p>It’s made for faces. Anything else ends up in an oval.</p></details><details><summary>Do I have to sort the photos?</summary><p>No. Each photo finds its own place, by how bright it is.</p></details><p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p></div></div></section>
 </main>
 
 <!-- Who is it for: shown while the photo is being prepared -->
@@ -121,7 +132,9 @@
   </form>
 </div>
 
-<footer><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../digital-bouquet/">Digital bouquet</a> <a href="../ecards/">Ecards</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../refunds">Refunds</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+<div class="stick"><button type="button" class="go" data-pick>Choose a photo</button></div>
+
+<footer><div class="last"><h2>Somebody’s birthday is coming up</h2><p>There’s always one. It takes about a minute.</p><button type="button" class="go" data-pick>Choose a photo</button></div><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="../">Turn a photo into flowers</a> <a href="../digital-bouquet/">Digital bouquet</a> <a href="../ecards/">Ecards</a> <a href="../picture-made-of-words/">Picture made of words</a> <a href="../i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="../terms">Terms</a> <a href="../refunds">Refunds</a> <a href="../privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
 
 <script type="module" src="../app.js"></script>
 </body>

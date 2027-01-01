@@ -20,73 +20,88 @@
 <meta name="theme-color" content="#0f3029">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" href="flowers.webp" as="image">
-<link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="find.js"><link rel="modulepreload" href="pack.js"><link rel="modulepreload" href="looks.js"><link rel="modulepreload" href="pass.js">
+<link rel="modulepreload" href="plan.js"><link rel="modulepreload" href="scene.js"><link rel="modulepreload" href="find.js"><link rel="modulepreload" href="pack.js"><link rel="modulepreload" href="looks.js"><link rel="modulepreload" href="pass.js"><link rel="modulepreload" href="front.js">
 </head>
 <body data-step="start" data-look="flowers">
 
 <header class="bar">
   <a class="brand" href="#top">bloomhop</a>
-  <nav><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#questions">Questions</a></nav>
+  <nav><a href="#styles">Styles</a><a href="#prices">Prices</a><a href="#questions">Questions</a><button type="button" class="go" data-pick>Choose a photo</button></nav>
 </header>
 
 <main>
-  <section class="hero" id="top">
-    <div class="say">
-      <h1 id="headline">Turn a photo into 12,000 flowers</h1>
-      <p class="lead">Pick a style, add a photo and a name. Out comes a 12-second film with music, ready to send.</p>
-    </div>
-    <div class="show" id="show">
-      <div class="stage" id="stage">
-        <canvas id="view" width="720" height="1280" role="img" aria-label="A portrait made of flowers"></canvas>
-        <p class="stage-note" id="note" hidden></p>
+  <div class="film" id="film">
+    <div class="rail"><div class="show" id="show">
+      <div class="chat" aria-hidden="true">
+        <div class="talk"><div class="them"><img src="sample/photo.webp" width="44" height="44" alt="">Maya</div><div class="got dots"><i></i><i></i><i></i></div><div class="got first">wait</div><div class="got then">is that ME??</div></div>
+        <div class="slot" id="slot"></div>
       </div>
-      <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+      <div class="stage" id="stage">
+        <canvas id="view" width="720" height="1280" role="img" aria-label="A photo of a woman turns into a portrait made of flowers"></canvas>
+        <canvas id="was" width="2" height="2" aria-hidden="true"></canvas>
+        <div class="shade" id="shade"></div><div class="shade above" id="above"></div>
+      </div>
+      <p class="stage-note" id="note" hidden></p>
+      <ol class="says" id="says" aria-label="How it works">
+        <li><b>Pick a photo you love.</b><span>One face, two people, or the dog.</span></li>
+        <li><b>Watch it turn into <i id="noun">flowers</i>.</b><span id="tally">All 12,017 of them.</span></li>
+        <li><b>Add a name, and a line of your own.</b><span>A name is enough. We have a few good lines if you’re stuck.</span></li>
+        <li><b>Send it. Then watch them type.</b><span>It’s a 12-second video with music, and it opens on any phone.</span></li>
+      </ol>
       <button type="button" class="round close" id="close" aria-label="Close" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="button" class="round sound" id="sound" aria-label="Sound" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9z"/><path class="wave" d="M17 8.5a5 5 0 010 7M19.5 6a8.5 8.5 0 010 12"/></svg></button>
-    </div>
-    <div class="act" id="act">
-      <div class="looks" id="looks" role="group" aria-label="Style"></div>
-      <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
-      <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-      <p class="small" id="price-line">Free for now, with our name at the end. Your photo is never uploaded.</p>
-    </div>
-    <div class="bed" aria-hidden="true"></div>
-  </section>
+    </div></div>
+    <section class="hero" id="top">
+      <div class="slip">
+        <img class="s1" src="img/rose.webp" width="110" height="110" alt=""><img class="s2" src="img/five.webp" width="64" height="64" alt=""><img class="s3" src="img/daisy.webp" width="92" height="92" alt="">
+        <button type="button" class="from" id="from" aria-label="Try it with this photo"><img src="sample/photo.webp" width="150" height="180" alt="A photo of a woman with long dark curls"><span>try this one</span></button>
+        <h1 id="headline">Turn a photo into 12,000 flowers</h1>
+        <p class="lead">Pick a style, add a photo and a name. Out comes a 12-second film with music, ready to send.</p>
+        <div class="act" id="act">
+          <div class="looks" id="looks" role="group" aria-label="Style"></div>
+          <button type="button" class="go" id="pick"><span id="pick-text">Choose a photo</span></button>
+          <input type="file" id="file" accept="image/*" tabindex="-1" aria-hidden="true"><input type="file" id="files" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+          <p class="small" id="price-line">Free for now. Your photo is never uploaded.</p>
+        </div>
+      </div>
+    </section>
+    <div class="story" id="how"></div>
+  </div>
 
-  <section class="band light" id="how">
-    <div class="wrap">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li><img src="img/rose.webp" width="110" height="110" alt=""><h3>Pick a style and a photo</h3><p>Ten styles. One face works best, in good light. Two people or a pet work too. The bouquet and the heart need no photo at all.</p></li>
-        <li><img src="img/daisy.webp" width="110" height="110" alt=""><h3>Say who it is for</h3><p>A name is enough. Change the lines on the card if you want to say it your way, then try the other styles with one tap.</p></li>
-        <li><img src="img/peony.webp" width="110" height="110" alt=""><h3>Watch and send</h3><p>The film runs 12 seconds, with music. Save it and send it in any chat, or post it.</p></li>
-      </ol>
-    </div>
+  <section class="wall" id="styles">
+    <h2>Ten ways to say it</h2>
+    <div class="tiles"><button type="button" class="tile" data-tile="flowers"><video muted loop playsinline preload="none" data-film="tiles/flowers" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Flowers</b>I couldn’t pick one flower. So I picked them all.</span></button><button type="button" class="tile" data-tile="stars"><video muted loop playsinline preload="none" data-film="tiles/stars" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Stars</b>I looked up last night. And there you were.</span></button><button type="button" class="tile" data-tile="hearts"><video muted loop playsinline preload="none" data-film="tiles/hearts" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Hearts</b>One heart wasn’t enough. So here are 9,942.</span></button><button type="button" class="tile" data-tile="butterflies"><video muted loop playsinline preload="none" data-film="tiles/butterflies" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Butterflies</b>You give me butterflies. About 8,118 of them.</span></button><button type="button" class="tile" data-tile="diamonds"><video muted loop playsinline preload="none" data-film="tiles/diamonds" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Diamonds</b>I couldn’t afford one diamond. So I got you 11,064.</span></button><button type="button" class="tile" data-tile="words"><video muted loop playsinline preload="none" data-film="tiles/words" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Your words</b>I only had one thing to say. So I wrote it 1,985 times.</span></button><button type="button" class="tile" data-tile="confetti"><video muted loop playsinline preload="none" data-film="tiles/confetti" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Confetti</b>One piece of confetti looked lonely. So I threw in 9,027 more.</span></button><button type="button" class="tile" data-tile="bouquet"><video muted loop playsinline preload="none" data-film="tiles/bouquet" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Bouquet</b>No vase, no water. They just stay.</span></button><button type="button" class="tile" data-tile="photos"><video muted loop playsinline preload="none" data-film="tiles/photos" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Photos</b>Every good day this year had you in it.</span></button><button type="button" class="tile" data-tile="heart"><video muted loop playsinline preload="none" data-film="tiles/heart" width="360" height="540" aria-hidden="true" tabindex="-1"></video><span><b>Languages</b>I wanted to say it properly. So I said it in 60 languages.</span></button></div>
   </section>
 
   <section class="band light" id="prices">
-    <div class="wrap">
-      <h2>What it costs</h2>
-      <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
-      <div class="prices">
-        <div><h3>Make and watch</h3><p class="cost">$0</p><p>All ten styles, with your own photo and your own words, as often as you like.</p></div>
-        <div><h3>A week</h3><p class="cost">$4.99</p><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></div>
-        <div><h3>A whole year</h3><p class="cost">$19.99</p><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></div>
+    <div class="wrap aside">
+      <div>
+        <h2>What it costs</h2>
+        <p class="intro">Make and watch as many films as you like. You pay when there’s one you want to keep.</p>
+        <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
       </div>
-      <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="refunds">How refunds work</a></p>
-      <p class="intro" id="soon"><b>The two passes go on sale in the next days.</b> Until then you can save for free, with “made with bloomhop.app” at the end.</p>
+      <div>
+        <ul class="tariff">
+          <li><div class="line"><h3>Make and watch</h3><b class="cost">$0</b></div><p>All ten styles, with your own photo and your own words, as often as you like.</p></li>
+          <li><div class="line"><h3>Save them, for a week</h3><b class="cost">$4.99</b></div><p>Save and send everything you make for 7 days, with only your words on it. Pictures are 2160 x 3840 pixels, enough for about 9 x 16 inches on paper.</p><button type="button" class="soft" data-buy="week" hidden>Get a week</button></li>
+          <li><div class="line"><h3>Save them, for a whole year</h3><b class="cost">$19.99</b></div><p>The same for 365 days, for every birthday in the family, and with every style we add.</p><button type="button" class="soft" data-buy="year" hidden>Get a year</button></li>
+        </ul>
+        <p class="intro">You pay once, in US dollars, and it doesn’t renew. Where sales tax applies, you see it before you pay. If it didn’t work out for you, ask within 14 days and you get your money back. <a href="refunds">How refunds work</a></p>
+      </div>
     </div>
   </section>
 
   <section class="band" id="questions">
-    <div class="wrap narrow">
+    <div class="wrap aside">
       <h2>Questions</h2>
+      <div>
       <details open><summary>What happens to my photo?</summary><p>It stays with you. The page finds the face, draws the film and makes the video right in your browser. We never receive the photo, the name or the video. We only count how often the page is opened and how many videos are saved.</p></details>
       <details><summary>What does it cost?</summary><p id="cost-answer">Making and watching is free, in every style. Saving will cost $4.99 for a week or $19.99 for a year, paid once. Until that starts in the next days, you can save for free, with “made with bloomhop.app” at the end of the video.</p></details>
       <details><summary>Which photos work best?</summary><p>A clear face that fills a good part of the picture, looking more or less at the camera. Hair and clothes are drawn as well. For the style with many photos, ten or more look best.</p></details>
       <details><summary>Does it work with pets?</summary><p>Yes. Choose a photo where the animal stands out from what is behind it. If it doesn’t, you get an oval portrait instead.</p></details>
       <details><summary>How long does it take?</summary><p>A few seconds to prepare, 12 seconds to watch, and usually less than a minute to save the video. Keep the page open while it saves.</p></details>
       <p class="small fine">The woman in the sample is made with AI. The drawings, the music and the film are our own.</p>
+      </div>
     </div>
   </section>
 </main>
@@ -142,7 +157,9 @@
   </form>
 </div>
 
-<footer><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="digital-bouquet/">Digital bouquet</a> <a href="ecards/">Ecards</a> <a href="picture-made-of-words/">Picture made of words</a> <a href="photo-mosaic/">Photo mosaic</a> <a href="i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="terms">Terms</a> <a href="refunds">Refunds</a> <a href="privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
+<div class="stick"><button type="button" class="go" data-pick>Choose a photo</button></div>
+
+<footer><div class="last"><h2>Somebody’s birthday is coming up</h2><p>There’s always one. It takes about a minute.</p><button type="button" class="go" data-pick>Choose a photo</button></div><div class="bed" aria-hidden="true"></div><nav class="more-pages" aria-label="More to make"><b>More to make</b> <a href="digital-bouquet/">Digital bouquet</a> <a href="ecards/">Ecards</a> <a href="picture-made-of-words/">Picture made of words</a> <a href="photo-mosaic/">Photo mosaic</a> <a href="i-love-you-in-different-languages/">I love you in 60 languages</a></nav><p>bloomhop, a small thing by <a href="https://plainrootstudio.com">Plainroot Studio</a></p><p class="legal"><a href="terms">Terms</a> <a href="refunds">Refunds</a> <a href="privacy">Privacy</a> <a href="mailto:support@plainrootstudio.com">support@plainrootstudio.com</a></p></footer>
 
 <script type="module" src="app.js"></script>
 </body>

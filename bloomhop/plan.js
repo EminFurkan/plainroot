@@ -526,6 +526,45 @@ export function planPieces(p, name, { seed = 23 } = {}) {
   return { name, data, count: list.length, focus: [clamp(mid[0], W * 0.44, W * 0.56), mid[1]] };
 }
 
+// ---------- a wide screen: what grows beside the picture ----------
+// box: x0, y0, x1, y1 of everything the screen shows. The picture itself stays free. The colourful flowers climb away from it.
+export function planField(name, [x0, y0, x1, y1], { bedTop = 940, seed = 41 } = {}) {
+  const d = dice(seed), st = STYLES[name], list = [], Q = 12, cols = Math.ceil((x1 - x0) / Q) + 1, rows = Math.ceil((y1 - y0) / Q) + 1, at = Array.from({ length: cols * rows }, () => []);
+  const away = (x) => clamp(Math.max(-x, x - W) / 760, 0, 1), near = (x, y) => x > -14 && x < W + 14 && y < H + 14;
+  const bedAt = (x, y) => clamp((y - (bedTop - 70 - 980 * Math.pow(away(x), 0.8)) + 26 * Math.sin(x / 57)) / 110, 0, 1);
+  const gapAt = (x, y) => (st ? st.gap[0] : 13.5 * (1 + 0.55 * bedAt(x, y))) * (1 + (st ? 0.5 : 0.95) * away(x));
+  const tries = Math.round(((x1 - x0) * (y1 - y0)) / 11);
+  for (let n = 0; n < tries; n++) {
+    const x = d.between(x0, x1), y = d.between(y0, y1); if (near(x, y)) continue;
+    const r = gapAt(x, y), cx = Math.floor((x - x0) / Q), cy = Math.floor((y - y0) / Q), k = Math.ceil(r / Q);
+    let free = true;
+    for (let v = Math.max(0, cy - k); free && v <= Math.min(rows - 1, cy + k); v++) for (let u = Math.max(0, cx - k); free && u <= Math.min(cols - 1, cx + k); u++) for (const q of at[v * cols + u]) if ((q[0] - x) ** 2 + (q[1] - y) ** 2 < ((q[2] + r) / 2) ** 2) { free = false; break; }
+    if (!free) continue;
+    at[cy * cols + cx].push([x, y, r]);
+    if (st) {
+      let size = r * st.grow, cell = d.pick(st.cells[0]), colour, keep = true, bright = 1; const low = Math.max(clamp((y - bedTop + 40) / 240, 0, 1), bedAt(x, y) * 0.8);
+      if (name === "butterflies") { size *= d.between(0.9, 1.6); colour = d.pick(WINGS); keep = d.next() < 0.1 + 0.9 * low; }
+      if (name === "hearts") { size *= d.between(0.8, 1.35); colour = low > 0.3 ? ramp("valentine", d.between(0.3, 0.95)) : d.pick(PASTEL); }
+      if (name === "diamonds") { size *= d.between(0.7, 1.25); const v = d.between(0.02, 0.2) + 0.5 * low * d.next(); colour = ramp(d.next() < 0.5 ? "violet" : "rose", v).map((c) => c * 0.9); }
+      if (name === "confetti") { size *= d.between(0.7, 1.2); colour = d.pick(BRIGHT); keep = d.next() < 0.34 + 0.66 * low; }
+      if (name === "stars") { const milky = Math.exp(-Math.pow((x * 0.55 + y * 0.42 - 520) / 210, 2)); size *= cell === 12 ? d.between(0.35, 0.8) : d.between(0.9, 1.7); bright = d.between(0.12, 0.6) * (0.5 + milky); colour = ramp("starlight", d.between(0.3, 1)).map((c) => c * bright); keep = cell === 12 || d.next() < 0.1; }
+      if (!keep) continue;
+      const [born, life] = { diamonds: [2.35 + (1 - y / H) * 1.7 + d.next() * 0.5, 1.25], confetti: [2.3 + d.next() * 1.5, 1.9], stars: [2.1 + d.next() * 0.9, 2.6] }[name] || [2.3 + d.next() * 1.5, 1.5];
+      list.push([-size, x, y, size, (d.next() - 0.5) * 2 * st.turn, cell, ...colour, born, life, 0]);
+      continue;
+    }
+    const bed = bedAt(x, y), leaf = d.next() < 0.56 - 0.2 * bed, layer = leaf && d.next() > 0.42 ? 0 : 1; let size = r * 2.95, kind, colour;
+    const any = (mix) => { let u = d.next(); for (const [k, share] of mix) if ((u -= share) < 0) return k; return mix[0][0]; };
+    if (leaf) { kind = "leaf"; size *= 1.75; const q = d.between(0.88, 1.12); colour = d.pick(LEAF_LIGHT).map((c) => c * q); }
+    else if (d.next() < bed * 0.88) { kind = any(MIX.bed); size *= 1.25 * d.between(0.95, 1.4); const q = d.between(0.9, 1.05); colour = d.pick(BED).map((c) => c * q); }
+    else { kind = any(MIX.garden); size *= d.between(0.95, 1.45); const q = d.between(0.94, 1.02); colour = d.pick(WHITE).map((c) => c * q); }
+    list.push([layer * 1000 - size + d.between(-30, 30), x, y, size, d.between(0, 6.2832), KINDS[kind][0] + Math.floor(d.next() * KINDS[kind][1]), ...colour, 1, 0.8, 0]);
+  }
+  list.sort((a, b) => a[0] - b[0]);
+  const data = new Float32Array(list.length * FIELDS); list.forEach((v, n) => data.set(v.slice(1), n * FIELDS));
+  return data;
+}
+
 // ---------- a bouquet: needs no photo ----------
 export const BOUQUETS = {
   red: { paper: "#d8b78b", ribbon: "#b3233f", flowers: [["rose", 0.62, [[206, 30, 54], [176, 18, 44], [232, 64, 84]]], ["peony", 0.2, [[236, 92, 104], [214, 44, 70]]], ["five", 0.18, [[255, 246, 236]]]], tiny: [[255, 250, 242], [255, 236, 226]] },

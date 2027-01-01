@@ -5,6 +5,7 @@ import { makeFinder, openPicture, prepare } from "./find.js";
 import { unpack } from "./pack.js";
 import { LOOKS, ORDER, WHY } from "./looks.js";
 import * as pass from "./pass.js";
+import { makeFront, wall } from "./front.js";
 
 const $ = (id) => document.getElementById(id), body = document.body, view = $("view");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, touch = matchMedia("(pointer: coarse)").matches;
@@ -16,7 +17,8 @@ const count = (what, page = "bloomhop") => { if (location.hostname === "bloomhop
 const here = (f) => new URL(f, import.meta.url).href; // our files, whatever page uses them
 const FIRST = body.dataset.look || "flowers"; // the style a page opens with
 
-let stage = null, downloads = null;
+let stage = null, front = null, downloads = null;
+const atStart = () => body.dataset.step === "start" && front;
 window.claude?.use?.("downloads").then((d) => (downloads = d)).catch(() => {});
 const finder = makeFinder((name) => new URL(`models/${name}`, import.meta.url).href);
 
@@ -35,22 +37,24 @@ const music = {
 // ---------- the film on the screen ----------
 const film = { scene: FIRST, t: 0, t0: 0, going: false, id: 0, until: Infinity, then: null, slow: 0, sharp: true };
 function fit() {
+  if (atStart()) return front.resize();
   const want = view.clientWidth * Math.min(3, devicePixelRatio || 1), w = want > 760 && film.sharp ? 1080 : want > 460 ? 720 : 540;
   stage.size(w, (w * 16) / 9);
 }
 function frame(now) {
   film.id = 0;
   if (!film.going) return;
-  const was = film.t; film.t = (now - film.t0) / 1000;
+  const was = film.t, start = atStart(); film.t = start ? front.frame(now, film.scene, film.t, sample.pieces) : (now - film.t0) / 1000;
+  if (!film.going) return;
   stage.draw(film.scene, film.t); view.style.opacity = 1;
   // A phone that can't keep up gets a smaller picture instead of a stuttering one.
-  if (film.t > 1 && view.width > 720) { film.slow = film.t - was > 0.03 ? film.slow + 1 : Math.max(0, film.slow - 1); if (film.slow > 14) { film.sharp = false; film.slow = 0; fit(); } }
-  if (film.t >= film.until) { const f = film.then; film.until = Infinity; film.then = null; f && f(); }
+  if (!start && film.t > 1 && view.width > 720) { film.slow = film.t - was > 0.03 ? film.slow + 1 : Math.max(0, film.slow - 1); if (film.slow > 14) { film.sharp = false; film.slow = 0; fit(); } }
+  if (film.t >= film.until && !(start && front.telling())) { const f = film.then; film.until = Infinity; film.then = null; f && f(); }
   if (film.going) film.id = requestAnimationFrame(frame);
 }
 function run(scene, { from = -0.25, until = Infinity, then = null, sound = false } = {}) {
   film.scene = scene; film.t = from; film.t0 = performance.now() - from * 1000; film.until = until; film.then = then; film.slow = 0; film.going = true;
-  fit();
+  if (!atStart()) front?.leave(); fit();
   if (sound) music.play(from); else music.stop();
   if (!film.id) film.id = requestAnimationFrame(frame);
 }
@@ -67,7 +71,7 @@ const linesFor = (scene, plan, why, card, photo) => { const [one, two, line2] = 
 const covers = (scene) => scene === "flowers" || !!STYLES[scene]; // styles that can start with the photo, because their pieces land right on it
 
 // ---------- the sample on the first screen ----------
-const sample = { meta: null, loaded: {}, scene: FIRST, shown: "", hold: !!body.dataset.hold }; // hold: stay with one style
+const sample = { meta: null, loaded: {}, scene: FIRST, shown: "", pieces: 0, hold: !!body.dataset.hold }; // hold: stay with one style
 const PHRASE = "I love you, Maya.";
 const CARD = { words: ["love", "I love you, Maya"], heart: ["love", "I love you, Maya"], butterflies: ["love", "I love you, Maya"], diamonds: ["valentine", "Be my Valentine, Maya"], hearts: ["valentine", "Be my Valentine, Maya"] };
 const picture = async (src) => { const i = new Image(); i.src = here(src); await i.decode(); return i; };
@@ -78,11 +82,12 @@ async function loadSample(scene) {
     if (scene === "heart") return planHeart();
     const data = unpack(await fetch(here(`sample/${scene}.bin`)).then((r) => r.arrayBuffer())), meta = sample.meta[scene];
     if (scene === "photos") { const [sheet, face, first] = await Promise.all(["tiles", "tone", "first"].map((n) => picture(`sample/${n}.webp`))); return { ...meta, data, sheet, face, first }; }
-    if (scene !== "words") { const photo = await picture("sample/person.webp"); return { ...meta, data, opening: openingPicture(photo, sample.meta.frame) }; }
+    if (scene !== "words") return { ...meta, data, person: await (sample.person ||= picture("sample/person.webp")) };
     const s = letterSheet(PHRASE);
     return { ...meta, data, letters: s.sheet, grid: s.grid, light: await picture("sample/light.webp") };
   })());
 }
+const BLANK = Object.assign(document.createElement("canvas"), { width: 2, height: 2 });
 const nextOf = (scene) => ORDER[(ORDER.indexOf(scene) + 1) % ORDER.length];
 async function playSample(scene) {
   sample.scene = scene; choose(scene);
@@ -90,10 +95,12 @@ async function playSample(scene) {
   if (stale()) return;
   if (STYLES[scene] || scene === "heart") { await stage.warm(); if (stale()) return; }
   const [why, card] = CARD[scene] || ["birthday", "Happy birthday, Maya"];
-  put(scene, plan, plan.photo); stage.opening(plan.opening || null); stage.captions(paintCaptions(linesFor(scene, plan, why, card, !!plan.opening), 1));
-  sample.shown = scene;
-  if (calm) { rest(); fit(); stage.draw(scene, 11.4); view.style.opacity = 1; return; }
-  run(scene, { until: 15.5, then: () => playSample(sample.hold ? scene : nextOf(scene)) });
+  if (sample.shown) front.keep();
+  put(scene, plan, plan.photo); stage.opening(plan.person ? (sample.opening ||= openingPicture(plan.person, sample.meta.frame, undefined, front.reach())) : null);
+  stage.captions({ ...paintCaptions({ ...linesFor(scene, plan, why, card, !!plan.person), mark: false }, 1), one: BLANK, two: BLANK }); // the page does the talking here
+  sample.shown = scene; sample.pieces = countOf(scene, plan); front.plant(scene);
+  if (calm) { rest(); front.still(scene); stage.draw(scene, 11.4); view.style.opacity = 1; return; }
+  run(scene, { from: plan.person ? (STYLES[scene] ? 1.3 : 0.3) : 1.4, until: 11.5, then: () => playSample(sample.hold ? scene : nextOf(scene)) });
 }
 
 // ---------- making one ----------
@@ -121,7 +128,7 @@ function choose(scene) {
   const look = LOOKS[scene], b = $("looks").querySelector(`[data-look=${scene}]`), list = $("looks");
   if (b) list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: "smooth" });
   for (const el of document.querySelectorAll("[data-for]")) show(el, el.dataset.for.split(" ").includes(scene));
-  $("pick-text").textContent = look.go || "Choose a photo"; $("headline").textContent = scene === FIRST ? TITLE : look.head; show($("from"), !look.bare); $("bloom").textContent = look.verb || "Make the film";
+  for (const el of document.querySelectorAll("#pick-text, [data-pick]")) el.textContent = look.go || "Choose a photo"; $("headline").textContent = scene === FIRST ? TITLE : look.head; show($("from"), !look.bare); $("bloom").textContent = look.verb || "Make the film";
   const bare = look.bare && !me.reading;
   $("other").textContent = bare || !me.photo ? "Add a photo" : "Other photo"; show($("other"), scene !== "heart");
   hints();
@@ -134,6 +141,8 @@ $("who").addEventListener("input", hints);
 
 $("pick").addEventListener("pointerdown", () => { music.wake(); if (!LOOKS[me.scene].bare) finder.warm().catch(() => {}); });
 $("pick").addEventListener("click", () => { music.wake(); sample.hold = true; if (LOOKS[me.scene].bare) askFor(); else $("file").click(); });
+for (const b of document.querySelectorAll("[data-pick]")) { b.addEventListener("pointerdown", () => { music.wake(); if (!LOOKS[me.scene].bare) finder.warm().catch(() => {}); }); b.addEventListener("click", () => $("pick").click()); }
+for (const b of document.querySelectorAll("[data-tile]")) b.addEventListener("click", () => { choose(b.dataset.tile); $("pick").click(); });
 $("from").addEventListener("click", () => { music.wake(); takePhoto(here("sample/person.webp")); });
 $("file").addEventListener("change", async () => {
   const file = $("file").files[0]; $("file").value = "";
@@ -327,24 +336,33 @@ function thank(p, where = $("thanks")) {
   where.replaceChildren(`Thank you! Save whatever you make until ${pass.day(p)}. `, b); show(where); thanked = true;
 }
 $("stop").addEventListener("click", () => me.stop?.abort());
+wall(calm);
+{ // once the button on the first screen is out of sight, another one stays within reach
+  const seen = new Set(), eye = new IntersectionObserver((list) => { for (const e of list) e.isIntersecting ? seen.add(e.target) : seen.delete(e.target); body.toggleAttribute("data-far", !seen.size); });
+  for (const b of document.querySelectorAll("#pick, .last [data-pick]")) eye.observe(b);
+}
 
 // ---------- start ----------
+// Without motion, or without a film, the steps are a plain list under the first screen.
+const plainly = () => { body.classList.add("still"); if ($("says")) $("how").append($("says")); };
 (async () => {
-  choose(FIRST);
-  try { stage = await makeStage(view, { flowers: here("flowers.webp"), pieces: here("pieces.webp") }); } catch (e) { console.warn(e); $("note").textContent = "This browser can’t draw the film. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
+  choose(FIRST); if (calm) plainly();
+  try { stage = await makeStage(view, { flowers: here("flowers.webp"), pieces: here("pieces.webp") }); } catch (e) { console.warn(e); plainly(); $("note").textContent = "This browser can’t draw the film. Try Safari or Chrome."; show($("note")); return; } // the still picture stays
+  front = makeFront({ stage, view, film, go: (scene) => { if (sample.scene !== scene) playSample(scene); } }); front.measure(); front.listen();
+  let width = innerWidth; addEventListener("resize", () => { if (innerWidth === width && touch) return; width = innerWidth; front.measure(); sample.opening = null; if (body.dataset.step === "start" && sample.shown) playSample(sample.shown); });
   await Promise.all([document.fonts.load("700 40px Caveat", "Iwo’"), document.fonts.load("800 40px Figtree", PHRASE)]).catch(() => {});
   pass.shop().then(({ open }) => {
     shop = open; const have = pass.read();
     if (have && !thanked) $("price-line").textContent = `Save whatever you make until ${pass.day(have)}. Your photo is never uploaded.`;
     if (!open) return;
-    if (!have && !thanked) $("price-line").textContent = `Free to make and watch, ${pass.PRICES.week} to save. Your photo is never uploaded.`;
+    if (!have && !thanked) $("price-line").textContent = `Free to watch, ${pass.PRICES.week} to save. Photo never uploaded.`;
     $("cost-answer").textContent = `Making and watching is free, in every style. Saving costs ${pass.PRICES.week} for a week or ${pass.PRICES.year} for a year. You pay once and it doesn’t renew.`;
     $("save-price").textContent = `${pass.PRICES.week} for a week, paid once. Watching is free.`;
     show($("soon"), false); for (const b of document.querySelectorAll("[data-buy]")) show(b);
   });
   if (!(await comeBack().catch((e) => (console.warn(e), false))) && body.dataset.step === "start") await playSample(FIRST);
   count("open"); pass.tidy();
-  new IntersectionObserver(([e]) => { if (body.dataset.step !== "start" || calm) return; if (e.isIntersecting && !film.going && sample.shown) run(sample.shown, { from: film.t, until: 15.5, then: () => playSample(sample.hold ? sample.shown : nextOf(sample.shown)) }); else if (!e.isIntersecting) rest(); }, { threshold: 0.05 }).observe($("stage"));
+  new IntersectionObserver(([e]) => { if (body.dataset.step !== "start" || calm) return; if (e.isIntersecting && !film.going && sample.shown) run(sample.shown, { from: film.t, until: 11.5, then: () => playSample(sample.hold ? sample.shown : nextOf(sample.shown)) }); else if (!e.isIntersecting) rest(); }).observe($("film"));
   setTimeout(() => { stage.warm().catch(() => {}); loadSample(nextOf(FIRST)).catch(() => {}); }, 2500);
-  if (window.bloomReady) window.bloomReady({ stage, film, me, takePhoto, watch, music, playSample, addPhotos });
+  if (window.bloomReady) window.bloomReady({ stage, front, film, sample, me, takePhoto, watch, music, playSample, addPhotos });
 })();

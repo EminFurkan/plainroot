@@ -14,7 +14,7 @@
   // The two passes at Paddle. The key that reads the payments, PADDLE_KEY, is a secret and is set in Cloudflare only.
   // The token is made for web pages and is public, and so are the ids of the two prices.
   "vars": {
-    "PADDLE_TOKEN": "",
+    "PADDLE_TOKEN": "live_c7aaf8a2c10ec1cf54c3034923a",
     "PADDLE_WEEK": "pri_01mb9a94hcjvfsm94mpwtywerx",
     "PADDLE_YEAR": "pri_01mb9aa7pxyzkwa9tpnd2s8rwj",
     "PADDLE_OPEN": "0" // "1" opens the shop on the page

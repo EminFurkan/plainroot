@@ -534,6 +534,23 @@ export const BOUQUETS = {
   sunny: { paper: "#e6d2a4", ribbon: "#d9822b", flowers: [["dahlia", 0.34, [[255, 190, 60], [250, 150, 50]]], ["daisy", 0.26, [[255, 252, 242], [255, 226, 110]]], ["rose", 0.24, [[255, 206, 110], [252, 160, 90]]], ["five", 0.16, [[255, 236, 170]]]], tiny: [[255, 246, 214], [255, 214, 120]] },
   violet: { paper: "#d9cfe4", ribbon: "#7d5aa8", flowers: [["peony", 0.34, [[196, 160, 232], [170, 130, 214]]], ["rose", 0.26, [[150, 104, 196], [222, 190, 240]]], ["dahlia", 0.2, [[126, 92, 190], [204, 170, 236]]], ["five", 0.2, [[250, 244, 255]]]], tiny: [[246, 240, 255], [214, 196, 240]] },
 };
+// For a film that starts with the photo: the face is covered last, and the eyes at the very end.
+export function eyesLast(plan, p) {
+  const { data } = plan;
+  if (["butterflies", "confetti", "stars"].includes(plan.name)) return plan; // here the photo is gone before they settle
+  for (const face of p.face ? p.faces : []) {
+    const xs = face.map((q) => q[0]), ys = face.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, rx = (x1 - x0) / 2 + 14, ry = (y1 - y0) / 2 + 14, far = (y1 - y0) * 0.62, eyes = [[33, 133], [362, 263]].map(([a, b]) => [(face[a][0] + face[b][0]) / 2, (face[a][1] + face[b][1]) / 2]);
+    for (let i = 0; i < data.length; i += FIELDS) {
+      const x = data[i], y = data[i + 1];
+      if (data[i + 10] < 3 || ((x - mx) / rx) ** 2 + ((y - my) / ry) ** 2 > 1) continue;
+      const d = Math.min(...eyes.map((e) => Math.hypot((x - e[0]) * 0.8, (y - e[1]) * 1.25)));
+      data[i + 8] = 5.25 - 1.45 * Math.min(1, d / far) + 0.16 * (((i / FIELDS) * 0.618) % 1); data[i + 9] = 0.5;
+    }
+  }
+  return plan;
+}
+
 export function planBouquet({ colours = "red", seed = 31 } = {}) {
   const d = dice(seed), b = BOUQUETS[colours], list = [], spots = [], cx = 360, cy = 424, cell = (k) => KINDS[k][0] + Math.floor(d.next() * KINDS[k][1]), tint = (set, j = 0.06) => { const c = d.pick(set), q = 1 + d.bell() * j; return c.map((v) => clamp((v * q) / 255, 0, 1)); };
   // The dome: big flowers in the middle, smaller ones towards the edge.

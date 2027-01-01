@@ -216,17 +216,27 @@ export async function makeStage(view, files) {
     if (out.length) { corners.set(new Float32Array(out), gl.DYNAMIC_DRAW); flowerDraw(corners, t, [0, 0, 1, 0], 1, 0.6); }
   }
   // Our name: small in the corner while the film runs, then readable under the card. The paid film has neither.
+  // A film can start with the photo itself. It lies exactly where the pieces will land, comes from a little closer, and is gone once they cover it.
+  let open = null; // { tex, box, closer }
+  const LEAVES = { flowers: [5.5, 0.7], hearts: [5.1, 0.8], diamonds: [4.6, 0.9], butterflies: [3.9, 1.5], confetti: [3.4, 1.5], stars: [2.3, 2] }; // when the photo starts to fade, and for how long
+  const closer = (t) => (open ? open.closer * (1 - ease((t - 0.1) / 3.4)) : 0);
+  const opening = (t, name, [fx, fy, z, mid]) => {
+    const a = open ? 1 - ease((t - LEAVES[name][0]) / LEAVES[name][1]) : 0, [x, y, w, h] = open ? open.box : [];
+    if (a > 0) layerDraw(2, { tex: open.tex, alpha: a, box: [(x - fx) * z + mid, (y - fy) * z + fy, w * z, h * z] });
+  };
   const mark = (t) => { if (!art.mark) return; const k = ease((t - 8.5) / 0.6); if (k < 1) layerDraw(2, { tex: art.mark, box: [W - 190, H - 62, 170, 42], alpha: 0.9 * (1 - k) }); if (k > 0) layerDraw(2, { tex: art.sign, box: [W / 2 - 210, 1182, 420, 72], alpha: k }); };
 
   function drawFlowers(t) {
     layerDraw(0);
-    const [fx, fy0] = plan.focus, fy = fy0 + 40, z = 1.17 - 0.17 * ease((t - 3.4) / 4.2) + 0.055 * ease((t - 8.6) / 4.4), mid = fx + (W / 2 - fx) * ease((t - 3) / 3), cam = [fx, fy, z, mid];
+    const [fx, fy0] = plan.focus, fy = fy0 + 40, z = 1.17 + closer(t) - 0.17 * ease((t - 3.4) / 4.2) + 0.055 * ease((t - 8.6) / 4.4), mid = fx + (W / 2 - fx) * ease((t - 3) / 3), cam = [fx, fy, z, mid];
+    opening(t, "flowers", cam);
     flowerDraw(many, t, cam);
-    // The first rose opens alone, then flies to its place. Petals drift past.
+    // The first rose opens alone, then flies to its place; after a photo it is the last one to open. Petals drift past.
     const out = [], a = clamp((t + 0.45) / 1.05, 0, 1), m = ease((t - 2.55) / 1.35), ex = (plan.rose[0] - fx) * z + mid, ey = (plan.rose[1] - fy) * z + fy;
-    out.push(...row(W / 2 + (ex - W / 2) * m, 560 + (ey - 560) * m - 90 * Math.sin(Math.PI * m), 455 * Math.max(0, spring(a, 1.1)) * (1 + 0.012 * Math.sin(t * 2.2)) * (1 - m) + plan.roseSize * z * m, 0.35 - (1 - a) * 1.3 + m * 2.2 + 0.03 * Math.sin(t * 1.7), ROSE, [0.93, 0.25, 0.33]));
+    if (open) { const q = clamp((t - 5.9) / 0.7, 0, 1); if (q > 0) out.push(...row(ex, ey, plan.roseSize * z * Math.max(0, spring(q)), 2.55 - (1 - q) * 1.2 + 0.03 * Math.sin(t * 1.7), ROSE, [0.93, 0.25, 0.33])); }
+    else out.push(...row(W / 2 + (ex - W / 2) * m, 560 + (ey - 560) * m - 90 * Math.sin(Math.PI * m), 455 * Math.max(0, spring(a, 1.1)) * (1 + 0.012 * Math.sin(t * 2.2)) * (1 - m) + plan.roseSize * z * m, 0.35 - (1 - a) * 1.3 + m * 2.2 + 0.03 * Math.sin(t * 1.7), ROSE, [0.93, 0.25, 0.33]));
     if (t > 6.2) { const s = t - 6.2, q = clamp(s, 0, 1) * (1 - clamp((t - 11.6) / 1, 0, 1) * 0.4); for (const p of petals) { const x = p.x + p.v * s * 1.15; if (x > -40 && x < W + 40) out.push(...row(x, p.y + 34 * Math.sin(s * 1.5 + p.w) + s * 16, p.s * (0.55 + 0.45 * Math.abs(Math.cos(s * 2.1 + p.w))), p.w + s * 1.8, LEAF, p.c, 0.95 * q)); } }
-    few.set(new Float32Array(out), gl.DYNAMIC_DRAW); flowerDraw(few, t, [0, 0, 1, 0], 1, 0.4);
+    if (out.length) { few.set(new Float32Array(out), gl.DYNAMIC_DRAW); flowerDraw(few, t, [0, 0, 1, 0], 1, 0.4); }
     layerDraw(3, { mode: "times" });
     const a1 = ease((t - 0.1) / 0.45) * (1 - ease((t - 1.75) / 0.3)), a2 = ease((t - 2.05) / 0.35) * (1 - ease((t - 3.35) / 0.45));
     if (a1 > 0) layerDraw(2, { tex: art.one, alpha: a1 }); if (a2 > 0) layerDraw(2, { tex: art.two, alpha: a2 });
@@ -246,10 +256,11 @@ export async function makeStage(view, files) {
   function drawPieces(t) {
     const { name } = plan, look = LOOK[name], [cell, colour, size] = look.first;
     layerDraw(look.ground);
-    const [fx, fy0] = plan.focus, fy = fy0 + 40, z = 1.15 - 0.15 * ease((t - 3.2) / 3.6) + 0.055 * ease((t - 8.6) / 4.4), mid = fx + (W / 2 - fx) * ease((t - 3) / 3), cam = [fx, fy, z, mid];
+    const [fx, fy0] = plan.focus, fy = fy0 + 40, z = 1.15 + closer(t) - 0.15 * ease((t - 3.2) / 3.6) + 0.055 * ease((t - 8.6) / 4.4), mid = fx + (W / 2 - fx) * ease((t - 3) / 3), cam = [fx, fy, z, mid];
+    opening(t, name, cam);
     pieceDraw(many, t, cam, name, 0, name === "diamonds" ? 0.75 : 0.5);
     const out = [], a = clamp((t + 0.45) / 1.05, 0, 1), m = ease((t - 2.2) / 1.1), fade = 1 - ease((t - 2.6) / 0.9);
-    if (fade > 0) {
+    if (fade > 0 && !open) {
       const x = W / 2 + 60 * m * (name === "butterflies" ? 4 : 0), y = 560 - m * (name === "confetti" ? -500 : name === "hearts" ? 40 : 320);
       const beat = name === "hearts" ? 1 + 0.07 * Math.pow(Math.max(0, Math.sin(t * 4.2)), 6) : 1, wide = name === "butterflies" ? 0.62 + 0.38 * Math.cos(t * 5.2) : name === "confetti" ? Math.cos(t * 1.8) : 1;
       out.push(...one(x, name === "confetti" ? 180 + 420 * clamp((t + 0.4) / 2.4, 0, 1) + 500 * m : y, size * Math.max(0, spring(a, 1.1)) * beat * (1 - 0.35 * m), (name === "confetti" ? t * 1.2 : 0.06 * Math.sin(t * 1.7)) - (1 - a) * 0.8, cell, colour, fade * (name === "stars" ? 0.85 + 0.15 * Math.sin(t * 5) : 1), wide));
@@ -337,10 +348,34 @@ export async function makeStage(view, files) {
     heart(p) { plan = p; letters.set(p.data); words = null; keep({ phrases: p.sheet }); },
     photos(p) { plan = p; letters.set(p.data); words = null; keep({ tiles: p.sheet, first: p.first, face: p.face }); },
     words(p) { words = { ...p, art: texture(p.letters, { mip: true, deepest: 4 }), glow: texture(p.light) }; letters.set(p.data); },
+    // The photo to start with, from openingPicture(); null for a film that starts with a single piece.
+    opening(o) { if (open) gl.deleteTexture(open.tex); open = o && { tex: texture(o.picture), box: o.box, closer: o.closer }; },
     captions({ one, two, card: cd, mark: mk, sign: sg }) { for (const k of Object.keys(art)) gl.deleteTexture(art[k]); art = { one: texture(one), two: texture(two), card: texture(cd), mark: mk && texture(mk), sign: sg && texture(sg) }; },
     size(w, h) { if (view.width !== w || view.height !== h) { view.width = w; view.height = h; } gl.viewport(0, 0, w, h); },
     draw(scene, t) { gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.viewport(0, 0, view.width, view.height); (scene === "words" ? drawWords : scene === "flowers" ? drawFlowers : scene === "bouquet" ? drawBouquet : scene === "heart" ? drawHeart : scene === "photos" ? drawPhotos : drawPieces)(t); },
   };
+}
+
+// The photo for the start of a film, painted where it lies in the picture. Around it, its own edges go on, out of focus.
+export function openingPicture(photo, { ox, oy, w, h }, faces) {
+  // How much closer it starts: as close as it can without cutting a face.
+  const xs = faces ? faces.flat().map((p) => p[0]) : [], closer = !faces ? 0.33 : xs.length ? clamp(340 / ((Math.max(...xs) - Math.min(...xs)) / 2 + 30) - 1.17, 0, 0.33) : 0.16;
+  const S = 1.8, X = -80, Y = -120, BW = W + 160, BH = H + 240, make = (a, b) => Object.assign(document.createElement("canvas"), { width: Math.round(a), height: Math.round(b) });
+  const put = (g, k) => { // the photo with its outermost lines drawn on to the rim
+    const l = (ox - X) * k, t = (oy - Y) * k, r = l + w * k, b = t + h * k, R = BW * k, B = BH * k, pw = photo.width, ph = photo.height, e = 3;
+    g.drawImage(photo, l, t, r - l, b - t);
+    if (l > 0) g.drawImage(photo, 0, 0, e, ph, 0, t, l + 1, b - t); if (r < R) g.drawImage(photo, pw - e, 0, e, ph, r - 1, t, R - r + 1, b - t);
+    if (t > 0) g.drawImage(g.canvas, 0, t + 1, g.canvas.width, 1, 0, 0, g.canvas.width, t + 1); if (b < B) g.drawImage(g.canvas, 0, b - 2, g.canvas.width, 1, 0, b - 1, g.canvas.width, B - b + 1);
+  };
+  const picture = make(BW * S, BH * S), g = picture.getContext("2d"), small = make(BW / 2, BH / 2), tiny = make(9, 16);
+  const q = small.getContext("2d"), v = tiny.getContext("2d"); q.imageSmoothingQuality = v.imageSmoothingQuality = g.imageSmoothingQuality = "high";
+  put(q, 0.5); v.drawImage(small, 0, 0, 9, 16); g.drawImage(tiny, 0, 0, picture.width, picture.height);
+  const sharp = make(picture.width, picture.height), s = sharp.getContext("2d"), l = (ox - X) * S, t = (oy - Y) * S, r = l + w * S, b = t + h * S, soft = 60 * S;
+  s.imageSmoothingQuality = "high"; s.drawImage(photo, l, t, r - l, b - t); s.globalCompositeOperation = "destination-in";
+  const melt = (x0, y0, x1, y1) => { const c = s.createLinearGradient(x0, y0, x1, y1); c.addColorStop(0, "rgba(0,0,0,0)"); c.addColorStop(1, "#000"); s.fillStyle = c; s.fillRect(0, 0, sharp.width, sharp.height); };
+  if (l > 0) melt(l, 0, l + soft, 0); if (t > 0) melt(0, t, 0, t + soft); if (r < sharp.width) melt(r, 0, r - soft, 0); if (b < sharp.height) melt(0, b, 0, b - soft);
+  g.drawImage(sharp, 0, 0);
+  return { picture, box: [X, Y, BW, BH], closer };
 }
 
 // Handwritten captions and the card, painted once.
@@ -352,10 +387,12 @@ const name = (text, w, h, size, align) => {
   for (let n = 0; n < (align === "center" ? 2 : 1); n++) g.fillText(text, align === "right" ? w - 4 : w / 2, h * 0.5 + size * 0.28);
   return c;
 };
-export function paintCaptions({ one, two, line1, line2, night, mark = true }, s = 1.5) {
+export function paintCaptions({ one, two, line1, line2, night, photo, mark = true }, s = 1.5) {
+  night ||= photo;
   const font = "Caveat, cursive", ink = night ? "#ffe9dc" : "#421e28";
   const caption = (text, size, y) => sheet(s, (g) => {
-    if (night) { const q = g.createLinearGradient(0, y - 150, 0, y + 110); q.addColorStop(0, "rgba(14,5,17,0)"); q.addColorStop(0.45, "rgba(14,5,17,.9)"); q.addColorStop(0.7, "rgba(14,5,17,.9)"); q.addColorStop(1, "rgba(14,5,17,0)"); g.fillStyle = q; g.fillRect(0, y - 150, W, 260); }
+    if (photo) { const q = g.createLinearGradient(0, y - 330, 0, H); q.addColorStop(0, "rgba(14,5,17,0)"); q.addColorStop(0.6, "rgba(14,5,17,.5)"); q.addColorStop(1, "rgba(14,5,17,.66)"); g.fillStyle = q; g.fillRect(0, y - 330, W, H - y + 330); }
+    else if (night) { const q = g.createLinearGradient(0, y - 150, 0, y + 110); q.addColorStop(0, "rgba(14,5,17,0)"); q.addColorStop(0.45, "rgba(14,5,17,.9)"); q.addColorStop(0.7, "rgba(14,5,17,.9)"); q.addColorStop(1, "rgba(14,5,17,0)"); g.fillStyle = q; g.fillRect(0, y - 150, W, 260); }
     g.textAlign = "center"; g.fillStyle = ink; if (night) { g.shadowColor = "rgba(20,6,18,.9)"; g.shadowBlur = 18 * s; } fit(g, text, size, 640, font); g.fillText(text, W / 2, y); if (night) g.fillText(text, W / 2, y); });
   const y = night ? 1120 : 955;
   return {

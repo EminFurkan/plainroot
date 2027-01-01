@@ -1,6 +1,6 @@
 // The page: shows the sample film, takes a photo, asks who it is for, plays the film and saves it.
-import { planFlowers, planWords, planPieces, planBouquet, planHeart, planPhotos, letterSheet, STYLES, BOUQUETS } from "./plan.js";
-import { makeStage, paintCaptions, SECONDS } from "./scene.js";
+import { planFlowers, planWords, planPieces, planBouquet, planHeart, planPhotos, letterSheet, eyesLast, STYLES, BOUQUETS } from "./plan.js";
+import { makeStage, paintCaptions, openingPicture, SECONDS } from "./scene.js";
 import { makeFinder, openPicture, prepare } from "./find.js";
 import { unpack } from "./pack.js";
 import { LOOKS, ORDER, WHY } from "./looks.js";
@@ -63,7 +63,8 @@ document.addEventListener("visibilitychange", () => {
 // ---------- one way to hand any plan to the stage ----------
 const put = (scene, plan, photo) => (STYLES[scene] ? stage.pieces(plan) : scene === "bouquet" ? stage.bouquet(plan, photo) : stage[scene](plan));
 const countOf = (scene, plan) => (scene === "words" ? plan.times : scene === "heart" ? plan.languages : scene === "photos" ? plan.photos : plan.count);
-const linesFor = (scene, plan, why, card) => { const [one, two, line2] = LOOKS[scene].lines(countOf(scene, plan), why); return { one, two, line1: card, line2, night: !!LOOKS[scene].night }; };
+const linesFor = (scene, plan, why, card, photo) => { const [one, two, line2] = LOOKS[scene].lines(countOf(scene, plan), why); return { one, two, line1: card, line2, night: !!LOOKS[scene].night, photo }; };
+const covers = (scene) => scene === "flowers" || !!STYLES[scene]; // styles that can start with the photo, because their pieces land right on it
 
 // ---------- the sample on the first screen ----------
 const sample = { meta: null, loaded: {}, scene: FIRST, shown: "", hold: !!body.dataset.hold }; // hold: stay with one style
@@ -77,7 +78,7 @@ async function loadSample(scene) {
     if (scene === "heart") return planHeart();
     const data = unpack(await fetch(here(`sample/${scene}.bin`)).then((r) => r.arrayBuffer())), meta = sample.meta[scene];
     if (scene === "photos") { const [sheet, face, first] = await Promise.all(["tiles", "tone", "first"].map((n) => picture(`sample/${n}.webp`))); return { ...meta, data, sheet, face, first }; }
-    if (scene !== "words") return { ...meta, data };
+    if (scene !== "words") { const photo = await picture("sample/person.webp"); return { ...meta, data, opening: openingPicture(photo, sample.meta.frame) }; }
     const s = letterSheet(PHRASE);
     return { ...meta, data, letters: s.sheet, grid: s.grid, light: await picture("sample/light.webp") };
   })());
@@ -89,14 +90,14 @@ async function playSample(scene) {
   if (stale()) return;
   if (STYLES[scene] || scene === "heart") { await stage.warm(); if (stale()) return; }
   const [why, card] = CARD[scene] || ["birthday", "Happy birthday, Maya"];
-  put(scene, plan, plan.photo); stage.captions(paintCaptions(linesFor(scene, plan, why, card), 1));
+  put(scene, plan, plan.photo); stage.opening(plan.opening || null); stage.captions(paintCaptions(linesFor(scene, plan, why, card, !!plan.opening), 1));
   sample.shown = scene;
   if (calm) { rest(); fit(); stage.draw(scene, 11.4); view.style.opacity = 1; return; }
   run(scene, { until: 15.5, then: () => playSample(sample.hold ? scene : nextOf(scene)) });
 }
 
 // ---------- making one ----------
-const me = { scene: FIRST, why: body.dataset.why || "birthday", garden: "auto", colours: "red", own: {}, photo: null, more: [], reading: null, read: null, plans: {}, key: {}, blob: null, stop: null };
+const me = { scene: FIRST, why: body.dataset.why || "birthday", garden: "auto", start: "photo", colours: "red", own: {}, photo: null, more: [], reading: null, read: null, plans: {}, key: {}, blob: null, stop: null };
 const who = () => $("who").value.trim();
 const text = { line1: () => me.own.line1 ?? WHY[me.why].card(who()), words: () => (me.own.words ?? WHY[me.why].words(who())) || "I love you.", line2: () => me.own.line2 };
 
@@ -127,6 +128,7 @@ function choose(scene) {
 }
 $("why").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.why = b.dataset.why; press($("why"), "why", me.why); hints(); });
 $("garden").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.garden = b.dataset.garden; press($("garden"), "garden", me.garden); });
+$("start").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.start = b.dataset.start; press($("start"), "start", me.start); });
 $("colours").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; me.colours = b.dataset.colours; press($("colours"), "colours", me.colours); });
 $("who").addEventListener("input", hints);
 
@@ -186,8 +188,10 @@ function takePhoto(file) {
   mine.catch((e) => { if (me.reading !== mine) return; clearInterval(tick); console.warn(e); $("wait").textContent = "This picture can’t be opened. Try another one."; });
 }
 
-const keyOf = (scene, words) => ({ flowers: me.garden, words, bouquet: me.colours, photos: String(me.more.length) })[scene] ?? "one";
+const first = (scene) => covers(scene) && me.start === "photo"; // does this film start with the photo?
+const keyOf = (scene, words) => (({ flowers: me.garden, words, bouquet: me.colours, photos: String(me.more.length) })[scene] ?? "one") + (first(scene) ? "+photo" : "");
 function planOf(scene, p, words) {
+  if (first(scene)) return eyesLast(scene === "flowers" ? planFlowers(p, { garden: me.garden }) : planPieces(p, scene), p);
   if (scene === "flowers") return planFlowers(p, { garden: me.garden });
   if (scene === "words") return planWords(p, { text: words });
   if (scene === "bouquet") return planBouquet({ colours: me.colours });
@@ -201,10 +205,10 @@ async function watch() {
   await Promise.all([document.fonts.load("700 40px Caveat", text.line1() + (text.line2() || "") + "Iwo"), document.fonts.load("800 40px Figtree", words), STYLES[scene] || scene === "heart" ? stage.warm() : null, Promise.race([music.load(), new Promise((r) => setTimeout(r, 1500))])]).catch(() => {}); // never let the film wait long for the music
   const key = keyOf(scene, words);
   if (me.key[scene] !== key) { me.plans[scene] = planOf(scene, p, words); me.key[scene] = key; }
-  const plan = me.plans[scene], lines = linesFor(scene, plan, me.why, text.line1());
+  const plan = me.plans[scene], lines = linesFor(scene, plan, me.why, text.line1(), first(scene));
   if (text.line2()) lines.line2 = text.line2();
   me.lines = { ...lines, mark: !pass.read() };
-  rest(); put(scene, plan, scene === "bouquet" && p && me.photo ? facePicture(me.photo, p.source.faces, 400) : null); stage.captions(paintCaptions(me.lines)); sample.shown = ""; me.blob = null;
+  rest(); put(scene, plan, scene === "bouquet" && p && me.photo ? facePicture(me.photo, p.source.faces, 400) : null); stage.opening(first(scene) ? openingPicture(me.photo, p.source.frame, p.face ? p.faces : []) : null); stage.captions(paintCaptions(me.lines)); sample.shown = ""; me.blob = null;
   choose(scene); step("play"); tray("done"); show($("tray"), false);
   requestAnimationFrame(() => run(scene, { from: calm ? 11.4 : -0.35, until: calm ? 11.5 : SECONDS, sound: !calm, then: finished }));
 }
@@ -287,7 +291,7 @@ $("offer").addEventListener("click", (e) => { if (e.target === $("offer")) close
 $("offer-form").addEventListener("submit", async (e) => {
   e.preventDefault(); $("buy").disabled = true; $("offer-note").textContent = "Opening the payment page…";
   try {
-    await pass.putAside({ photo: me.photo, more: me.more, state: { scene: me.scene, why: me.why, garden: me.garden, colours: me.colours, own: me.own, who: who() } }).catch((err) => console.warn(err));
+    await pass.putAside({ photo: me.photo, more: me.more, state: { scene: me.scene, why: me.why, garden: me.garden, start: me.start, colours: me.colours, own: me.own, who: who() } }).catch((err) => console.warn(err));
     await pass.buy(new FormData($("offer-form")).get("pass"));
   } catch (err) { console.warn(err); $("buy").disabled = false; $("offer-note").textContent = "The payment page didn’t open. Please try again in a minute."; }
 });
@@ -302,8 +306,8 @@ async function comeBack() {
   if (id && !got) { $("note").textContent = `We can’t see a payment yet. If you paid, write to support@plainrootstudio.com with this number: ${id.slice(0, 8)}`; show($("note")); }
   if (got) { if (got.fresh && q.has("paid")) count("finish", "bloomhop-clean"); thank(got); }
   if (!work) return false;
-  Object.assign(me, { scene: work.state.scene, why: work.state.why, garden: work.state.garden, colours: work.state.colours, own: work.state.own || {} }); $("who").value = work.state.who || "";
-  press($("why"), "why", me.why); press($("garden"), "garden", me.garden); press($("colours"), "colours", me.colours);
+  Object.assign(me, { scene: work.state.scene, why: work.state.why, garden: work.state.garden, start: work.state.start || "photo", colours: work.state.colours, own: work.state.own || {} }); $("who").value = work.state.who || "";
+  press($("why"), "why", me.why); press($("garden"), "garden", me.garden); press($("start"), "start", me.start); press($("colours"), "colours", me.colours);
   for (const k of ["line1", "line2", "words"]) $(k).value = me.own[k] || "";
   me.more = (await Promise.all(work.more.map((f) => openPicture(f).catch(() => null)))).filter(Boolean);
   if (work.photo) { takePhoto(work.photo); await me.reading; }
